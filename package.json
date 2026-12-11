@@ -1,0 +1,27 @@
+{
+  "name": "antislop",
+  "version": "0.2.0",
+  "description": "A guide your AI reads before it designs or writes a UI, and a checker for the marks of AI-built pages.",
+  "type": "module",
+  "bin": {
+    "antislop": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "evals/detect.mjs",
+    "GUIDE.md",
+    "reference/",
+    "skills/",
+    "integrations/"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["ai-slop", "anti-slop", "design", "agent-skills", "claude-code", "cursor", "codex", "frontend", "lint"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/richyrach/antislop.git"
+  },
+  "homepage": "https://richyrach.github.io/antislop/",
+  "license": "MIT"
+}

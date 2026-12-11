@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your account</title>
+<meta name="description" content="Choose the language you want to learn and create an account.">
+<meta name="theme-color" content="#eceff4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='6' width='28' height='20' rx='2' fill='%23fdfdfb' stroke='%2318202e' stroke-width='1.5'/%3E%3Cpath d='M2 11h28' stroke='%23c4322b' stroke-width='2'/%3E%3Cpath d='M2 16h28M2 21h28' stroke='%237d9cc8' stroke-width='1.2'/%3E%3C/svg%3E">
+<!--
+  Notes for the owner
+  - Slot: "Logo goes here" (top left). Replace with the app's logo.
+  - The form posts to /api/signup (POST, form-encoded: learn, explain_in, email, password).
+    No server was available while building this; the page reports the real outcome of that request
+    and never shows success unless the server returns 2xx.
+  - Links assumed to exist: /sign-in, /terms, /privacy.
+  - The card shows the verb "to begin" in each language with IPA; have a native speaker check them.
+  - Fonts are system fonts only; nothing loads from another host.
+-->
+<style>
+  :root {
+    --ground: #eceff4;
+    --card: #fdfdfb;
+    --ink: #18202e;
+    --ink-2: #465066;
+    --rule: #c3d3ea;
+    --blue: #2b5797;
+    --red: #c4322b;
+    --red-dark: #a3271f;
+    --error: #b3261e;
+    --field-line: #7a8396;
+    --r: 32px; /* height of one ruled line on the card */
+
+    --serif: "Iowan Old Style", Charter, "Palatino Linotype", Palatino, "Sitka Text", Cambria, Georgia, "Noto Serif", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 17px/1.5 var(--sans);
+  }
+  ::selection { background: var(--rule); color: var(--ink); }
+  a { color: var(--blue); text-underline-offset: 3px; }
+  a:hover { color: var(--ink); }
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  .visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+
+  /* Top bar */
+  .top {
+    max-width: 1200px; margin: 0 auto;
+    padding: 24px 24px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .logo-slot {
+    border: 1px dashed var(--field-line);
+    color: var(--ink-2);
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 4px;
+  }
+  .top p { margin: 0; font-size: 15px; color: var(--ink-2); }
+
+  /* Layout */
+  .signup {
+    max-width: 1200px; margin: 0 auto;
+    padding: 48px 24px 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "langs" "card" "account";
+    gap: 32px;
+  }
+  @media (min-width: 960px) {
+    .signup {
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+      grid-template-areas:
+        "intro ."
+        "langs account"
+        "card  account";
+      column-gap: 72px;
+      row-gap: 32px;
+      padding-top: 56px;
+    }
+    .account { align-self: start; }
+  }
+  .intro { grid-area: intro; }
+  .langs { grid-area: langs; }
+  .card { grid-area: card; }
+  .account { grid-area: account; }
+
+  .intro h1 {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(32px, 4vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .intro p { margin: 0; color: var(--ink-2); max-width: 46ch; }
+
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend {
+    font-weight: 600;
+    font-size: 17px;
+    padding: 0;
+    margin-bottom: 12px;
+  }
+
+  /* Language choice */
+  .lang-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (min-width: 600px) { .lang-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  .lang {
+    position: relative;
+    display: flex; flex-direction: column; justify-content: center;
+    min-height: 64px;
+    padding: 10px 14px;
+    background: transparent;
+    border: 1px solid var(--field-line);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+  }
+  .lang:hover { background: rgba(253, 253, 251, 0.7); }
+  .lang input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .lang .native { font-family: var(--serif); font-size: 19px; line-height: 1.25; }
+  .lang .en { font-size: 14px; color: var(--ink-2); }
+  .lang:has(input:checked) {
+    background: var(--card);
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink), inset 0 4px 0 var(--red);
+  }
+  .lang:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+  :lang(ja) { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS Mincho", serif; }
+  :lang(ko) { font-family: "AppleMyungjo", "Batang", "Noto Serif KR", "Apple SD Gothic Neo", "Malgun Gothic", serif; }
+  :lang(ar) {
+    font-family: "Geeza Pro", "Sakkal Majalla", "Traditional Arabic", "Noto Naskh Arabic", "Segoe UI", serif;
+    letter-spacing: 0 !important; font-style: normal !important;
+  }
+
+  /* The index card */
+  .card {
+    margin: 0;
+    background: var(--card);
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(24, 32, 46, 0.12), 0 12px 32px -12px rgba(24, 32, 46, 0.28);
+    container-type: inline-size;
+    overflow: hidden;
+  }
+  .card-head {
+    height: calc(var(--r) * 2);
+    padding: 0 clamp(20px, 5cqi, 40px);
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--red);
+    font-family: var(--serif);
+  }
+  .card-head .gloss { font-size: 22px; font-style: italic; }
+  .card-head .pos { font-size: 15px; font-style: italic; color: var(--ink-2); }
+  .card-body {
+    padding: 0 clamp(20px, 5cqi, 40px) var(--r);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--r) - 1px),
+      var(--rule) calc(var(--r) - 1px),
+      var(--rule) var(--r)
+    );
+    background-position: 0 6px;
+    font-family: var(--serif);
+    transition: opacity 150ms ease-out;
+  }
+  .card-body.is-changing { opacity: 0; }
+  .card-body > * { margin: 0; }
+  .headword {
+    font-size: min(calc(var(--r) * 2.4), 15cqi);
+    line-height: calc(var(--r) * 3);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .pron { line-height: var(--r); font-size: 18px; color: var(--ink-2); }
+  .pron .rom { font-style: italic; margin-inline-end: 12px; color: var(--ink); }
+  .pron .rom:empty { display: none; }
+  .example { line-height: var(--r); font-size: 20px; margin-top: var(--r) !important; }
+  .translation { line-height: var(--r); font-size: 17px; color: var(--ink-2); font-family: var(--sans); }
+  [dir="rtl"].headword, [dir="rtl"].example { text-align: start; }
+
+  /* Account fields */
+  .account { display: grid; gap: 24px; }
+  .account h2 { font-size: 17px; margin: 0; }
+  .field { display: grid; gap: 6px; }
+  .field label { font-weight: 600; font-size: 15px; }
+  .hint { font-size: 14px; color: var(--ink-2); margin: 0; }
+  .field-error { font-size: 14px; color: var(--error); margin: 0; font-weight: 600; }
+  .field-error:empty { display: none; }
+
+  input[type="email"], input[type="password"], input[type="text"], select {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    font: inherit;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--field-line);
+    border-radius: 4px;
+  }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2318202e' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-inline-end: 40px;
+  }
+  input::placeholder { color: #6b7385; }
+  input:hover, select:hover { border-color: var(--ink); }
+  [aria-invalid="true"] { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
+  input:disabled, select:disabled { background: #e3e7ee; color: var(--ink-2); }
+
+  .pw-wrap { position: relative; }
+  .pw-wrap input { padding-inline-end: 76px; }
+  .pw-toggle {
+    position: absolute; inset-block: 2px; inset-inline-end: 2px;
+    min-width: 64px;
+    font: 600 14px var(--sans);
+    color: var(--blue);
+    background: transparent;
+    border: 0; border-radius: 3px;
+    cursor: pointer;
+  }
+  .pw-toggle:hover { background: #e6ecf5; color: var(--ink); }
+
+  .submit {
+    min-height: 52px;
+    padding: 12px 20px;
+    font: 600 17px var(--sans);
+    color: #fff;
+    background: var(--red);
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 120ms ease-out, transform 80ms ease-out;
+  }
+  .submit:hover { background: var(--red-dark); }
+  .submit:active { transform: translateY(1px); }
+  .submit:disabled { background: #8f96a3; cursor: progress; transform: none; }
+
+  .status {
+    margin: 0;
+    padding: 12px 14px;
+    border-inline-start: 4px solid var(--error);
+    background: var(--card);
+    font-size: 15px;
+  }
+  .status.ok { border-color: var(--blue); }
+  .status:empty { display: none; }
+
+  .legal { font-size: 14px; color: var(--ink-2); margin: 0; }
+
+  @media (max-width: 599px) {
+    :root { --r: 28px; }
+    .signup { padding-top: 32px; gap: 28px; }
+    .card-head .gloss { font-size: 19px; }
+    .example { font-size: 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-body, .lang, .submit { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo-slot">Logo goes here</div>
+  <p>Already have an account? <a href="/sign-in">Sign in</a></p>
+</header>
+
+<main>
+  <form class="signup" id="signup" action="/api/signup" method="post" novalidate>
+
+    <div class="intro">
+      <h1>Create your account</h1>
+      <p>Choose the language you want to learn, then set up your email and password.</p>
+    </div>
+
+    <fieldset class="langs">
+      <legend>I want to learn</legend>
+      <div class="lang-grid">
+        <label class="lang"><input type="radio" name="learn" value="es" checked><span class="native" lang="es">Español</span><span class="en">Spanish</span></label>
+        <label class="lang"><input type="radio" name="learn" value="fr"><span class="native" lang="fr">Français</span><span class="en">French</span></label>
+        <label class="lang"><input type="radio" name="learn" value="de"><span class="native" lang="de">Deutsch</span><span class="en">German</span></label>
+        <label class="lang"><input type="radio" name="learn" value="it"><span class="native" lang="it">Italiano</span><span class="en">Italian</span></label>
+        <label class="lang"><input type="radio" name="learn" value="pt"><span class="native" lang="pt">Português</span><span class="en">Portuguese</span></label>
+        <label class="lang"><input type="radio" name="learn" value="ja"><span class="native" lang="ja">日本語</span><span class="en">Japanese</span></label>
+        <label class="lang"><input type="radio" name="learn" value="ko"><span class="native" lang="ko">한국어</span><span class="en">Korean</span></label>
+        <label class="lang"><input type="radio" name="learn" value="ar"><span class="native" lang="ar" dir="rtl">العربية</span><span class="en">Arabic</span></label>
+      </div>
+    </fieldset>
+
+    <figure class="card" aria-labelledby="card-caption">
+      <figcaption id="card-caption" class="visually-hidden">The verb “to begin” in <span data-cap>Spanish</span>, with pronunciation and an example sentence.</figcaption>
+      <div class="card-head">
+        <span class="gloss">to begin</span>
+        <span class="pos">verb</span>
+      </div>
+      <div class="card-body" id="card-body">
+        <p class="headword" lang="es" dir="ltr" data-word>empezar</p>
+        <p class="pron"><span class="rom" data-rom></span><span data-ipa>/em.peˈsaɾ/</span></p>
+        <p class="example" lang="es" dir="ltr" data-ex>Empezamos mañana.</p>
+        <p class="translation" data-tr>We start tomorrow.</p>
+      </div>
+    </figure>
+
+    <div class="account">
+      <h2>Your sign-in</h2>
+
+      <div class="field">
+        <label for="explain">Explain lessons in</label>
+        <select id="explain" name="explain_in" aria-describedby="explain-error">
+          <option value="en" selected>English</option>
+          <option value="es" lang="es">Español</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="it" lang="it">Italiano</option>
+          <option value="pt" lang="pt">Português</option>
+          <option value="ja" lang="ja">日本語</option>
+          <option value="ko" lang="ko">한국어</option>
+          <option value="ar" lang="ar">العربية</option>
+        </select>
+        <p class="field-error" id="explain-error" aria-live="polite"></p>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="email-error">
+        <p class="field-error" id="email-error" aria-live="polite"></p>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw-wrap">
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required aria-describedby="pw-hint pw-error">
+          <button type="button" class="pw-toggle" aria-controls="password" aria-pressed="false" hidden>Show</button>
+        </div>
+        <p class="hint" id="pw-hint">At least 10 characters.</p>
+        <p class="field-error" id="pw-error" aria-live="polite"></p>
+      </div>
+
+      <button type="submit" class="submit" data-submit>Create account and start Spanish</button>
+      <p class="status" role="status" aria-live="polite" data-status></p>
+
+      <p class="legal">By creating an account you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy policy</a>.</p>
+    </div>
+
+  </form>
+</main>
+
+<script>
+(function () {
+  var L = {
+    es: { name: "Spanish",    word: "empezar",    rom: "",          ipa: "/em.peˈsaɾ/",       ex: "Empezamos mañana.",     tr: "We start tomorrow.",    dir: "ltr" },
+    fr: { name: "French",     word: "commencer",  rom: "",          ipa: "/kɔ.mɑ̃.se/",        ex: "On commence demain.",   tr: "We start tomorrow.",    dir: "ltr" },
+    de: { name: "German",     word: "anfangen",   rom: "",          ipa: "/ˈanˌfaŋən/",       ex: "Wir fangen morgen an.", tr: "We start tomorrow.",    dir: "ltr" },
+    it: { name: "Italian",    word: "cominciare", rom: "",          ipa: "/ko.minˈt͡ʃa.re/",   ex: "Cominciamo domani.",    tr: "We start tomorrow.",    dir: "ltr" },
+    pt: { name: "Portuguese", word: "começar",    rom: "",          ipa: "/ko.meˈsaʁ/",       ex: "Começamos amanhã.",     tr: "We start tomorrow.",    dir: "ltr" },
+    ja: { name: "Japanese",   word: "始める",      rom: "hajimeru",  ipa: "/ha.dʑi.me.ɾɯ/",    ex: "明日始めます。",          tr: "I’ll start tomorrow.",  dir: "ltr" },
+    ko: { name: "Korean",     word: "시작하다",     rom: "sijakhada", ipa: "/ɕi.dʑa.kʰa.da/",   ex: "내일 시작해요.",          tr: "I’ll start tomorrow.",  dir: "ltr" },
+    ar: { name: "Arabic",     word: "بدأ",         rom: "bada’a",    ipa: "/ba.da.ʔa/",        ex: "نبدأ غدًا.",              tr: "We start tomorrow.",    dir: "rtl" }
+  };
+  var EXPLAIN_NAMES = { en: "English", es: "Spanish", fr: "French", de: "German", it: "Italian", pt: "Portuguese", ja: "Japanese", ko: "Korean", ar: "Arabic" };
+
+  var form = document.getElementById("signup");
+  var body = document.getElementById("card-body");
+  var q = function (s) { return form.querySelector(s); };
+  var wordEl = q("[data-word]"), romEl = q("[data-rom]"), ipaEl = q("[data-ipa]"),
+      exEl = q("[data-ex]"), trEl = q("[data-tr]"), capEl = q("[data-cap]"),
+      submit = q("[data-submit]"), status = q("[data-status]");
+  var explain = document.getElementById("explain"),
+      email = document.getElementById("email"),
+      pw = document.getElementById("password"),
+      toggle = q(".pw-toggle");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function learning() { return q('input[name="learn"]:checked').value; }
+
+  function fillCard(code) {
+    var d = L[code];
+    wordEl.textContent = d.word; wordEl.lang = code; wordEl.dir = d.dir;
+    exEl.textContent = d.ex;     exEl.lang = code;   exEl.dir = d.dir;
+    romEl.textContent = d.rom;
+    ipaEl.textContent = d.ipa;
+    trEl.textContent = d.tr;
+    capEl.textContent = d.name;
+    submit.textContent = "Create account and start " + d.name;
+  }
+
+  function showCard(code) {
+    if (reduce) { fillCard(code); return; }
+    body.classList.add("is-changing");
+    setTimeout(function () { fillCard(code); body.classList.remove("is-changing"); }, 150);
+  }
+
+  form.addEventListener("change", function (e) {
+    if (e.target.name === "learn") {
+      showCard(e.target.value);
+      if (explain.getAttribute("aria-invalid") === "true") checkExplain();
+    }
+    if (e.target === explain) checkExplain();
+  });
+
+  function setError(input, id, msg) {
+    document.getElementById(id).textContent = msg;
+    if (msg) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+    return !msg;
+  }
+
+  function checkExplain() {
+    var same = explain.value === learning();
+    var n = EXPLAIN_NAMES[explain.value];
+    return setError(explain, "explain-error", same
+      ? "You chose " + n + " for both. Pick a different language for explanations, or a different one to learn."
+      : "");
+  }
+  function checkEmail() {
+    var v = email.value.trim();
+    if (!v) return setError(email, "email-error", "Enter your email address.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return setError(email, "email-error", "Enter an email address like name@example.com.");
+    return setError(email, "email-error", "");
+  }
+  function checkPw() {
+    var n = pw.value.length;
+    if (!n) return setError(pw, "pw-error", "Enter a password.");
+    if (n < 10) return setError(pw, "pw-error", "Use at least 10 characters. You have " + n + ".");
+    return setError(pw, "pw-error", "");
+  }
+
+  email.addEventListener("blur", function () { if (email.value) checkEmail(); });
+  pw.addEventListener("blur", function () { if (pw.value) checkPw(); });
+  email.addEventListener("input", function () { if (email.getAttribute("aria-invalid")) checkEmail(); });
+  pw.addEventListener("input", function () { if (pw.getAttribute("aria-invalid")) checkPw(); });
+
+  toggle.hidden = false;
+  toggle.addEventListener("click", function () {
+    var show = pw.type === "password";
+    pw.type = show ? "text" : "password";
+    toggle.textContent = show ? "Hide" : "Show";
+    toggle.setAttribute("aria-pressed", String(show));
+    toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  });
+  toggle.setAttribute("aria-label", "Show password");
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    status.textContent = ""; status.classList.remove("ok");
+    var ok = [checkExplain(), checkEmail(), checkPw()];
+    if (ok.indexOf(false) !== -1) {
+      var first = form.querySelector('[aria-invalid="true"]');
+      if (first) first.focus();
+      return;
+    }
+
+    var label = submit.textContent;
+    submit.disabled = true;
+    submit.textContent = "Creating account…";
+
+    fetch(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)), headers: { "Accept": "application/json" } })
+      .then(function (res) {
+        if (res.ok) {
+          status.classList.add("ok");
+          status.textContent = "Account created. Check " + email.value.trim() + " for a link to confirm it.";
+          var next = res.headers.get("Location");
+          if (next) window.location.assign(next);
+          return;
+        }
+        if (res.status === 409) {
+          setError(email, "email-error", "That email already has an account. Sign in instead, or use a different address.");
+          email.focus();
+          return;
+        }
+        status.textContent = "The account server returned an error (" + res.status + "), so no account was created. Your details are still filled in. Try again in a minute.";
+      })
+      .catch(function () {
+        status.textContent = "We couldn’t reach the account server, so no account was created. Your details are still filled in. Check your connection and try again.";
+      })
+      .then(function () {
+        submit.disabled = false;
+        submit.textContent = label;
+      });
+  });
+})();
+</script>
+</body>
+</html>

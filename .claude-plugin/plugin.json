@@ -1,0 +1,13 @@
+{
+  "name": "antislop",
+  "version": "0.2.0",
+  "description": "Design and writing guide for AI agents: take the design from the subject, meet a visual standard, never invent content, cut AI writing patterns.",
+  "author": {
+    "name": "richyrach",
+    "url": "https://github.com/richyrach"
+  },
+  "homepage": "https://richyrach.github.io/antislop/",
+  "repository": "https://github.com/richyrach/antislop",
+  "license": "MIT",
+  "keywords": ["design", "ui", "frontend", "writing", "anti-slop", "ai-slop", "agent-skills"]
+}

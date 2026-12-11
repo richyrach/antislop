@@ -1,0 +1,541 @@
+<!doctype html>
+<!--
+  Order desk for a small online shop.
+  Orders are kept in this browser (localStorage, key "order-desk-v1") and start as clearly labelled sample orders.
+  This page is not connected to a shop platform. To show real orders, replace buildSample() and load()
+  with a fetch from your shop's order export or API, and leave the rest as it is.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Orders</title>
+<meta name="description" content="Order desk for your online shop: what to pack, what is waiting for payment, and what has gone out.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231d5a48'/%3E%3Cpath d='M4 5h8M4 8h8M4 11h5' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ground: #f5f4ef;
+    --surface: #fffffe;
+    --ink: #1c2220;
+    --muted: #5b6461;
+    --line: #d8d6cc;
+    --line-strong: #7d827a;
+    --head: #efeee7;
+    --action: #1d5a48;
+    --action-hover: #174a3b;
+    --focus: #1d5a48;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 16px/1.5 "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  .skip {
+    position: absolute; left: 16px; top: -48px;
+    background: var(--surface); color: var(--ink);
+    padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 6px;
+    z-index: 10;
+  }
+  .skip:focus { top: 12px; }
+
+  .visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0;
+  }
+  [hidden] { display: none !important; }
+
+  .wrap { max-width: 1180px; margin-inline: auto; padding: 32px 24px 64px; }
+
+  header h1 {
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+  }
+  .lede { margin: 0; color: var(--muted); max-width: 60ch; }
+
+  .notice {
+    display: flex; flex-wrap: wrap; gap: 12px 16px;
+    align-items: center; justify-content: space-between;
+    margin-top: 24px; padding: 12px 16px;
+    background: #fbf4dc; border: 1px solid #d9c48a; border-radius: 6px;
+    color: #4a3800;
+  }
+  .notice p { margin: 0; }
+  .notice.error { background: #f8dfdf; border-color: #d9a0a0; color: #6e1717; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 8px 14px;
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    background: var(--surface); color: var(--ink);
+    font: inherit; cursor: pointer;
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .chip:hover { border-color: var(--ink); }
+  .chip:active { transform: translateY(1px); }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+  .count { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9em; }
+  .chip[aria-pressed="true"] .count { color: var(--surface); opacity: .85; }
+
+  .toolbar {
+    display: grid; grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 16px; align-items: end; margin-top: 20px;
+  }
+  .field label {
+    display: block; font-size: .875rem; color: var(--muted); margin-bottom: 4px;
+  }
+  input, select {
+    width: 100%; min-height: 44px; padding: 8px 12px;
+    border: 1px solid var(--line-strong); border-radius: 6px;
+    background: var(--surface); color: var(--ink); font: inherit;
+  }
+  input::placeholder { color: #6b716a; }
+
+  .result {
+    margin: 24px 0 8px; color: var(--muted); font-size: .9375rem;
+  }
+  .result:focus { outline: none; }
+
+  .table-wrap {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td {
+    padding: 14px; text-align: start; vertical-align: middle;
+    border-bottom: 1px solid var(--line); font-size: .9375rem;
+  }
+  thead th {
+    background: var(--head); color: var(--muted);
+    font-size: .8125rem; font-weight: 600; white-space: nowrap;
+  }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+  tbody tr:hover { background: #faf9f4; }
+  th[scope="row"] { font-weight: 600; white-space: nowrap; }
+  .num { text-align: end; }
+  .items { max-width: 30ch; }
+  .pay-awaiting { color: #6b4300; }
+
+  .pill {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    font-size: .875rem; white-space: nowrap;
+  }
+  .tone-amber { background: #fbefd2; color: #6b4300; }
+  .tone-blue  { background: #e2ebf7; color: #1f4a7e; }
+  .tone-green { background: #dcefe2; color: #1d5234; }
+  .tone-red   { background: #f8dfdf; color: #8a1f1f; }
+
+  .hint { color: var(--muted); font-size: .875rem; }
+
+  .btn, .btn-quiet {
+    min-height: 44px; padding: 8px 14px; border-radius: 6px;
+    font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .btn {
+    background: var(--action); border: 1px solid var(--action); color: #fff;
+  }
+  .btn:hover { background: var(--action-hover); border-color: var(--action-hover); }
+  .btn:active, .btn-quiet:active { transform: translateY(1px); }
+  .btn:disabled { background: #e4e3dc; border-color: #e4e3dc; color: #5f635c; cursor: not-allowed; }
+  .btn-quiet {
+    background: transparent; color: var(--ink); border: 1px solid var(--line-strong);
+    font-weight: 500;
+  }
+  .btn-quiet:hover { border-color: var(--ink); }
+  .notice .btn-quiet { color: #4a3800; border-color: #8a6d1c; }
+  .notice.error .btn-quiet { color: #6e1717; border-color: #9c4a4a; }
+
+  .empty {
+    padding: 48px 24px; text-align: center;
+    background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 6px;
+  }
+  .empty h2 { font-size: 1.25rem; margin: 0 0 8px; }
+  .empty p { margin: 0 auto; color: var(--muted); max-width: 48ch; }
+  .empty .btn-quiet { margin-top: 16px; }
+
+  :focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 2px;
+  }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 24px 16px 48px; }
+    .toolbar { grid-template-columns: 1fr 1fr; }
+    .toolbar .field-search { grid-column: 1 / -1; }
+    .field-sort { width: auto; }
+
+    .table-wrap { overflow: visible; border: 0; background: transparent; }
+    thead { display: none; }
+    table, tbody, tr, th, td { display: block; width: 100%; }
+    tbody tr {
+      padding: 14px 16px; margin-bottom: 12px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+    }
+    tbody tr:hover { background: var(--surface); }
+    td, th {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 16px; padding: 6px 0; border: 0; text-align: end;
+    }
+    th[scope="row"] { font-size: 1.0625rem; }
+    th[scope="row"]::before { content: none; }
+    td::before {
+      content: attr(data-label); color: var(--muted);
+      font-size: .875rem; text-align: start; flex-shrink: 0;
+    }
+    .items { max-width: none; overflow-wrap: anywhere; }
+    .num { text-align: end; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    .chip:active, .btn:active, .btn-quiet:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#orders">Skip to orders</a>
+
+<div class="wrap">
+  <header>
+    <h1>Orders</h1>
+    <p class="lede">What to pack, what is waiting on payment, and what has gone out.</p>
+  </header>
+
+  <noscript>
+    <p class="notice">This order list needs JavaScript to show orders.</p>
+  </noscript>
+
+  <div class="notice" id="sample-notice" role="status" hidden>
+    <p>These are sample orders. The names and amounts are made up to show how the list works.</p>
+    <button type="button" class="btn-quiet" id="clear-sample">Remove sample orders</button>
+  </div>
+
+  <div class="notice error" id="storage-notice" role="alert" hidden>
+    <p>Changes are not saved in this browser, so they will be lost when you close the page.</p>
+  </div>
+
+  <nav aria-label="Filter orders">
+    <div class="chips" id="chips"></div>
+  </nav>
+
+  <section id="orders" aria-labelledby="orders-heading">
+    <h2 id="orders-heading" class="visually-hidden">Order list</h2>
+
+    <div class="toolbar">
+      <div class="field field-search">
+        <label for="search">Search orders</label>
+        <input id="search" type="search" placeholder="Order number, customer or item" autocomplete="off">
+      </div>
+      <div class="field field-sort">
+        <label for="sort">Sort by</label>
+        <select id="sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="total-high">Total, highest first</option>
+          <option value="total-low">Total, lowest first</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="result" id="count" tabindex="-1" aria-live="polite"></p>
+    <div id="list"></div>
+  </section>
+
+  <p class="visually-hidden" id="announce" aria-live="polite"></p>
+</div>
+
+<script>
+(() => {
+  const KEY = 'order-desk-v1';
+  const CURRENCY = 'USD';
+  const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: CURRENCY });
+  const dateFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+
+  const STATUS = {
+    'to-pack': { label: 'To pack', tone: 'amber', next: 'packed', action: 'Mark packed' },
+    'packed':  { label: 'Packed',  tone: 'blue',  next: 'shipped', action: 'Mark shipped' },
+    'shipped': { label: 'Shipped', tone: 'green', next: null },
+    'on-hold': { label: 'On hold', tone: 'red',   next: 'to-pack', action: 'Release hold' }
+  };
+  const PAYMENT = { paid: 'Paid', awaiting: 'Awaiting payment' };
+
+  const FILTERS = [
+    { key: 'all',      label: 'All orders' },
+    { key: 'to-pack',  label: 'To pack' },
+    { key: 'packed',   label: 'Packed' },
+    { key: 'on-hold',  label: 'On hold' },
+    { key: 'awaiting', label: 'Awaiting payment' },
+    { key: 'shipped',  label: 'Shipped' }
+  ];
+
+  const SORTS = {
+    'newest':     (a, b) => b.placed.localeCompare(a.placed),
+    'oldest':     (a, b) => a.placed.localeCompare(b.placed),
+    'total-high': (a, b) => b.total - a.total,
+    'total-low':  (a, b) => a.total - b.total
+  };
+
+  // [id, days ago, customer, items, total in cents, payment, status]
+  const SAMPLE = [
+    [1048, 0, 'Customer A', '2 × Ceramic mug, 1 × Tea towel', 4850, 'paid', 'to-pack'],
+    [1047, 0, 'Customer B', '1 × Linen apron', 6200, 'paid', 'to-pack'],
+    [1046, 1, 'Customer C', '3 × Candle, medium', 5400, 'awaiting', 'on-hold'],
+    [1045, 1, 'Customer D', '1 × Wool throw', 12900, 'paid', 'packed'],
+    [1044, 2, 'Customer E', '1 × Ceramic mug', 2400, 'paid', 'shipped'],
+    [1043, 2, 'Customer F', '2 × Tea towel', 1800, 'awaiting', 'on-hold'],
+    [1042, 3, 'Customer G', '1 × Linen apron, 1 × Candle', 9650, 'paid', 'shipped'],
+    [1041, 3, 'Customer H', '1 × Wool throw', 12900, 'paid', 'shipped'],
+    [1040, 4, 'Customer I', '4 × Tea towel', 3200, 'paid', 'shipped'],
+    [1039, 5, 'Customer J', '1 × Ceramic mug, 1 × Candle', 4200, 'paid', 'packed'],
+    [1038, 6, 'Customer K', '2 × Linen apron', 12400, 'paid', 'shipped']
+  ];
+
+  function buildSample() {
+    const now = Date.now();
+    return SAMPLE.map(([id, days, customer, items, total, payment, status], i) => ({
+      id, customer, items, total, payment, status,
+      placed: new Date(now - days * 864e5 - (i * 47 + 12) * 6e4).toISOString()
+    }));
+  }
+
+  let storageFailed = false;
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && Array.isArray(saved.orders)) return saved;
+      }
+    } catch (e) { /* fall through to sample data */ }
+    return { sample: true, orders: buildSample() };
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(db));
+      storageFailed = false;
+    } catch (e) {
+      storageFailed = true;
+    }
+    return !storageFailed;
+  }
+
+  let db = load();
+  const ui = { filter: 'all', query: '', sort: 'newest' };
+
+  function el(tag, attrs = {}, kids = []) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') node.className = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const c of [].concat(kids)) {
+      if (c === null || c === undefined) continue;
+      node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+    return node;
+  }
+
+  const $ = s => document.querySelector(s);
+  const chipsEl = $('#chips');
+  const listEl = $('#list');
+  const countEl = $('#count');
+  const searchEl = $('#search');
+  const sortEl = $('#sort');
+  const sampleNotice = $('#sample-notice');
+  const storageNotice = $('#storage-notice');
+  const announceEl = $('#announce');
+  const clearBtn = $('#clear-sample');
+
+  function matches(o, filter) {
+    if (filter === 'all') return true;
+    if (filter === 'awaiting') return o.payment === 'awaiting';
+    return o.status === filter;
+  }
+
+  function countFor(filter) {
+    return db.orders.filter(o => matches(o, filter)).length;
+  }
+
+  function visibleRows() {
+    const q = ui.query.trim().toLowerCase();
+    return db.orders
+      .filter(o => matches(o, ui.filter))
+      .filter(o => !q || `${o.id} ${o.customer} ${o.items}`.toLowerCase().includes(q))
+      .sort(SORTS[ui.sort]);
+  }
+
+  // Chips are created once so keyboard focus survives re-rendering.
+  const chipButtons = FILTERS.map(f => {
+    const count = el('span', { class: 'count' }, '0');
+    const btn = el('button', {
+      type: 'button',
+      class: 'chip',
+      'aria-pressed': 'false',
+      onclick: () => { ui.filter = f.key; render(); }
+    }, [f.label, count]);
+    chipsEl.append(btn);
+    return { key: f.key, btn, count };
+  });
+
+  function renderChips() {
+    for (const c of chipButtons) {
+      c.btn.setAttribute('aria-pressed', String(ui.filter === c.key));
+      c.count.textContent = String(countFor(c.key));
+    }
+  }
+
+  function announce(text) {
+    announceEl.textContent = '';
+    announceEl.textContent = text;
+  }
+
+  function advance(id) {
+    const o = db.orders.find(x => x.id === id);
+    if (!o) return;
+    const next = STATUS[o.status].next;
+    if (!next) return;
+    o.status = next;
+    save();
+    render();
+    const btn = listEl.querySelector(`[data-order-id="${id}"]`);
+    if (btn) btn.focus();
+    else countEl.focus();
+    announce(`Order ${id} is now ${STATUS[next].label.toLowerCase()}.`);
+  }
+
+  function restoreSample() {
+    db.sample = true;
+    db.orders = buildSample();
+    save();
+    render();
+    announce('Sample orders restored.');
+  }
+
+  function actionCell(o) {
+    const s = STATUS[o.status];
+    if (o.status === 'on-hold' && o.payment === 'awaiting') {
+      return el('span', { class: 'hint' }, 'Needs payment first');
+    }
+    if (s.next) {
+      return el('button', {
+        type: 'button',
+        class: 'btn',
+        'data-order-id': o.id,
+        'aria-label': `${s.action}, order ${o.id}`,
+        onclick: () => advance(o.id)
+      }, s.action);
+    }
+    return el('span', { class: 'hint' }, 'Nothing to do');
+  }
+
+  function orderRow(o) {
+    const s = STATUS[o.status];
+    return el('tr', {}, [
+      el('th', { scope: 'row', 'data-label': 'Order' }, `#${o.id}`),
+      el('td', { 'data-label': 'Placed' }, dateFmt.format(new Date(o.placed))),
+      el('td', { 'data-label': 'Customer' }, o.customer),
+      el('td', { 'data-label': 'Items', class: 'items' }, o.items),
+      el('td', { 'data-label': 'Total', class: 'num' }, money.format(o.total / 100)),
+      el('td', { 'data-label': 'Payment', class: o.payment === 'awaiting' ? 'pay-awaiting' : '' }, PAYMENT[o.payment]),
+      el('td', { 'data-label': 'Status' }, el('span', { class: `pill tone-${s.tone}` }, s.label)),
+      el('td', { 'data-label': 'Action' }, actionCell(o))
+    ]);
+  }
+
+  function orderTable(rows) {
+    const heads = [
+      ['Order', ''], ['Placed', ''], ['Customer', ''], ['Items', ''],
+      ['Total', 'num'], ['Payment', ''], ['Status', ''], ['Action', '']
+    ];
+    return el('div', { class: 'table-wrap' }, el('table', {}, [
+      el('caption', { class: 'visually-hidden' }, 'Orders'),
+      el('thead', {}, el('tr', {}, heads.map(([label, cls]) =>
+        el('th', { scope: 'col', class: cls }, label)))),
+      el('tbody', {}, rows.map(orderRow))
+    ]));
+  }
+
+  function emptyBox(title, text, action) {
+    return el('div', { class: 'empty' }, [
+      el('h2', {}, title),
+      el('p', {}, text),
+      action ? el('button', { type: 'button', class: 'btn-quiet', onclick: action.onclick }, action.label) : null
+    ]);
+  }
+
+  function clearFilters() {
+    ui.filter = 'all';
+    ui.query = '';
+    searchEl.value = '';
+    render();
+    searchEl.focus();
+  }
+
+  function render() {
+    renderChips();
+    sampleNotice.hidden = !db.sample;
+    storageNotice.hidden = !storageFailed;
+
+    const total = db.orders.length;
+    const rows = total ? visibleRows() : [];
+    countEl.textContent = total
+      ? `Showing ${rows.length} of ${total} ${total === 1 ? 'order' : 'orders'}`
+      : 'No orders';
+
+    listEl.replaceChildren();
+
+    if (!total) {
+      listEl.append(emptyBox(
+        'No orders yet',
+        'Orders from your shop will show here as they come in.',
+        db.sample ? null : { label: 'Restore sample orders', onclick: restoreSample }
+      ));
+    } else if (!rows.length) {
+      const label = FILTERS.find(f => f.key === ui.filter).label.toLowerCase();
+      const q = ui.query.trim();
+      const text = q
+        ? `Nothing matches "${q}"${ui.filter === 'all' ? '' : ` under ${label}`}.`
+        : `No orders are ${label.toLowerCase()} right now.`;
+      listEl.append(emptyBox(
+        'No orders match',
+        text,
+        { label: 'Show all orders', onclick: clearFilters }
+      ));
+    } else {
+      listEl.append(orderTable(rows));
+    }
+  }
+
+  searchEl.addEventListener('input', e => { ui.query = e.target.value; render(); });
+  sortEl.addEventListener('change', e => { ui.sort = e.target.value; render(); });
+
+  clearBtn.addEventListener('click', () => {
+    if (!confirm('Remove the sample orders? You can bring them back with "Restore sample orders".')) return;
+    db.sample = false;
+    db.orders = [];
+    save();
+    render();
+    countEl.focus();
+    announce('Sample orders removed.');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

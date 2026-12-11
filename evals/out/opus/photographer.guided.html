@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en-GB" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding photography, from getting ready to the last dance</title>
+<meta name="description" content="Freelance wedding photographer covering the whole day, from getting ready to the first dance. Check if your date is free.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314162a'/%3E%3Ccircle cx='16' cy='18' r='7' fill='%23f0b441'/%3E%3Crect x='4' y='22' width='24' height='2' fill='%23e9edf0'/%3E%3C/svg%3E">
+<!--
+  SLOTS FOR THE OWNER TO FILL
+  1. Your name (header, footer)
+  2. Your email address: set OWNER_EMAIL in the script at the bottom
+  3. Hero photograph (3:2 landscape)
+  4. Eleven photographs across the six parts of the day (sizes noted in each slot)
+  5. A portrait of you (4:5)
+  6. Prices in the coverage table, and the rows themselves if you offer different coverage
+  7. Where you are based and how far you travel
+-->
+<style>
+  :root{
+    --ink:#1b1e2e;
+    --ink-soft:#4a4e63;
+    --dawn:#e8edf1;
+    --day:#fbfbf9;
+    --gold:#f3dfc2;
+    --dusk:#3a3d5c;
+    --night:#14162a;
+    --paper-on-night:#e9e7f2;
+    --muted-on-night:#b6b4c9;
+    --amber:#f0b441;
+    --amber-deep:#9a6200;
+    --line:rgba(27,30,46,.18);
+    --display:"Bodoni 72","Didot","Big Caslon","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --text:"Avenir Next","Seravek",Avenir,Candara,Corbel,"Segoe UI",Roboto,sans-serif;
+    --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:72px;--s9:112px;
+    --gutter:clamp(20px,5vw,72px);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;font-family:var(--text);font-size:18px;line-height:1.55;color:var(--ink);background:var(--dawn);-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--amber);color:var(--night)}
+  a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+  a:hover{text-decoration-thickness:2px}
+  :focus-visible{outline:3px solid var(--amber-deep);outline-offset:3px;border-radius:2px}
+  .on-dark :focus-visible{outline-color:var(--amber)}
+  h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+  p{margin:0;text-wrap:pretty}
+  .wrap{padding-inline:var(--gutter);max-width:1360px;margin-inline:auto}
+
+  /* Header */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding-block:var(--s5);flex-wrap:wrap}
+  .top nav ul{display:flex;gap:var(--s5);list-style:none;margin:0;padding:0;flex-wrap:wrap}
+  .top nav a{text-decoration:none;font-size:16px;padding-block:var(--s3);display:inline-block;min-height:44px}
+  .top nav a:hover{text-decoration:underline}
+
+  /* Owner notes */
+  .note{display:inline-block;font-family:var(--text);font-size:14px;line-height:1.4;font-style:normal;letter-spacing:0;color:#5b4a00;background:#fff4cc;border:1px dashed #b38f00;padding:2px var(--s2);border-radius:3px;vertical-align:middle}
+  .slot{display:flex;align-items:center;justify-content:center;text-align:center;padding:var(--s5);border:1.5px dashed currentColor;color:var(--ink-soft);background:rgba(255,255,255,.35);font-size:15px;line-height:1.4;min-width:0}
+  .slot span{max-width:26ch}
+  .on-dark .slot{color:var(--muted-on-night);background:rgba(255,255,255,.04)}
+  .r32{aspect-ratio:3/2}.r23{aspect-ratio:2/3}.r45{aspect-ratio:4/5}.r11{aspect-ratio:1/1}.r169{aspect-ratio:16/9}
+
+  /* Hero */
+  .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--s7);align-items:end;padding-block:var(--s7) var(--s8)}
+  .hero h1{font-size:clamp(44px,6.4vw,92px)}
+  .hero .lede{margin-top:var(--s5);font-size:20px;max-width:40ch;color:var(--ink-soft)}
+  .actions{display:flex;gap:var(--s4);align-items:center;flex-wrap:wrap;margin-top:var(--s6)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:var(--s3) var(--s5);font:600 17px/1.2 var(--text);border-radius:999px;border:2px solid var(--night);background:var(--night);color:#fff;text-decoration:none;cursor:pointer;transition:transform .15s ease-out,background-color .15s}
+  .btn:hover{background:#2a2d48;text-decoration:none}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn.amber{background:var(--amber);border-color:var(--amber);color:var(--night)}
+  .btn.amber:hover{background:#f6c662}
+  .textlink{min-height:44px;display:inline-flex;align-items:center}
+
+  /* Sun diagram */
+  .sun{margin-top:var(--s7);grid-column:1/-1}
+  .sun svg{width:100%;height:auto;display:block}
+  .sun figcaption{font-size:15px;color:var(--ink-soft);margin-top:var(--s3);max-width:60ch}
+
+  /* The day */
+  .hour{padding-block:var(--s9)}
+  .hour .head{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:var(--s3) var(--s6);align-items:baseline;margin-bottom:var(--s7)}
+  .time{font-family:var(--display);font-size:clamp(64px,11vw,168px);line-height:.9;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.03em}
+  .hour h3{font-size:clamp(28px,3.2vw,44px)}
+  .hour .head p{grid-column:2;max-width:52ch;color:var(--ink-soft);margin-top:var(--s3)}
+  .on-dark .hour .head p,.hour.on-dark .head p{color:var(--muted-on-night)}
+  .day-intro{padding-block:var(--s8) 0}
+  .day-intro h2{font-size:clamp(34px,4vw,56px);max-width:18ch}
+  .day-intro p{margin-top:var(--s4);max-width:56ch;color:var(--ink-soft)}
+
+  .g{display:grid;gap:var(--s4)}
+  .g-a{grid-template-columns:2fr 1fr;align-items:start}
+  .g-a .stack{display:grid;gap:var(--s4)}
+  .g-b{grid-template-columns:1fr}
+  .g-c{grid-template-columns:repeat(3,1fr)}
+  .g-d{grid-template-columns:1fr 1.4fr;align-items:end}
+
+  .t-dawn{background:var(--dawn)}
+  .t-day{background:var(--day)}
+  .t-gold{background:var(--gold)}
+  .t-dusk{background:var(--dusk);color:var(--paper-on-night)}
+  .t-night{background:var(--night);color:var(--paper-on-night)}
+  .t-dusk .slot,.t-night .slot{color:var(--muted-on-night);background:rgba(255,255,255,.04)}
+  .t-dusk .head p,.t-night .head p{color:var(--muted-on-night)}
+
+  /* About */
+  .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:var(--s8);align-items:center;padding-block:var(--s9)}
+  .about h2{font-size:clamp(34px,4vw,56px)}
+  .about p{margin-top:var(--s4);max-width:52ch;color:var(--muted-on-night)}
+
+  /* Coverage */
+  .coverage{padding-block:var(--s9)}
+  .coverage h2{font-size:clamp(34px,4vw,56px)}
+  .coverage > p{margin-top:var(--s4);max-width:56ch;color:var(--muted-on-night)}
+  table{width:100%;border-collapse:collapse;margin-top:var(--s7);font-variant-numeric:tabular-nums}
+  th,td{text-align:start;padding:var(--s4) var(--s4) var(--s4) 0;border-bottom:1px solid rgba(233,231,242,.2);vertical-align:top}
+  th{font-weight:600;font-size:15px;color:var(--muted-on-night)}
+  td:first-child{font-family:var(--display);font-size:24px;line-height:1.2}
+  td.num,th.num{text-align:end;padding-inline-end:0}
+  .tablewrap{overflow-x:auto}
+
+  /* Form */
+  .enquire{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--s8);padding-block:var(--s9)}
+  .enquire h2{font-size:clamp(40px,5vw,72px)}
+  .enquire .side p{margin-top:var(--s4);color:var(--muted-on-night);max-width:38ch}
+  form{display:grid;gap:var(--s5);max-width:620px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s5)}
+  .field{display:grid;gap:var(--s2)}
+  label{font-weight:600;font-size:16px}
+  label .opt{font-weight:400;color:var(--muted-on-night)}
+  input,select,textarea{font:inherit;font-size:17px;color:var(--night);background:#f4f3f8;border:2px solid transparent;border-radius:8px;padding:var(--s3) var(--s4);min-height:48px;width:100%}
+  textarea{min-height:140px;resize:vertical}
+  input:hover,select:hover,textarea:hover{border-color:#8f8daa}
+  input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-color:var(--night)}
+  ::placeholder{color:#6d6b83}
+  [aria-invalid="true"]{border-color:#ff8c7a;background:#fff1ee}
+  .err{font-size:15px;color:#ffb3a6;min-height:0}
+  .err:empty{display:none}
+  .status{padding:var(--s4);border-radius:8px;font-size:16px;background:rgba(240,180,65,.14);border:1px solid rgba(240,180,65,.5)}
+  .status:empty{display:none}
+
+  footer{padding-block:var(--s7) var(--s6);border-top:1px solid rgba(233,231,242,.15);display:flex;justify-content:space-between;gap:var(--s5);flex-wrap:wrap;font-size:15px;color:var(--muted-on-night)}
+
+  @media (max-width:900px){
+    .hero,.about,.enquire{grid-template-columns:1fr;gap:var(--s6)}
+    .hero{padding-block:var(--s5) var(--s7)}
+    .g-a,.g-d{grid-template-columns:1fr}
+    .g-a .stack{grid-template-columns:1fr 1fr}
+    .hour{padding-block:var(--s8)}
+    .hour .head{grid-template-columns:1fr}
+    .hour .head p{grid-column:1}
+  }
+  @media (max-width:560px){
+    body{font-size:17px}
+    .g-c{grid-template-columns:1fr 1fr}
+    .g-c > :first-child{grid-column:1/-1}
+    .row2{grid-template-columns:1fr}
+    .top nav ul{gap:var(--s4)}
+    td:first-child{font-size:20px}
+    .sun .labels-small{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="t-dawn">
+  <header class="wrap top">
+    <a href="#top" style="text-decoration:none;font-family:var(--display);font-size:24px;min-height:44px;display:inline-flex;align-items:center"><span class="note">Your name</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#the-day">The day</a></li>
+        <li><a href="#coverage">Coverage</a></li>
+        <li><a href="#enquire">Check a date</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="wrap hero" aria-labelledby="h1">
+      <div>
+        <h1 id="h1">Wedding photographs of the whole day, from getting ready to the last dance.</h1>
+        <p class="lede">I work on my own, so the photographer you meet beforehand is the one who turns up on the day. Send me your date and venue and I’ll tell you if I’m free.</p>
+        <div class="actions">
+          <a class="btn amber" href="#enquire">Check your date</a>
+          <a class="textlink" href="#the-day">See a day, hour by hour</a>
+        </div>
+      </div>
+      <div class="slot r32"><span>Your strongest wedding photograph goes here (landscape, 3:2, at least 1800px wide)</span></div>
+
+      <figure class="sun" style="margin-inline:0;margin-bottom:0">
+        <svg viewBox="0 0 1200 230" role="img" aria-labelledby="sunT sunD">
+          <title id="sunT">The light through a wedding day</title>
+          <desc id="sunD">A sun path from late morning to night. Getting ready at 10:30 in soft window light, ceremony at 13:00 with the sun high, portraits in the low light before sunset, speeches at 18:00, and the first dance after dark.</desc>
+          <line x1="20" y1="170" x2="1180" y2="170" stroke="#1b1e2e" stroke-width="1.5"/>
+          <path d="M20 170 C 260 -10, 640 -20, 900 170" fill="none" stroke="#1b1e2e" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>
+          <path d="M900 170 C 960 210, 1100 215, 1180 210" fill="none" stroke="#1b1e2e" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>
+          <circle cx="770" cy="105" r="16" fill="#f0b441" stroke="#9a6200" stroke-width="1.5"/>
+          <g font-family="Avenir Next, Seravek, Candara, Segoe UI, sans-serif" font-size="15" fill="#1b1e2e">
+            <g><line x1="110" y1="165" x2="110" y2="178" stroke="#1b1e2e"/><text x="110" y="200" text-anchor="middle">10:30</text><text class="labels-small" x="110" y="220" text-anchor="middle" fill="#4a4e63">getting ready</text></g>
+            <g><line x1="330" y1="165" x2="330" y2="178" stroke="#1b1e2e"/><text x="330" y="200" text-anchor="middle">13:00</text><text class="labels-small" x="330" y="220" text-anchor="middle" fill="#4a4e63">ceremony</text></g>
+            <g><line x1="430" y1="165" x2="430" y2="178" stroke="#1b1e2e"/><text x="430" y="200" text-anchor="middle">14:00</text><text class="labels-small" x="430" y="220" text-anchor="middle" fill="#4a4e63">confetti</text></g>
+            <g><line x1="610" y1="165" x2="610" y2="178" stroke="#1b1e2e"/><text x="610" y="200" text-anchor="middle">16:00</text><text class="labels-small" x="610" y="220" text-anchor="middle" fill="#4a4e63">portraits</text></g>
+            <g><line x1="790" y1="165" x2="790" y2="178" stroke="#1b1e2e"/><text x="790" y="200" text-anchor="middle">18:00</text><text class="labels-small" x="790" y="220" text-anchor="middle" fill="#4a4e63">speeches</text></g>
+            <g><line x1="1060" y1="165" x2="1060" y2="178" stroke="#1b1e2e"/><text x="1060" y="200" text-anchor="middle">21:00</text><text class="labels-small" x="1060" y="220" text-anchor="middle" fill="#4a4e63">first dance</text></g>
+            <text x="770" y="70" text-anchor="middle" font-size="14" fill="#4a4e63">golden hour</text>
+            <text x="900" y="158" text-anchor="middle" font-size="14" fill="#4a4e63">sunset</text>
+          </g>
+        </svg>
+        <figcaption>Sunset moves by hours between June and December, so before your wedding I look it up for your date and venue and plan the portraits around it.</figcaption>
+      </figure>
+    </section>
+  </main>
+</div>
+
+<section id="the-day" aria-labelledby="dayH">
+  <div class="t-dawn">
+    <div class="wrap day-intro">
+      <h2 id="dayH">One wedding day, hour by hour</h2>
+      <p>The times are an example. Yours will be different, and we’ll write the plan together a few weeks before.</p>
+    </div>
+
+    <article class="wrap hour" aria-labelledby="h-1030">
+      <div class="head">
+        <span class="time">10:30</span>
+        <h3 id="h-1030">Getting ready</h3>
+        <p>Hair and make-up, the dress or suit going on, letters and gifts being opened. Quiet photographs, mostly by window light, with nobody asked to pose.</p>
+      </div>
+      <div class="g g-a">
+        <div class="slot r32"><span>Photo of someone getting ready by a window (landscape, 3:2)</span></div>
+        <div class="stack">
+          <div class="slot r45"><span>Detail: shoes, rings or a letter (portrait, 4:5)</span></div>
+          <div class="slot r45"><span>A parent or friend watching (portrait, 4:5)</span></div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="t-day">
+    <article class="wrap hour" aria-labelledby="h-1300">
+      <div class="head">
+        <span class="time">13:00</span>
+        <h3 id="h-1300">Ceremony</h3>
+        <p>I stay out of the aisle and follow your celebrant’s rules about where I can stand. No flash during the vows.</p>
+      </div>
+      <div class="g g-b">
+        <div class="slot r169"><span>Wide photo of the ceremony room or the moment of the vows (16:9)</span></div>
+      </div>
+    </article>
+
+    <article class="wrap hour" aria-labelledby="h-1400" style="padding-top:0">
+      <div class="head">
+        <span class="time">14:00</span>
+        <h3 id="h-1400">Confetti and group photographs</h3>
+        <p>Send me the list of groups beforehand and name one guest who knows everyone’s faces. With both, groups take about two minutes each.</p>
+      </div>
+      <div class="g g-c">
+        <div class="slot r32"><span>Confetti throw (landscape, 3:2)</span></div>
+        <div class="slot r11"><span>Family group (square)</span></div>
+        <div class="slot r11"><span>Guests laughing (square)</span></div>
+      </div>
+    </article>
+  </div>
+
+  <div class="t-gold">
+    <article class="wrap hour" aria-labelledby="h-1600">
+      <div class="head">
+        <span class="time">16:00</span>
+        <h3 id="h-1600">Portraits of the two of you</h3>
+        <p>About twenty minutes after the ceremony, then ten more in the low light before sunset. I tell you where to stand and leave you to talk to each other.</p>
+      </div>
+      <div class="g g-d">
+        <div class="slot r23"><span>Couple portrait in low evening light (portrait, 2:3)</span></div>
+        <div class="slot r32"><span>Couple walking, venue behind them (landscape, 3:2)</span></div>
+      </div>
+    </article>
+  </div>
+
+  <div class="t-dusk on-dark">
+    <article class="wrap hour" aria-labelledby="h-1800">
+      <div class="head">
+        <span class="time">18:00</span>
+        <h3 id="h-1800">Dinner and speeches</h3>
+        <p>I eat when you eat, so I’m back on my feet before the first speech. I photograph the person speaking and the people they’re talking about.</p>
+      </div>
+      <div class="g g-a">
+        <div class="slot r32"><span>Guests reacting to a speech (landscape, 3:2)</span></div>
+        <div class="stack">
+          <div class="slot r45"><span>The person giving the speech (portrait, 4:5)</span></div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="t-night on-dark">
+    <article class="wrap hour" aria-labelledby="h-2100">
+      <div class="head">
+        <span class="time">21:00</span>
+        <h3 id="h-2100">First dance and the evening</h3>
+        <p>The first dance, then the dance floor once it fills up. Flash comes out here, bounced off the ceiling where the room allows it.</p>
+      </div>
+      <div class="g g-b">
+        <div class="slot r169"><span>The first dance or a full dance floor (16:9)</span></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div class="t-night on-dark">
+  <section class="wrap about" aria-labelledby="aboutH" style="padding-top:0">
+    <div class="slot r45"><span>A portrait of you, ideally with a camera (portrait, 4:5)</span></div>
+    <div>
+      <h2 id="aboutH">Who will be there</h2>
+      <p>I’m a freelance wedding photographer, and every wedding I book I photograph myself. Before the day we’ll speak at least once, by call or over coffee, and go through the plan and the list of groups.</p>
+      <p><span class="note">Add two or three sentences about you: where you’re based, how long you’ve photographed weddings, how far you travel</span></p>
+    </div>
+  </section>
+
+  <section id="coverage" class="wrap coverage" aria-labelledby="covH" style="padding-top:0">
+    <h2 id="covH">Coverage and prices</h2>
+    <p>Pick the part of the day you want photographed. Every booking includes a planning call before the wedding.</p>
+    <p style="margin-top:var(--s3)"><span class="note">Edit these rows to match what you offer, and add your prices</span></p>
+    <div class="tablewrap">
+      <table>
+        <caption class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Coverage options and prices</caption>
+        <thead>
+          <tr><th scope="col">Coverage</th><th scope="col">From</th><th scope="col">Until</th><th scope="col" class="num">Price</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ceremony and portraits</td><td>Ceremony</td><td>Before dinner</td><td class="num"><span class="note">£ price</span></td></tr>
+          <tr><td>To the speeches</td><td>Ceremony</td><td>After speeches</td><td class="num"><span class="note">£ price</span></td></tr>
+          <tr><td>The whole day</td><td>Getting ready</td><td>First dance</td><td class="num"><span class="note">£ price</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="enquire" class="wrap enquire" aria-labelledby="enqH" style="padding-top:0">
+    <div class="side">
+      <h2 id="enqH">Check your date</h2>
+      <p>Tell me when and where. I’ll reply with whether I’m free and what the day would cost.</p>
+    </div>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="names">Your names</label>
+        <input id="names" name="names" autocomplete="name" required aria-describedby="names-err">
+        <p class="err" id="names-err"></p>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="date">Wedding date</label>
+          <input id="date" name="date" type="date" required aria-describedby="date-err">
+          <p class="err" id="date-err"></p>
+        </div>
+        <div class="field">
+          <label for="cover">Coverage</label>
+          <select id="cover" name="cover">
+            <option>Not sure yet</option>
+            <option>Ceremony and portraits</option>
+            <option>To the speeches</option>
+            <option>The whole day</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="venue">Venue and town</label>
+        <input id="venue" name="venue" required aria-describedby="venue-err" placeholder="e.g. the town hall, then a barn nearby">
+        <p class="err" id="venue-err"></p>
+      </div>
+      <div class="field">
+        <label for="email">Your email</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-err">
+        <p class="err" id="email-err"></p>
+      </div>
+      <div class="field">
+        <label for="msg">Anything else <span class="opt">(optional)</span></label>
+        <textarea id="msg" name="msg" placeholder="Number of guests, the plan for the day, anything you’re unsure about"></textarea>
+      </div>
+      <div>
+        <button class="btn amber" type="submit">Send enquiry by email</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <footer class="wrap">
+    <span><span class="note">Your name</span>, wedding photographer</span>
+    <a href="#top" class="textlink">Back to the top</a>
+  </footer>
+</div>
+
+<script>
+  // Owner: put your email address here so enquiries open in the visitor's email app.
+  const OWNER_EMAIL = "";
+
+  const form = document.getElementById("form");
+  const status = document.getElementById("status");
+  const msgs = {
+    names: "Add your names so I know who I’m writing back to.",
+    date: "Add the date. A rough one is fine if it isn’t fixed yet.",
+    venue: "Add the venue or at least the town.",
+    email: "Enter an email address like name@example.com."
+  };
+  function check(el){
+    if(!msgs[el.name]) return true;
+    const ok = el.value.trim() !== "" && el.checkValidity();
+    el.setAttribute("aria-invalid", ok ? "false" : "true");
+    document.getElementById(el.id + "-err").textContent = ok ? "" : msgs[el.name];
+    return ok;
+  }
+  Object.keys(msgs).forEach(n => {
+    const el = form.elements[n];
+    el.addEventListener("blur", () => { if(el.value || el.getAttribute("aria-invalid")) check(el); });
+    el.addEventListener("input", () => { if(el.getAttribute("aria-invalid") === "true") check(el); });
+  });
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    let first = null;
+    Object.keys(msgs).forEach(n => { const el = form.elements[n]; if(!check(el) && !first) first = el; });
+    if(first){ first.focus(); status.textContent = ""; return; }
+    if(!OWNER_EMAIL){
+      status.textContent = "Enquiries aren’t connected yet. The site owner needs to add their email address to this page. Nothing you typed has been lost.";
+      return;
+    }
+    const f = form.elements;
+    const body = `Names: ${f.names.value}\nDate: ${f.date.value}\nVenue: ${f.venue.value}\nCoverage: ${f.cover.value}\nEmail: ${f.email.value}\n\n${f.msg.value}`;
+    window.location.href = `mailto:${OWNER_EMAIL}?subject=${encodeURIComponent("Wedding enquiry: " + f.date.value)}&body=${encodeURIComponent(body)}`;
+    status.textContent = "Your email app should now be open with the enquiry filled in. Press send there, and I’ll reply within a few days.";
+  });
+</script>
+</body>
+</html>

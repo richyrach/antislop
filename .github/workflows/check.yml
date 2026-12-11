@@ -1,0 +1,22 @@
+name: check
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Packaged copies match GUIDE.md
+        run: |
+          sh scripts/sync-skill.sh
+          git diff --exit-code -- skills integrations
+      - name: Checker finds the specimens' marks
+        run: |
+          node cli.mjs check specimens/template-saas.html --json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));if(r[0].marks.length<8){console.error("expected 8+ marks");process.exit(1)}'
+          node cli.mjs check specimens/ --max 30
+      - name: The action runs
+        uses: ./
+        with:
+          path: specimens

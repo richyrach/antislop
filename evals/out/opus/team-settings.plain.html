@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Settings · Huddle</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --panel:#fff; --text:#1d2130; --muted:#667085; --line:#e6e8ef;
+    --brand:#5b5bd6; --brand-600:#4a4ac4; --brand-50:#efefff;
+    --danger:#d92d20; --danger-50:#fef3f2; --ok:#12b76a;
+    --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .app{display:grid;grid-template-columns:72px 260px 1fr;min-height:100vh}
+
+  /* Workspace rail */
+  .rail{background:#1f1d3a;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:12px}
+  .ws{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;cursor:pointer;opacity:.7}
+  .ws.active{opacity:1;box-shadow:0 0 0 3px #1f1d3a,0 0 0 5px #fff}
+
+  /* Settings nav */
+  .side{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+  .back{display:flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:18px}
+  .back:hover{color:var(--text)}
+  .team-head{display:flex;gap:10px;align-items:center;margin-bottom:20px}
+  .team-head .logo{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:700}
+  .team-head b{display:block}
+  .team-head small{color:var(--muted)}
+  .nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 10px 6px}
+  .side nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#344054;text-decoration:none}
+  .side nav a:hover{background:#f2f4f7}
+  .side nav a.active{background:var(--brand-50);color:var(--brand-600);font-weight:600}
+  .side nav a .count{margin-left:auto;font-size:12px;color:var(--muted)}
+  .side nav svg{width:16px;height:16px;flex:none}
+
+  /* Main */
+  main{padding:32px 40px 120px;max-width:920px}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 28px}
+  section{scroll-margin-top:24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:24px}
+  .card-h{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .card-h h2{font-size:16px;margin:0}
+  .card-h p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .card-b{padding:6px 22px}
+  .row{display:grid;grid-template-columns:240px 1fr;gap:24px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row > div:first-child b{display:block;font-weight:600}
+  .row > div:first-child span{color:var(--muted);font-size:13px}
+  input[type=text],input[type=email],select,textarea{width:100%;border:1px solid #d0d5dd;border-radius:8px;padding:9px 12px;background:#fff}
+  textarea{resize:vertical;min-height:72px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(91,91,214,.18)}
+  .prefix{display:flex}
+  .prefix span{border:1px solid #d0d5dd;border-right:0;border-radius:8px 0 0 8px;padding:9px 12px;background:#f9fafb;color:var(--muted)}
+  .prefix input{border-radius:0 8px 8px 0}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .hint.err{color:var(--danger)}
+
+  .btn{border:1px solid #d0d5dd;background:#fff;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn:hover{background:#f9fafb}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-600)}
+  .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .btn.danger:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost-danger{color:var(--danger);border-color:#fecdca}
+  .btn.ghost-danger:hover{background:var(--danger-50)}
+  .btn.sm{padding:5px 10px;font-size:13px}
+
+  .icon-pick{display:flex;align-items:center;gap:16px}
+  .icon-big{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:26px;font-weight:700}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap}
+  .swatch{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+  .swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--text)}
+
+  /* Toggle */
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .toggle-row:last-child{border-bottom:0}
+  .toggle-row b{display:block;font-weight:600}
+  .toggle-row span{color:var(--muted);font-size:13px}
+  .switch{position:relative;width:40px;height:22px;flex:none}
+  .switch input{opacity:0;width:0;height:0;position:absolute}
+  .switch i{position:absolute;inset:0;background:#d0d5dd;border-radius:22px;transition:.2s;cursor:pointer}
+  .switch i::after{content:"";position:absolute;width:18px;height:18px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .switch input:checked + i{background:var(--brand)}
+  .switch input:checked + i::after{transform:translateX(18px)}
+  .switch input:focus-visible + i{outline:2px solid var(--brand);outline-offset:2px}
+
+  /* Members */
+  .toolbar{display:flex;gap:10px;padding:14px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .toolbar input{flex:1;min-width:180px}
+  .toolbar select{width:auto}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:10px 22px;background:#f9fafb;border-bottom:1px solid var(--line)}
+  td{padding:12px 22px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .person{display:flex;align-items:center;gap:10px}
+  .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;flex:none;position:relative}
+  .avatar .dot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;border:2px solid #fff;background:#98a2b3}
+  .avatar .dot.on{background:var(--ok)}
+  .person small{display:block;color:var(--muted)}
+  .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#f2f4f7;color:#344054}
+  .badge.pending{background:#fffaeb;color:#b54708}
+  td select{width:auto;padding:5px 8px}
+  .empty{padding:28px;text-align:center;color:var(--muted)}
+  .icon-btn{border:0;background:none;padding:6px;border-radius:6px;cursor:pointer;color:var(--muted)}
+  .icon-btn:hover{background:#f2f4f7;color:var(--danger)}
+
+  /* Integrations */
+  .integrations{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;padding:18px 22px}
+  .integ{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+  .integ .ilogo{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+  .integ b{display:block}
+  .integ p{margin:2px 0 10px;color:var(--muted);font-size:13px}
+
+  /* Danger */
+  .card.danger{border-color:#fecdca}
+  .card.danger .card-h{border-color:#fecdca}
+  .card.danger h2{color:var(--danger)}
+
+  /* Save bar */
+  .savebar{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:#1d2130;color:#fff;border-radius:12px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .25s ease;z-index:20}
+  .savebar.show{transform:translate(-50%,0)}
+  .savebar .btn{border-color:#475467;background:transparent;color:#fff}
+  .savebar .btn.primary{background:var(--brand);border-color:var(--brand)}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(16,24,40,.5);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+  .overlay.open{display:flex}
+  .modal{background:#fff;border-radius:14px;width:100%;max-width:460px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .modal header{padding:20px 22px 0}
+  .modal header h3{margin:0;font-size:18px}
+  .modal header p{margin:4px 0 0;color:var(--muted)}
+  .modal .mb{padding:18px 22px;display:grid;gap:14px}
+  .modal footer{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+  label.f{display:grid;gap:6px;font-weight:600}
+
+  .toast{position:fixed;top:20px;right:20px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.12);transform:translateX(130%);transition:.25s;z-index:40}
+  .toast.show{transform:none}
+
+  @media (max-width:1000px){
+    .app{grid-template-columns:1fr}
+    .rail{display:none}
+    .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+    .side nav{display:flex;flex-wrap:wrap;gap:4px}
+    .nav-label{display:none}
+    main{padding:24px 16px 120px}
+    .row{grid-template-columns:1fr;gap:8px}
+    .hide-sm{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Workspaces">
+    <div class="ws active" style="background:#5b5bd6" title="Northwind Design">N</div>
+    <div class="ws" style="background:#e8590c" title="Side Project">S</div>
+    <div class="ws" style="background:#0ca678" title="Book Club">B</div>
+  </aside>
+
+  <aside class="side">
+    <a href="#" class="back">← Back to chat</a>
+    <div class="team-head">
+      <div class="logo" id="sideLogo" style="background:#5b5bd6">N</div>
+      <div><b id="sideName">Northwind Design</b><small>Pro plan · <span id="sideCount">8</span> members</small></div>
+    </div>
+    <nav aria-label="Settings sections">
+      <div class="nav-label">Team</div>
+      <a href="#general" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.2 14H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>General</a>
+      <a href="#members"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Members<span class="count" id="navCount">8</span></a>
+      <a href="#permissions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Permissions</a>
+      <a href="#notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>Notifications</a>
+      <div class="nav-label">Workspace</div>
+      <a href="#integrations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Integrations</a>
+      <a href="#danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Danger zone</a>
+    </nav>
+  </aside>
+
+  <main>
+    <h1>Team settings</h1>
+    <p class="sub">Manage how your team looks, who's in it, and what they can do.</p>
+
+    <!-- GENERAL -->
+    <section id="general" class="card">
+      <div class="card-h"><div><h2>General</h2><p>Basic information visible to everyone on the team.</p></div></div>
+      <div class="card-b">
+        <div class="row">
+          <div><b>Team icon</b><span>Shown in the sidebar and invites.</span></div>
+          <div class="icon-pick">
+            <div class="icon-big" id="iconBig" style="background:#5b5bd6">N</div>
+            <div>
+              <div class="swatches" role="group" aria-label="Icon color" id="swatches"></div>
+              <div class="hint">Initial is taken from the team name.</div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div><b>Team name</b><span>Up to 40 characters.</span></div>
+          <div><input type="text" id="teamName" maxlength="40" value="Northwind Design" data-track>
+            <div class="hint" id="nameHint">16 / 40</div></div>
+        </div>
+        <div class="row">
+          <div><b>Team URL</b><span>Lowercase letters, numbers and dashes.</span></div>
+          <div><div class="prefix"><span>huddle.chat/</span><input type="text" id="teamUrl" value="northwind-design" data-track aria-label="Team URL"></div>
+            <div class="hint" id="urlHint">Changing this breaks old links.</div></div>
+        </div>
+        <div class="row">
+          <div><b>Description</b><span>Optional. Helps new members get oriented.</span></div>
+          <div><textarea id="teamDesc" data-track>Product design team for the Northwind apps. Say hi in #general!</textarea></div>
+        </div>
+        <div class="row">
+          <div><b>Default channel</b><span>New members join this automatically.</span></div>
+          <div><select data-track><option>#general</option><option>#announcements</option><option>#welcome</option></select></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBERS -->
+    <section id="members" class="card">
+      <div class="card-h">
+        <div><h2>Members</h2><p><span id="memberSummary"></span></p></div>
+        <button class="btn primary" id="openInvite">+ Invite people</button>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="search" placeholder="Search by name or email…" aria-label="Search members">
+        <select id="roleFilter" aria-label="Filter by role">
+          <option value="">All roles</option><option>Owner</option><option>Admin</option><option>Member</option><option>Guest</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th>Name</th><th class="hide-sm">Status</th><th>Role</th><th style="width:48px"><span class="sr" hidden>Actions</span></th></tr></thead>
+        <tbody id="memberRows"></tbody>
+      </table>
+    </section>
+
+    <!-- PERMISSIONS -->
+    <section id="permissions" class="card">
+      <div class="card-h"><div><h2>Permissions</h2><p>Control what members can do. Owners and admins can always do everything.</p></div></div>
+      <div class="card-b">
+        <div class="toggle-row"><div><b>Members can create public channels</b><span>Otherwise only admins can.</span></div><label class="switch"><input type="checkbox" checked data-track aria-label="Members can create public channels"><i></i></label></div>
+        <div class="toggle-row"><div><b>Members can invite people</b><span>Invites from members still need admin approval if off.</span></div><label class="switch"><input type="checkbox" checked data-track aria-label="Members can invite people"><i></i></label></div>
+        <div class="toggle-row"><div><b>Allow guests</b><span>Guests can only see channels they're added to.</span></div><label class="switch"><input type="checkbox" checked data-track aria-label="Allow guests"><i></i></label></div>
+        <div class="toggle-row"><div><b>Members can delete their own messages</b><span>Edits are always allowed.</span></div><label class="switch"><input type="checkbox" data-track aria-label="Members can delete their own messages"><i></i></label></div>
+        <div class="row" style="border-top:1px solid var(--line)">
+          <div><b>Message retention</b><span>Older messages are permanently deleted.</span></div>
+          <div><select data-track><option>Keep forever</option><option>1 year</option><option>90 days</option><option>30 days</option></select></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section id="notifications" class="card">
+      <div class="card-h"><div><h2>Notification defaults</h2><p>Applied to new members. Everyone can override these in their own preferences.</p></div></div>
+      <div class="card-b">
+        <div class="row">
+          <div><b>Notify me about</b></div>
+          <div><select data-track><option>Mentions & direct messages</option><option>All new messages</option><option>Nothing</option></select></div>
+        </div>
+        <div class="toggle-row"><div><b>Email digest</b><span>A daily summary of missed activity.</span></div><label class="switch"><input type="checkbox" checked data-track aria-label="Email digest"><i></i></label></div>
+        <div class="toggle-row"><div><b>Allow @channel and @here</b><span>Restrict loud mentions to admins if off.</span></div><label class="switch"><input type="checkbox" checked data-track aria-label="Allow channel mentions"><i></i></label></div>
+      </div>
+    </section>
+
+    <!-- INTEGRATIONS -->
+    <section id="integrations" class="card">
+      <div class="card-h"><div><h2>Integrations</h2><p>Connect the tools your team already uses.</p></div></div>
+      <div class="integrations" id="integList"></div>
+    </section>
+
+    <!-- DANGER -->
+    <section id="danger" class="card danger">
+      <div class="card-h"><div><h2>Danger zone</h2><p>These actions are hard or impossible to undo.</p></div></div>
+      <div class="card-b">
+        <div class="toggle-row"><div><b>Transfer ownership</b><span>Give another admin full control of this team.</span></div><button class="btn ghost-danger" id="transferBtn">Transfer</button></div>
+        <div class="toggle-row"><div><b>Archive team</b><span>Read-only for everyone. Can be restored within 30 days.</span></div><button class="btn ghost-danger" id="archiveBtn">Archive</button></div>
+        <div class="toggle-row"><div><b>Delete team</b><span>Permanently removes all channels, messages and files.</span></div><button class="btn danger" id="openDelete">Delete team</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Save bar -->
+<div class="savebar" id="savebar" role="region" aria-live="polite">
+  <span>You have unsaved changes</span>
+  <button class="btn" id="discard">Discard</button>
+  <button class="btn primary" id="save">Save changes</button>
+</div>
+
+<!-- Invite modal -->
+<div class="overlay" id="inviteModal" role="dialog" aria-modal="true" aria-labelledby="invTitle">
+  <div class="modal">
+    <header><h3 id="invTitle">Invite people to Northwind Design</h3><p>Separate multiple emails with commas.</p></header>
+    <div class="mb">
+      <label class="f">Email addresses<textarea id="inviteEmails" placeholder="name@company.com, another@company.com"></textarea></label>
+      <div class="hint err" id="inviteErr" hidden></div>
+      <label class="f">Role<select id="inviteRole"><option>Member</option><option>Admin</option><option>Guest</option></select></label>
+    </div>
+    <footer><button class="btn" data-close>Cancel</button><button class="btn primary" id="sendInvite">Send invites</button></footer>
+  </div>
+</div>
+
+<!-- Delete modal -->
+<div class="overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+  <div class="modal">
+    <header><h3 id="delTitle">Delete this team?</h3><p>This will permanently delete <b id="delName">Northwind Design</b>, including all messages and files. This cannot be undone.</p></header>
+    <div class="mb"><label class="f">Type the team name to confirm<input type="text" id="delConfirm" autocomplete="off"></label></div>
+    <footer><button class="btn" data-close>Cancel</button><button class="btn danger" id="doDelete" disabled>Delete forever</button></footer>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const colors = ['#5b5bd6','#e8590c','#0ca678','#d6336c','#1c7ed6','#f08c00','#495057'];
+let teamColor = colors[0];
+
+const members = [
+  {name:'Alex Rivera', email:'alex@northwind.io', role:'Owner', online:true, you:true},
+  {name:'Priya Shah', email:'priya@northwind.io', role:'Admin', online:true},
+  {name:'Marcus Lee', email:'marcus@northwind.io', role:'Member', online:false},
+  {name:'Sofia Moreno', email:'sofia@northwind.io', role:'Member', online:true},
+  {name:'Jonas Becker', email:'jonas@northwind.io', role:'Member', online:false},
+  {name:'Hana Kim', email:'hana@northwind.io', role:'Admin', online:false},
+  {name:'Dev Patel', email:'dev@agency.co', role:'Guest', online:true},
+  {name:'', email:'taylor@northwind.io', role:'Member', pending:true},
+];
+const avatarColors = ['#7048e8','#1098ad','#f76707','#37b24d','#e64980','#4263eb','#ae3ec9','#868e96'];
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ---------- Dirty tracking ---------- */
+const tracked = [...document.querySelectorAll('[data-track]')];
+let snapshot;
+const read = el => el.type==='checkbox' ? el.checked : el.value;
+function takeSnapshot(){ snapshot = {vals: tracked.map(read), color: teamColor}; }
+function checkDirty(){
+  const dirty = snapshot.color!==teamColor || tracked.some((el,i)=>read(el)!==snapshot.vals[i]);
+  $('#savebar').classList.toggle('show', dirty);
+}
+tracked.forEach(el=>el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input', checkDirty));
+$('#discard').onclick = ()=>{
+  tracked.forEach((el,i)=>{ el.type==='checkbox' ? el.checked=snapshot.vals[i] : el.value=snapshot.vals[i]; });
+  teamColor = snapshot.color; renderSwatches(); updateIdentity(); validateUrl(); checkDirty();
+};
+$('#save').onclick = ()=>{
+  if(!validateUrl() || !$('#teamName').value.trim()){ toast('Please fix the highlighted fields'); return; }
+  takeSnapshot(); checkDirty(); updateIdentity(true); toast('Settings saved');
+};
+
+/* ---------- General ---------- */
+function initial(){ return ($('#teamName').value.trim()[0]||'?').toUpperCase(); }
+function updateIdentity(commit){
+  const n=$('#teamName').value;
+  $('#nameHint').textContent = `${n.length} / 40` + (n.trim()?'':' — name is required');
+  $('#nameHint').classList.toggle('err', !n.trim());
+  $('#iconBig').textContent = initial(); $('#iconBig').style.background = teamColor;
+  if(commit){
+    $('#sideName').textContent = n; $('#sideLogo').textContent = initial(); $('#sideLogo').style.background = teamColor;
+    document.querySelector('.ws.active').textContent = initial(); document.querySelector('.ws.active').style.background = teamColor;
+    $('#invTitle').textContent = `Invite people to ${n}`; $('#delName').textContent = n;
+  }
+}
+function renderSwatches(){
+  $('#swatches').innerHTML = colors.map(c=>`<button class="swatch" style="background:${c}" aria-label="Color ${c}" aria-pressed="${c===teamColor}" data-c="${c}"></button>`).join('');
+}
+$('#swatches').onclick = e=>{ const c=e.target.dataset.c; if(!c) return; teamColor=c; renderSwatches(); updateIdentity(); checkDirty(); };
+$('#teamName').addEventListener('input',()=>updateIdentity());
+function validateUrl(){
+  const v=$('#teamUrl').value, ok=/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v);
+  $('#urlHint').textContent = ok ? 'Changing this breaks old links.' : 'Use lowercase letters, numbers and single dashes only.';
+  $('#urlHint').classList.toggle('err', !ok);
+  return ok;
+}
+$('#teamUrl').addEventListener('input', validateUrl);
+
+/* ---------- Members ---------- */
+function initials(m){ const s=m.name||m.email; return s.split(/[\s@.]/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join(''); }
+const esc = s => s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderMembers(){
+  const q=$('#search').value.toLowerCase(), rf=$('#roleFilter').value;
+  const list = members.map((m,i)=>({...m,i})).filter(m=>(!rf||m.role===rf)&&(m.name+m.email).toLowerCase().includes(q));
+  $('#memberRows').innerHTML = list.length ? list.map(m=>`
+    <tr>
+      <td><div class="person">
+        <div class="avatar" style="background:${avatarColors[m.i%avatarColors.length]}">${initials(m)}${m.pending?'':`<span class="dot ${m.online?'on':''}"></span>`}</div>
+        <div><b>${esc(m.name||m.email)}</b>${m.you?' <span class="badge">You</span>':''}<small>${m.name?esc(m.email):'Invitation sent'}</small></div>
+      </div></td>
+      <td class="hide-sm">${m.pending?'<span class="badge pending">Pending</span>':(m.online?'Active':'Away')}</td>
+      <td>${m.role==='Owner'?'<span class="badge">Owner</span>':`<select data-role="${m.i}" aria-label="Role for ${esc(m.name||m.email)}">${['Admin','Member','Guest'].map(r=>`<option ${r===m.role?'selected':''}>${r}</option>`).join('')}</select>`}</td>
+      <td>${m.role==='Owner'?'':`<button class="icon-btn" data-remove="${m.i}" aria-label="${m.pending?'Revoke invite for':'Remove'} ${esc(m.name||m.email)}" title="${m.pending?'Revoke invite':'Remove'}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>`}</td>
+    </tr>`).join('') : `<tr><td colspan="4" class="empty">No members match your search.</td></tr>`;
+  const active=members.filter(m=>!m.pending).length, pending=members.length-active;
+  $('#memberSummary').textContent = `${active} members` + (pending?` · ${pending} pending invite${pending>1?'s':''}`:'');
+  $('#navCount').textContent = active; $('#sideCount').textContent = active;
+}
+$('#search').oninput = renderMembers; $('#roleFilter').onchange = renderMembers;
+$('#memberRows').addEventListener('change', e=>{
+  const i=e.target.dataset.role; if(i===undefined) return;
+  members[i].role=e.target.value; toast(`${members[i].name||members[i].email} is now ${e.target.value.toLowerCase()==='admin'?'an':'a'} ${e.target.value}`);
+});
+$('#memberRows').addEventListener('click', e=>{
+  const b=e.target.closest('[data-remove]'); if(!b) return;
+  const m=members[b.dataset.remove], label=m.name||m.email;
+  if(!confirm(m.pending?`Revoke the invite for ${label}?`:`Remove ${label} from the team?`)) return;
+  members.splice(b.dataset.remove,1); renderMembers(); toast(m.pending?'Invite revoked':`${label} removed`);
+});
+
+/* ---------- Modals ---------- */
+let lastFocus;
+function openModal(id, focusSel){ lastFocus=document.activeElement; $(id).classList.add('open'); setTimeout(()=>$(focusSel).focus(),20); }
+function closeModals(){ document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open')); lastFocus&&lastFocus.focus(); }
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o||e.target.matches('[data-close]')) closeModals(); }));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModals(); });
+
+$('#openInvite').onclick = ()=>{ $('#inviteEmails').value=''; $('#inviteErr').hidden=true; openModal('#inviteModal','#inviteEmails'); };
+$('#sendInvite').onclick = ()=>{
+  const emails=$('#inviteEmails').value.split(/[,\s]+/).map(s=>s.trim().toLowerCase()).filter(Boolean);
+  const bad=emails.filter(e=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+  const dup=emails.filter(e=>members.some(m=>m.email===e));
+  const err=$('#inviteErr');
+  if(!emails.length){ err.textContent='Enter at least one email address.'; err.hidden=false; return; }
+  if(bad.length){ err.textContent='Invalid: '+bad.join(', '); err.hidden=false; return; }
+  if(dup.length){ err.textContent='Already on the team: '+dup.join(', '); err.hidden=false; return; }
+  [...new Set(emails)].forEach(e=>members.push({name:'',email:e,role:$('#inviteRole').value,pending:true}));
+  renderMembers(); closeModals(); toast(`${emails.length} invite${emails.length>1?'s':''} sent`);
+};
+
+$('#openDelete').onclick = ()=>{ $('#delConfirm').value=''; $('#doDelete').disabled=true; openModal('#deleteModal','#delConfirm'); };
+$('#delConfirm').oninput = e=>{ $('#doDelete').disabled = e.target.value !== $('#delName').textContent; };
+$('#doDelete').onclick = ()=>{ closeModals(); toast('Demo only — the team was not deleted'); };
+$('#transferBtn').onclick = ()=>toast('Choose an admin from the Members list to transfer ownership');
+$('#archiveBtn').onclick = ()=>{ if(confirm('Archive this team? Everyone will lose the ability to post.')) toast('Team archived (demo)'); };
+
+/* ---------- Integrations ---------- */
+const integs=[
+  {n:'GitHub',d:'PR and issue updates in channels.',c:'#24292f',on:true},
+  {n:'Google Calendar',d:'Meeting reminders and status sync.',c:'#1a73e8',on:true},
+  {n:'Figma',d:'Preview files and comment threads.',c:'#a259ff',on:false},
+  {n:'Jira',d:'Create and track tickets from chat.',c:'#0052cc',on:false},
+];
+function renderIntegs(){
+  $('#integList').innerHTML = integs.map((x,i)=>`
+    <div class="integ"><div class="ilogo" style="background:${x.c}">${x.n[0]}</div>
+    <div><b>${x.n}</b><p>${x.d}</p>
+    <button class="btn sm ${x.on?'':'primary'}" data-int="${i}">${x.on?'Disconnect':'Connect'}</button>
+    ${x.on?'<span class="hint" style="margin-left:6px;color:var(--ok)">● Connected</span>':''}</div></div>`).join('');
+}
+$('#integList').onclick = e=>{ const i=e.target.dataset.int; if(i===undefined) return; integs[i].on=!integs[i].on; renderIntegs(); toast(`${integs[i].n} ${integs[i].on?'connected':'disconnected'}`); };
+
+/* ---------- Nav highlight ---------- */
+const links=[...document.querySelectorAll('.side nav a')];
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{ if(en.isIntersecting){ links.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+en.target.id)); } });
+},{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main section').forEach(s=>obs.observe(s));
+links.forEach(l=>l.addEventListener('click',e=>{ e.preventDefault(); document.querySelector(l.getAttribute('href')).scrollIntoView({behavior:'smooth'}); }));
+
+/* ---------- Init ---------- */
+renderSwatches(); updateIdentity(); renderMembers(); renderIntegs(); takeSnapshot();
+</script>
+</body>
+</html>

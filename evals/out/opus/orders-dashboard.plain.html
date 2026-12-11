@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders Dashboard</title>
+<style>
+  :root{
+    --bg:#f4f5f9; --panel:#ffffff; --text:#1c2230; --muted:#6a7284; --border:#e3e6ee;
+    --accent:#4f46e5; --accent-hover:#4338ca; --accent-soft:#eef0ff;
+    --good:#059669; --bad:#dc2626; --radius:12px;
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .wrap{max-width:1280px;margin:0 auto;padding:20px}
+  header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+  .brand h1{font-size:20px;margin:0}
+  .brand p{margin:0;color:var(--muted);font-size:12.5px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .btn{border:1px solid var(--border);background:var(--panel);padding:8px 13px;border-radius:8px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,border-color .15s}
+  .btn:hover{background:#f7f8fb;border-color:#d3d7e1}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:var(--accent-hover)}
+  .btn.danger{color:var(--bad);border-color:#f3c9c9}
+  .btn.danger:hover{background:#fff5f5}
+  .btn.sm{padding:5px 9px;font-size:12.5px}
+  .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  select.inp,input.inp,textarea.inp{border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+  .menu{position:relative}
+  .menu-list{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--border);border-radius:10px;
+    box-shadow:0 10px 30px rgba(16,24,40,.12);padding:6px;min-width:200px;z-index:30;display:none}
+  .menu-list.open{display:block}
+  .menu-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;cursor:pointer}
+  .menu-list button:hover{background:var(--bg)}
+  .menu-list button.danger{color:var(--bad)}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:3px}
+  .seg button{border:0;background:none;padding:6px 12px;border-radius:6px;cursor:pointer;color:var(--muted)}
+  .seg button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .range-label{color:var(--muted);font-size:13px}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .kpi{padding:16px}
+  .kpi .label{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+  .kpi .value{font-size:26px;font-weight:700;margin:6px 0 4px;letter-spacing:-.01em}
+  .kpi .sub{font-size:12.5px;color:var(--muted)}
+  .delta.up{color:var(--good);font-weight:600}
+  .delta.down{color:var(--bad);font-weight:600}
+  .kpi.action{cursor:pointer}
+  .kpi.action:hover{border-color:#c9cdf7}
+
+  .grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:16px}
+  .side{display:flex;flex-direction:column;gap:14px}
+  .card-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0}
+  .card-h h2{font-size:15px;margin:0}
+  .card-h .hint{color:var(--muted);font-size:12.5px}
+  .card-b{padding:14px 16px 16px}
+  .chart-box{position:relative;height:280px}
+  .chart-box canvas{width:100%;height:100%;display:block}
+  .tip{position:absolute;pointer-events:none;background:#1c2230;color:#fff;padding:7px 9px;border-radius:7px;font-size:12px;
+    white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .1s;z-index:5}
+  .tip b{display:block}
+
+  .status-row{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;border-radius:6px}
+  .status-row:hover .st-name{text-decoration:underline}
+  .st-name{width:90px;font-size:13px}
+  .bar{flex:1;height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+  .bar>span{display:block;height:100%;border-radius:99px}
+  .st-count{width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+  .top-list{list-style:none;margin:0;padding:0}
+  .top-list li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13px}
+  .top-list li:last-child{border-bottom:0}
+  .top-list .q{color:var(--muted);font-size:12px}
+  .top-list .r{font-weight:600;font-variant-numeric:tabular-nums}
+
+  .table-tools{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border);align-items:center}
+  .table-tools h2{font-size:15px;margin:0 auto 0 0}
+  .search{position:relative}
+  .search input{padding-left:30px;width:240px}
+  .search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .table-tools select{width:auto}
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:11px 16px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;background:#fafbfd;user-select:none}
+  th.sortable{cursor:pointer}
+  th.sortable:hover{color:var(--text)}
+  th .arr{font-size:10px;margin-left:3px}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#f9faff}
+  .muted{color:var(--muted)}
+  .cust small{display:block;color:var(--muted);font-size:12px}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .pager{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;flex-wrap:wrap;gap:8px}
+  .pager .pgs{display:flex;gap:6px;align-items:center}
+  .empty{padding:40px 16px;text-align:center;color:var(--muted)}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(16,22,35,.45);display:none;align-items:flex-start;justify-content:center;
+    padding:40px 16px;overflow-y:auto;z-index:50}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;border-radius:14px;width:100%;max-width:640px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .modal-h{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)}
+  .modal-h h3{margin:0;font-size:17px}
+  .x{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted);padding:4px 8px;border-radius:6px}
+  .x:hover{background:var(--bg)}
+  .modal-b{padding:18px 20px}
+  .modal-f{display:flex;justify-content:space-between;gap:8px;padding:14px 20px;border-top:1px solid var(--border);flex-wrap:wrap}
+  .modal-f .r{display:flex;gap:8px;margin-left:auto}
+  .info{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+  .info .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;margin-bottom:3px}
+  .items th,.items td{padding:8px 0}
+  .items th{background:none}
+  .items tbody tr{cursor:default}
+  .items tbody tr:hover{background:none}
+  .totals{margin-left:auto;width:240px;margin-top:10px}
+  .totals div{display:flex;justify-content:space-between;padding:3px 0}
+  .totals .grand{font-weight:700;font-size:16px;border-top:1px solid var(--border);padding-top:8px;margin-top:4px}
+  .notes{background:var(--bg);border-radius:8px;padding:10px 12px;margin-top:14px;white-space:pre-wrap}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:4px}
+  .field.full{grid-column:1/-1}
+  .item-row{display:grid;grid-template-columns:1fr 70px 100px 34px;gap:8px;margin-bottom:8px;align-items:center}
+  .item-head{display:grid;grid-template-columns:1fr 70px 100px 34px;gap:8px;font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 6px}
+  .err{color:var(--bad);font-size:13px;margin-top:8px;min-height:1em}
+  .form-total{text-align:right;font-weight:700;margin-top:8px}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:#1c2230;color:#fff;
+    padding:10px 16px;border-radius:9px;opacity:0;transition:all .2s;z-index:100;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:980px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .wrap{padding:12px}
+    .kpis{grid-template-columns:1fr 1fr;gap:10px}
+    .kpi .value{font-size:21px}
+    .search input{width:100%}
+    .search{flex:1 1 100%}
+    .info,.form-grid{grid-template-columns:1fr}
+    .hide-sm{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>Orders Dashboard</h1>
+        <p id="todayLabel"></p>
+      </div>
+    </div>
+    <div class="actions">
+      <select id="currency" class="inp" style="width:auto" title="Currency">
+        <option value="USD">USD $</option>
+        <option value="EUR">EUR €</option>
+        <option value="GBP">GBP £</option>
+        <option value="CAD">CAD $</option>
+        <option value="AUD">AUD $</option>
+      </select>
+      <button class="btn" id="exportBtn" title="Export the orders currently shown in the table">⇩ Export CSV</button>
+      <button class="btn" id="importBtn">⇧ Import CSV</button>
+      <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+      <div class="menu">
+        <button class="btn" id="moreBtn" aria-haspopup="true" aria-expanded="false">⋯</button>
+        <div class="menu-list" id="moreMenu" role="menu">
+          <button id="demoBtn" role="menuitem">Load demo data</button>
+          <button id="clearBtn" class="danger" role="menuitem">Delete all orders</button>
+        </div>
+      </div>
+      <button class="btn primary" id="newBtn">＋ New order</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" id="rangeSeg" role="group" aria-label="Date range">
+      <button data-range="7">7 days</button>
+      <button data-range="30">30 days</button>
+      <button data-range="90">90 days</button>
+      <button data-range="365">12 months</button>
+      <button data-range="all">All time</button>
+    </div>
+    <div class="range-label" id="rangeLabel"></div>
+  </div>
+
+  <section class="kpis">
+    <div class="card kpi"><div class="label">Revenue</div><div class="value" id="kRev">–</div><div class="sub" id="kRevD"></div></div>
+    <div class="card kpi"><div class="label">Orders</div><div class="value" id="kOrd">–</div><div class="sub" id="kOrdD"></div></div>
+    <div class="card kpi"><div class="label">Avg. order value</div><div class="value" id="kAov">–</div><div class="sub" id="kAovD"></div></div>
+    <div class="card kpi action" id="kTodoCard" title="Show orders that need fulfilment"><div class="label">To fulfil</div><div class="value" id="kTodo">–</div><div class="sub" id="kTodoD"></div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="card-h"><h2>Revenue</h2><span class="hint" id="chartHint"></span></div>
+      <div class="card-b"><div class="chart-box" id="chartBox"><canvas id="chart"></canvas><div class="tip" id="tip"></div></div></div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <div class="card-h"><h2>Order status</h2><span class="hint">in range</span></div>
+        <div class="card-b" id="statusList"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Top products</h2><span class="hint">by revenue</span></div>
+        <div class="card-b"><ul class="top-list" id="topList"></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="table-tools">
+      <h2>Orders</h2>
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="inp" id="search" type="search" placeholder="Search order #, customer, email, product…">
+      </div>
+      <select class="inp" id="statusFilter"></select>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr id="thead">
+          <th class="sortable" data-key="id">Order</th>
+          <th class="sortable" data-key="date">Date</th>
+          <th class="sortable" data-key="customer">Customer</th>
+          <th class="sortable num hide-sm" data-key="items">Items</th>
+          <th class="sortable num" data-key="total">Total</th>
+          <th class="sortable" data-key="status">Status</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" hidden></div>
+    <div class="pager" id="pager"></div>
+  </section>
+</div>
+
+<!-- Order detail -->
+<div class="modal-bg" id="detailModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="modal-h"><h3 id="dTitle">Order</h3><button class="x" data-close aria-label="Close">×</button></div>
+    <div class="modal-b" id="dBody"></div>
+    <div class="modal-f">
+      <button class="btn danger" id="dDelete">Delete</button>
+      <div class="r"><button class="btn" id="dEdit">Edit</button><button class="btn primary" data-close>Done</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Order form -->
+<div class="modal-bg" id="formModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+    <form id="orderForm" novalidate>
+      <div class="modal-h"><h3 id="fTitle">New order</h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
+      <div class="modal-b">
+        <div class="form-grid">
+          <div class="field"><label for="fCustomer">Customer name *</label><input class="inp" id="fCustomer" required></div>
+          <div class="field"><label for="fEmail">Email</label><input class="inp" id="fEmail" type="email"></div>
+          <div class="field"><label for="fDate">Date &amp; time</label><input class="inp" id="fDate" type="datetime-local" required></div>
+          <div class="field"><label for="fStatus">Status</label><select class="inp" id="fStatus"></select></div>
+          <div class="field"><label for="fShipping">Shipping charged</label><input class="inp" id="fShipping" type="number" min="0" step="0.01" value="0"></div>
+        </div>
+        <div class="item-head"><span>Product</span><span>Qty</span><span>Unit price</span><span></span></div>
+        <div id="fItems"></div>
+        <button type="button" class="btn sm" id="fAddItem">＋ Add item</button>
+        <div class="form-total" id="fTotal"></div>
+        <div class="field full" style="margin-top:12px"><label for="fNotes">Notes</label><textarea class="inp" id="fNotes" rows="2"></textarea></div>
+        <div class="err" id="fErr"></div>
+      </div>
+      <div class="modal-f"><div class="r"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save order</button></div></div>
+    </form>
+  </div>
+</div>
+<datalist id="productList"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Constants ---------- */
+const STORE_KEY = 'shopDashboard.orders.v1';
+const SETTINGS_KEY = 'shopDashboard.settings.v1';
+const DAY = 86400000;
+const STATUSES = ['Pending','Processing','Shipped','Delivered','Cancelled','Refunded'];
+const STATUS_COLORS = {Pending:'#d97706',Processing:'#2563eb',Shipped:'#7c3aed',Delivered:'#059669',Cancelled:'#6b7280',Refunded:'#dc2626'};
+const NON_REVENUE = new Set(['Cancelled','Refunded']);
+const TODO = new Set(['Pending','Processing']);
+const PRODUCTS = [
+  {name:'Handmade Ceramic Mug',price:24},{name:'Linen Tote Bag',price:32},{name:'Soy Candle – Cedar',price:18},
+  {name:'Soy Candle – Lavender',price:18},{name:'Knitted Wool Beanie',price:38},{name:'Leather Card Wallet',price:45},
+  {name:'Botanical Art Print A4',price:22},{name:'Beeswax Wraps (3 pack)',price:15},{name:'Stoneware Plant Pot',price:29},
+  {name:'Organic Cotton Napkins',price:26},{name:'Hand-poured Soap Bar',price:9},{name:'Gift Card',price:50}
+];
+const NAMES = ['Olivia Bennett','Liam Carter','Ava Thompson','Noah Patel','Mia Rodriguez','Ethan Nguyen','Sophia Kim','Lucas Moreau',
+  'Isabella Rossi','Mason Clarke','Amelia Hughes','Elijah Brooks','Harper Singh','James O’Neill','Evelyn Garcia','Benjamin Wright',
+  'Chloe Martin','Henry Adams','Grace Liu','Jack Fischer','Zoe Walker','Leo Schmidt','Lily Evans','Samuel Turner','Nora Jensen'];
+
+/* ---------- State ---------- */
+const settings = Object.assign({range:'30', currency:'USD'}, readJSON(SETTINGS_KEY, {}));
+let orders = readJSON(STORE_KEY, null);
+if (!Array.isArray(orders)) { orders = genDemo(); save(); }
+const view = {search:'', status:'all', sortKey:'date', sortDir:'desc', page:1, pageSize:10};
+let currentId = null, editingId = null, chartBars = [];
+let money = makeMoney(settings.currency);
+
+/* ---------- Helpers ---------- */
+function readJSON(k, fb){ try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; }catch(e){ return fb; } }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(orders)); }catch(e){ toast('Could not save – storage unavailable'); } }
+function saveSettings(){ try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){} }
+function makeMoney(cur){ const f = new Intl.NumberFormat(undefined,{style:'currency',currency:cur}); return v => f.format(v || 0); }
+function moneyShort(v){
+  if (v >= 1000) return new Intl.NumberFormat(undefined,{style:'currency',currency:settings.currency,notation:'compact',maximumFractionDigits:1}).format(v);
+  return new Intl.NumberFormat(undefined,{style:'currency',currency:settings.currency,maximumFractionDigits:0}).format(v);
+}
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function toLocalISO(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function parseDate(s){ const d = new Date(s); return isNaN(d) ? null : d; }
+function startOfDay(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
+function addDays(d,n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function fmtDate(d, withTime){
+  return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year: d.getFullYear()!==new Date().getFullYear()?'numeric':undefined})
+    + (withTime ? ', ' + d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}) : '');
+}
+function subtotal(o){ return o.items.reduce((s,i) => s + i.qty*i.price, 0); }
+function total(o){ return round2(subtotal(o) + (Number(o.shipping)||0)); }
+function itemCount(o){ return o.items.reduce((s,i) => s + i.qty, 0); }
+function round2(n){ return Math.round(n*100)/100; }
+function nextId(){ return String(orders.reduce((m,o) => Math.max(m, parseInt(o.id,10)||0), 1000) + 1); }
+function badge(s){ const c = STATUS_COLORS[s] || '#6b7280'; return `<span class="badge" style="color:${c};background:${c}1a">${esc(s)}</span>`; }
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+let toastT;
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2600); }
+const $ = id => document.getElementById(id);
+
+/* ---------- Demo data ---------- */
+function genDemo(){
+  const r = mulberry32(20261211), now = new Date(), list = [];
+  const pick = a => a[Math.floor(r()*a.length)];
+  for (let d = 150; d >= 0; d--){
+    const weekend = [0,6].includes(addDays(now,-d).getDay());
+    const n = Math.floor(r()*3) + (r()<.35?1:0) + (d<45?1:0) + (weekend?1:0);
+    for (let k = 0; k < n; k++){
+      const dt = addDays(now,-d); dt.setHours(7+Math.floor(r()*15), Math.floor(r()*60), 0, 0);
+      if (dt > now) continue;
+      const items = [], used = new Set(), cnt = 1 + Math.floor(r()*r()*4);
+      for (let i = 0; i < cnt; i++){
+        const p = pick(PRODUCTS); if (used.has(p.name)) continue; used.add(p.name);
+        items.push({name:p.name, qty: r()<.75 ? 1 : 1+Math.floor(r()*3), price:p.price});
+      }
+      const sub = items.reduce((s,i)=>s+i.qty*i.price,0);
+      let status; const x = r();
+      if (d <= 1) status = x<.6 ? 'Pending' : 'Processing';
+      else if (d <= 4) status = x<.35 ? 'Processing' : 'Shipped';
+      else if (d <= 10) status = x<.4 ? 'Shipped' : (x<.97 ? 'Delivered' : 'Cancelled');
+      else status = x<.93 ? 'Delivered' : (x<.97 ? 'Cancelled' : 'Refunded');
+      const name = pick(NAMES);
+      list.push({id:'', date:toLocalISO(dt), customer:name,
+        email: name.toLowerCase().replace(/[^a-z ]/g,'').replace(' ','.') + '@example.com',
+        items, shipping: sub >= 75 ? 0 : 5.95, status,
+        notes: r()<.08 ? pick(['Gift wrap please','Leave with neighbour if not home','Birthday present – no receipt in box','Repeat customer, add a thank-you note']) : ''});
+    }
+  }
+  list.sort((a,b) => a.date.localeCompare(b.date));
+  list.forEach((o,i) => o.id = String(1001+i));
+  return list;
+}
+
+/* ---------- Range ---------- */
+function getRange(){
+  const today = startOfDay(new Date()), end = addDays(today,1);
+  let days;
+  if (settings.range === 'all'){
+    const first = orders.reduce((m,o) => { const d = parseDate(o.date); return d && d < m ? d : m; }, today);
+    days = Math.max(7, Math.round((today - startOfDay(first))/DAY) + 1);
+  } else days = parseInt(settings.range,10);
+  const start = addDays(today, -(days-1));
+  return {start, end, days, prevStart: addDays(start,-days), prevEnd: start};
+}
+function inRange(o, a, b){ const d = parseDate(o.date); return d && d >= a && d < b; }
+
+/* ---------- Rendering ---------- */
+function render(){
+  const R = getRange();
+  const cur = orders.filter(o => inRange(o, R.start, R.end));
+  const prev = orders.filter(o => inRange(o, R.prevStart, R.prevEnd));
+  document.querySelectorAll('#rangeSeg button').forEach(b => b.classList.toggle('active', b.dataset.range === settings.range));
+  $('rangeLabel').textContent = `${fmtDate(R.start)} – ${fmtDate(addDays(R.end,-1))}`;
+  renderKPIs(cur, prev);
+  renderChart(cur, R);
+  renderStatus(cur);
+  renderTop(cur);
+  renderTable(cur);
+}
+
+function stats(list){
+  const paid = list.filter(o => !NON_REVENUE.has(o.status));
+  const rev = paid.reduce((s,o) => s + total(o), 0);
+  return {rev, count:list.length, aov: paid.length ? rev/paid.length : 0};
+}
+function delta(c, p){
+  if (settings.range === 'all') return '<span class="muted">All recorded orders</span>';
+  if (!p) return c ? '<span class="muted">No data for previous period</span>' : '<span class="muted">–</span>';
+  const pct = (c-p)/p*100, up = pct >= 0;
+  return `<span class="delta ${up?'up':'down'}">${up?'▲':'▼'} ${Math.abs(pct).toFixed(1)}%</span> <span class="muted">vs previous period</span>`;
+}
+function renderKPIs(cur, prev){
+  const a = stats(cur), b = stats(prev);
+  $('kRev').textContent = money(a.rev); $('kRevD').innerHTML = delta(a.rev, b.rev);
+  $('kOrd').textContent = a.count.toLocaleString(); $('kOrdD').innerHTML = delta(a.count, b.count);
+  $('kAov').textContent = money(a.aov); $('kAovD').innerHTML = delta(a.aov, b.aov);
+  const todo = orders.filter(o => TODO.has(o.status));
+  const pend = todo.filter(o => o.status === 'Pending').length;
+  $('kTodo').textContent = todo.length;
+  $('kTodoD').innerHTML = todo.length ? `${pend} pending · ${todo.length-pend} processing` : '<span class="delta up">All caught up ✓</span>';
+}
+
+function renderStatus(list){
+  const counts = Object.fromEntries(STATUSES.map(s => [s,0]));
+  list.forEach(o => { if (counts[o.status] != null) counts[o.status]++; });
+  const max = Math.max(1, ...Object.values(counts));
+  $('statusList').innerHTML = STATUSES.map(s => `
+    <div class="status-row" data-status="${s}" title="Filter table by ${s}">
+      <span class="st-name">${esc(s)}</span>
+      <div class="bar"><span style="width:${counts[s]/max*100}%;background:${STATUS_COLORS[s]}"></span></div>
+      <span class="st-count">${counts[s]}</span>
+    </div>`).join('');
+}
+
+function renderTop(list){
+  const m = new Map();
+  list.filter(o => !NON_REVENUE.has(o.status)).forEach(o => o.items.forEach(i => {
+    const e = m.get(i.name) || {qty:0, rev:0}; e.qty += i.qty; e.rev += i.qty*i.price; m.set(i.name, e);
+  }));
+  const top = [...m.entries()].sort((a,b) => b[1].rev - a[1].rev).slice(0,5);
+  $('topList').innerHTML = top.length ? top.map(([n,e]) =>
+    `<li><span>${esc(n)}<br><span class="q">${e.qty} sold</span></span><span class="r">${money(e.rev)}</span></li>`).join('')
+    : '<li class="muted">No sales in this period</li>';
+}
+
+/* ---------- Chart ---------- */
+function buildBuckets(list, R){
+  const weekly = R.days > 92, step = weekly ? 7 : 1, buckets = [];
+  for (let s = new Date(R.end); s > R.start; ){
+    const e = s; s = addDays(e, -step);
+    const bs = s < R.start ? R.start : s;
+    buckets.unshift({start:bs, end:e, rev:0, count:0});
+  }
+  list.forEach(o => {
+    const d = parseDate(o.date);
+    const b = buckets.find(b => d >= b.start && d < b.end);
+    if (b){ b.count++; if (!NON_REVENUE.has(o.status)) b.rev += total(o); }
+  });
+  return {buckets, weekly};
+}
+let lastChart = null;
+function renderChart(list, R){
+  lastChart = buildBuckets(list, R);
+  $('chartHint').textContent = lastChart.weekly ? 'weekly' : 'daily';
+  drawChart();
+}
+function drawChart(){
+  if (!lastChart) return;
+  const {buckets, weekly} = lastChart;
+  const cv = $('chart'), box = $('chartBox'), dpr = window.devicePixelRatio || 1;
+  const W = box.clientWidth, H = box.clientHeight;
+  cv.width = W*dpr; cv.height = H*dpr;
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  const padL = 56, padR = 8, padT = 10, padB = 26, cw = W-padL-padR, ch = H-padT-padB;
+  const maxV = Math.max(...buckets.map(b => b.rev), 0);
+  const niceMax = niceCeil(maxV || 100), ticks = 4;
+  ctx.font = '11px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i <= ticks; i++){
+    const v = niceMax*i/ticks, y = padT + ch - ch*i/ticks;
+    ctx.strokeStyle = i === 0 ? '#d5d9e2' : '#eef0f4'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, Math.round(y)+.5); ctx.lineTo(W-padR, Math.round(y)+.5); ctx.stroke();
+    ctx.fillStyle = '#8a91a1'; ctx.textAlign = 'right'; ctx.fillText(moneyShort(v), padL-8, y);
+  }
+  const n = buckets.length, slot = cw/n, bw = Math.max(2, Math.min(36, slot*0.7));
+  chartBars = [];
+  const labelEvery = Math.ceil(n / Math.max(1, Math.floor(cw/70)));
+  buckets.forEach((b,i) => {
+    const h = b.rev/niceMax*ch, x = padL + slot*i + (slot-bw)/2, y = padT + ch - h;
+    ctx.fillStyle = '#6366f1';
+    roundRect(ctx, x, y, bw, h, Math.min(4, bw/2));
+    chartBars.push({x: padL + slot*i, w: slot, cx: x + bw/2, y, b});
+    if ((n-1-i) % labelEvery === 0){
+      ctx.fillStyle = '#8a91a1'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(b.start.toLocaleDateString(undefined,{month:'short',day:'numeric'}), x + bw/2, padT+ch+7);
+      ctx.textBaseline = 'middle';
+    }
+  });
+  if (!buckets.some(b => b.rev)){
+    ctx.fillStyle = '#8a91a1'; ctx.textAlign = 'center'; ctx.font = '13px -apple-system,sans-serif';
+    ctx.fillText('No revenue in this period', padL + cw/2, padT + ch/2);
+  }
+  drawChart.weekly = weekly;
+}
+function niceCeil(v){ const p = Math.pow(10, Math.floor(Math.log10(v))); const f = v/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
+function roundRect(ctx,x,y,w,h,r){
+  if (h <= 0) return; r = Math.min(r, h);
+  ctx.beginPath(); ctx.moveTo(x, y+h); ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r); ctx.lineTo(x+w, y+h); ctx.closePath(); ctx.fill();
+}
+$('chartBox').addEventListener('mousemove', e => {
+  const rect = $('chartBox').getBoundingClientRect(), mx = e.clientX - rect.left, tip = $('tip');
+  const bar = chartBars.find(c => mx >= c.x && mx < c.x + c.w);
+  if (!bar){ tip.style.opacity = 0; return; }
+  const b = bar.b, last = addDays(b.end, -1);
+  const label = drawChart.weekly && +startOfDay(b.start) !== +startOfDay(last)
+    ? `${fmtDate(b.start)} – ${fmtDate(last)}` : b.start.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  tip.innerHTML = `<b>${money(b.rev)}</b>${b.count} order${b.count===1?'':'s'} · ${esc(label)}`;
+  tip.style.left = Math.min(Math.max(bar.cx, 80), rect.width-80) + 'px';
+  tip.style.top = Math.max(bar.y - 8, 40) + 'px';
+  tip.style.opacity = 1;
+});
+$('chartBox').addEventListener('mouseleave', () => $('tip').style.opacity = 0);
+let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(drawChart, 100); });
+
+/* ---------- Table ---------- */
+function tableRows(rangeList){
+  const q = view.search.trim().toLowerCase();
+  let list = rangeList.filter(o => {
+    if (view.status === 'todo' && !TODO.has(o.status)) return false;
+    if (view.status !== 'all' && view.status !== 'todo' && o.status !== view.status) return false;
+    if (!q) return true;
+    const qq = q.replace(/^#/,'');
+    return o.id.includes(qq) || o.customer.toLowerCase().includes(q) || (o.email||'').toLowerCase().includes(q)
+      || o.items.some(i => i.name.toLowerCase().includes(q)) || (o.notes||'').toLowerCase().includes(q);
+  });
+  const k = view.sortKey, dir = view.sortDir === 'asc' ? 1 : -1;
+  const val = o => k==='total' ? total(o) : k==='items' ? itemCount(o) : k==='id' ? (parseInt(o.id,10)||0)
+    : k==='status' ? STATUSES.indexOf(o.status) : k==='date' ? (parseDate(o.date)||0)*1 : String(o[k]||'').toLowerCase();
+  list.sort((a,b) => { const x = val(a), y = val(b); return (x<y?-1:x>y?1:0)*dir; });
+  return list;
+}
+function renderTable(rangeList){
+  // "To fulfil" filter spans all time, since old unfulfilled orders still need action
+  const base = view.status === 'todo' ? orders : rangeList;
+  const rows = tableRows(base);
+  const pages = Math.max(1, Math.ceil(rows.length / view.pageSize));
+  view.page = Math.min(view.page, pages);
+  const slice = rows.slice((view.page-1)*view.pageSize, view.page*view.pageSize);
+  $('tbody').innerHTML = slice.map(o => {
+    const d = parseDate(o.date);
+    return `<tr data-id="${esc(o.id)}" tabindex="0">
+      <td><strong>#${esc(o.id)}</strong></td>
+      <td>${d ? esc(fmtDate(d,true)) : '<span class="muted">—</span>'}</td>
+      <td class="cust">${esc(o.customer)}<small>${esc(o.email||'')}</small></td>
+      <td class="num hide-sm">${itemCount(o)}</td>
+      <td class="num"><strong>${money(total(o))}</strong></td>
+      <td>${badge(o.status)}</td></tr>`;
+  }).join('');
+  const empty = $('empty');
+  if (!rows.length){
+    empty.hidden = false;
+    empty.innerHTML = orders.length ? 'No orders match your filters.' : 'No orders yet. Click <b>＋ New order</b> or import a CSV to get started.';
+  } else empty.hidden = true;
+  document.querySelectorAll('#thead th').forEach(th => {
+    const on = th.dataset.key === view.sortKey;
+    th.innerHTML = th.textContent.replace(/[▲▼]/g,'').trim() + (on ? `<span class="arr">${view.sortDir==='asc'?'▲':'▼'}</span>` : '');
+    th.setAttribute('aria-sort', on ? (view.sortDir==='asc'?'ascending':'descending') : 'none');
+  });
+  const from = rows.length ? (view.page-1)*view.pageSize+1 : 0, to = Math.min(view.page*view.pageSize, rows.length);
+  $('pager').innerHTML = `<span class="muted">Showing ${from}–${to} of ${rows.length}${view.status==='todo'?' (all dates)':''}</span>
+    <div class="pgs">
+      <select class="inp" id="pageSize" style="width:auto">${[10,25,50,100].map(n=>`<option ${n===view.pageSize?'selected':''} value="${n}">${n} / page</option>`).join('')}</select>
+      <button class="btn sm" id="prevPg" ${view.page<=1?'disabled':''}>‹ Prev</button>
+      <span class="muted">${view.page} / ${pages}</span>
+      <button class="btn sm" id="nextPg" ${view.page>=pages?'disabled':''}>Next ›</button>
+    </div>`;
+  lastRows = rows;
+}
+let lastRows = [];
+
+$('statusFilter').innerHTML = `<option value="all">All statuses</option><option value="todo">To fulfil (any date)</option>`
+  + STATUSES.map(s => `<option value="${s}">${s}</option>`).join('');
+$('fStatus').innerHTML = STATUSES.map(s => `<option>${s}</option>`).join('');
+$('productList').innerHTML = PRODUCTS.map(p => `<option value="${esc(p.name)}">`).join('');
+
+/* ---------- Detail modal ---------- */
+function openModal(id){ const m = $(id); m.classList.add('open'); m.setAttribute('aria-hidden','false'); }
+function closeModal(id){ const m = $(id); m.classList.remove('open'); m.setAttribute('aria-hidden','true'); }
+function showDetail(id){
+  const o = orders.find(x => x.id === id); if (!o) return;
+  currentId = id;
+  const d = parseDate(o.date);
+  $('dTitle').innerHTML = `Order #${esc(o.id)} &nbsp;${badge(o.status)}`;
+  $('dBody').innerHTML = `
+    <div class="info">
+      <div><div class="k">Customer</div>${esc(o.customer)}<br>${o.email ? `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : '<span class="muted">No email</span>'}</div>
+      <div><div class="k">Placed</div>${d ? esc(d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})) : '—'}</div>
+      <div><div class="k">Status</div><select class="inp" id="dStatus">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div><div class="k">Items</div>${itemCount(o)} item${itemCount(o)===1?'':'s'}</div>
+    </div>
+    <table class="items"><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Line total</th></tr></thead>
+      <tbody>${o.items.map(i=>`<tr><td style="white-space:normal">${esc(i.name)}</td><td class="num">${i.qty}</td><td class="num">${money(i.price)}</td><td class="num">${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table>
+    <div class="totals">
+      <div><span class="muted">Subtotal</span><span>${money(subtotal(o))}</span></div>
+      <div><span class="muted">Shipping</span><span>${o.shipping ? money(o.shipping) : 'Free'}</span></div>
+      <div class="grand"><span>Total</span><span>${money(total(o))}</span></div>
+    </div>
+    ${o.notes ? `<div class="notes"><strong>Notes:</strong> ${esc(o.notes)}</div>` : ''}`;
+  $('dStatus').addEventListener('change', e => {
+    o.status = e.target.value; save(); render(); showDetail(id); toast(`Order #${o.id} marked ${o.status}`);
+  });
+  openModal('detailModal');
+}
+$('dDelete').addEventListener('click', () => {
+  if (!currentId || !confirm(`Delete order #${currentId}? This can't be undone.`)) return;
+  orders = orders.filter(o => o.id !== currentId); save(); closeModal('detailModal'); render(); toast('Order deleted');
+});
+$('dEdit').addEventListener('click', () => { closeModal('detailModal'); openForm(currentId); });
+
+/* ---------- Form ---------- */
+function itemRow(it = {name:'',qty:1,price:''}){
+  const div = document.createElement('div'); div.className = 'item-row';
+  div.innerHTML = `<input class="inp i-name" list="productList" placeholder="Product name" value="${esc(it.name)}">
+    <input class="inp i-qty" type="number" min="1" step="1" value="${esc(it.qty)}">
+    <input class="inp i-price" type="number" min="0" step="0.01" placeholder="0.00" value="${esc(it.price)}">
+    <button type="button" class="x i-del" aria-label="Remove item">×</button>`;
+  div.querySelector('.i-name').addEventListener('change', e => {
+    const p = PRODUCTS.find(p => p.name === e.target.value), pr = div.querySelector('.i-price');
+    if (p && !pr.value) { pr.value = p.price; formTotal(); }
+  });
+  div.querySelector('.i-del').addEventListener('click', () => {
+    if ($('fItems').children.length > 1) div.remove(); else { div.querySelectorAll('input').forEach(i => i.value = i.classList.contains('i-qty') ? 1 : ''); }
+    formTotal();
+  });
+  return div;
+}
+function readItems(){
+  return [...$('fItems').children].map(r => ({
+    name: r.querySelector('.i-name').value.trim(),
+    qty: parseInt(r.querySelector('.i-qty').value,10),
+    price: parseFloat(r.querySelector('.i-price').value)
+  }));
+}
+function formTotal(){
+  const s = readItems().reduce((a,i) => a + ((i.qty>0 && i.price>=0) ? i.qty*i.price : 0), 0) + (parseFloat($('fShipping').value)||0);
+  $('fTotal').textContent = 'Total: ' + money(s);
+}
+function openForm(id){
+  editingId = id || null;
+  const o = id ? orders.find(x => x.id === id) : null;
+  $('fTitle').textContent = o ? `Edit order #${o.id}` : 'New order';
+  $('fCustomer').value = o ? o.customer : '';
+  $('fEmail').value = o ? (o.email||'') : '';
+  $('fDate').value = o ? o.date.slice(0,16) : toLocalISO(new Date());
+  $('fStatus').value = o ? o.status : 'Pending';
+  $('fShipping').value = o ? o.shipping : 0;
+  $('fNotes').value = o ? (o.notes||'') : '';
+  $('fItems').innerHTML = '';
+  (o ? o.items : [undefined]).forEach(it => $('fItems').appendChild(itemRow(it)));
+  $('fErr').textContent = '';
+  formTotal(); openModal('formModal');
+  setTimeout(() => $('fCustomer').focus(), 30);
+}
+$('fAddItem').addEventListener('click', () => { const r = itemRow(); $('fItems').appendChild(r); r.querySelector('.i-name').focus(); });
+$('orderForm').addEventListener('input', formTotal);
+$('orderForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = m => { $('fErr').textContent = m; };
+  const customer = $('fCustomer').value.trim(), email = $('fEmail').value.trim(), date = $('fDate').value;
+  const shipping = parseFloat($('fShipping').value) || 0;
+  const items = readItems().filter(i => i.name || !isNaN(i.price));
+  if (!customer) return err('Please enter a customer name.');
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) return err('That email address doesn’t look right.');
+  if (!parseDate(date)) return err('Please choose a valid date.');
+  if (!items.length) return err('Add at least one item.');
+  for (const i of items){
+    if (!i.name) return err('Every item needs a product name.');
+    if (!(i.qty >= 1)) return err(`Quantity for “${i.name}” must be at least 1.`);
+    if (!(i.price >= 0)) return err(`Enter a price for “${i.name}”.`);
+  }
+  if (shipping < 0) return err('Shipping can’t be negative.');
+  const data = {customer, email, date, status:$('fStatus').value, shipping:round2(shipping), notes:$('fNotes').value.trim(),
+    items: items.map(i => ({name:i.name, qty:i.qty, price:round2(i.price)}))};
+  if (editingId){ Object.assign(orders.find(o => o.id === editingId), data); toast(`Order #${editingId} updated`); }
+  else { const id = nextId(); orders.push({id, ...data}); toast(`Order #${id} created`); }
+  save(); closeModal('formModal'); render();
+});
+
+/* ---------- CSV ---------- */
+const CSV_COLS = ['Order ID','Date','Customer','Email','Status','Items','Subtotal','Shipping','Total','Notes'];
+function csvCell(v){ v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v; }
+function exportCSV(){
+  const R = getRange();
+  const list = tableRows(view.status === 'todo' ? orders : orders.filter(o => inRange(o, R.start, R.end)));
+  if (!list.length) return toast('Nothing to export');
+  const lines = [CSV_COLS.join(',')].concat(list.map(o => [o.id, o.date, o.customer, o.email, o.status,
+    o.items.map(i => `${i.name} x${i.qty} @ ${i.price.toFixed(2)}`).join(' | '),
+    subtotal(o).toFixed(2), (+o.shipping||0).toFixed(2), total(o).toFixed(2), o.notes].map(csvCell).join(',')));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `orders-${toLocalISO(new Date()).slice(0,10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`Exported ${list.length} order${list.length===1?'':'s'}`);
+}
+function parseCSV(text){
+  const rows = []; let row = [], f = '', q = false;
+  text = text.replace(/^\ufeff/,'');
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i+1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+function importCSV(text){
+  const rows = parseCSV(text);
+  if (rows.length < 2) return toast('CSV has no data rows');
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const col = n => head.indexOf(n.toLowerCase());
+  const ix = Object.fromEntries(CSV_COLS.map(c => [c, col(c)]));
+  if (ix['Customer'] < 0 || ix['Date'] < 0) return toast('CSV needs at least “Date” and “Customer” columns');
+  const unq = v => (v||'').replace(/^'(?=[=+\-@])/,'');
+  let added = 0, updated = 0, skipped = 0;
+  rows.slice(1).forEach(r => {
+    const get = c => ix[c] >= 0 ? unq((r[ix[c]]||'').trim()) : '';
+    const d = parseDate(get('Date'));
+    if (!d || !get('Customer')) { skipped++; return; }
+    let items = get('Items').split('|').map(s => s.trim()).filter(Boolean).map(s => {
+      const m = s.match(/^(.*?)\s+x(\d+)\s*@\s*([\d.]+)$/i);
+      return m ? {name:m[1].trim(), qty:+m[2], price:+m[3]} : {name:s, qty:1, price:0};
+    });
+    const shipping = parseFloat(get('Shipping')) || 0, tot = parseFloat(get('Total'));
+    if (!items.length) items = [{name:'Item', qty:1, price: isNaN(tot) ? 0 : Math.max(0, round2(tot - shipping))}];
+    let status = STATUSES.find(s => s.toLowerCase() === get('Status').toLowerCase()) || 'Pending';
+    const data = {date:toLocalISO(d), customer:get('Customer'), email:get('Email'), status, items, shipping, notes:get('Notes')};
+    const id = get('Order ID').replace(/^#/,'');
+    const ex = id && orders.find(o => o.id === id);
+    if (ex){ Object.assign(ex, data); updated++; }
+    else { orders.push({id: id && /^\w+$/.test(id) ? id : nextId(), ...data}); added++; }
+  });
+  save(); render();
+  toast(`Imported: ${added} new, ${updated} updated${skipped ? `, ${skipped} skipped` : ''}`);
+}
+
+/* ---------- Events ---------- */
+$('rangeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  settings.range = b.dataset.range; saveSettings(); view.page = 1; render();
+});
+$('currency').value = settings.currency;
+$('currency').addEventListener('change', e => { settings.currency = e.target.value; money = makeMoney(settings.currency); saveSettings(); render(); });
+let sT;
+$('search').addEventListener('input', e => { clearTimeout(sT); sT = setTimeout(() => { view.search = e.target.value; view.page = 1; render(); }, 120); });
+$('statusFilter').addEventListener('change', e => { view.status = e.target.value; view.page = 1; render(); });
+$('statusList').addEventListener('click', e => {
+  const r = e.target.closest('.status-row'); if (!r) return;
+  view.status = view.status === r.dataset.status ? 'all' : r.dataset.status;
+  $('statusFilter').value = view.status; view.page = 1; render();
+});
+$('kTodoCard').addEventListener('click', () => {
+  view.status = 'todo'; $('statusFilter').value = 'todo'; view.page = 1; view.sortKey = 'date'; view.sortDir = 'asc'; render();
+  document.querySelector('.table-tools').scrollIntoView({behavior:'smooth'});
+});
+$('thead').addEventListener('click', e => {
+  const th = e.target.closest('th.sortable'); if (!th) return;
+  const k = th.dataset.key;
+  if (view.sortKey === k) view.sortDir = view.sortDir === 'asc' ? 'desc' : 'asc';
+  else { view.sortKey = k; view.sortDir = ['customer','status'].includes(k) ? 'asc' : 'desc'; }
+  render();
+});
+$('tbody').addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) showDetail(tr.dataset.id); });
+$('tbody').addEventListener('keydown', e => { if (e.key === 'Enter'){ const tr = e.target.closest('tr'); if (tr) showDetail(tr.dataset.id); } });
+$('pager').addEventListener('click', e => {
+  if (e.target.id === 'prevPg') { view.page--; render(); }
+  if (e.target.id === 'nextPg') { view.page++; render(); }
+});
+$('pager').addEventListener('change', e => { if (e.target.id === 'pageSize'){ view.pageSize = +e.target.value; view.page = 1; render(); } });
+$('newBtn').addEventListener('click', () => openForm(null));
+$('exportBtn').addEventListener('click', exportCSV);
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader(); rd.onload = () => importCSV(String(rd.result)); rd.onerror = () => toast('Could not read file');
+  rd.readAsText(f); e.target.value = '';
+});
+$('moreBtn').addEventListener('click', e => {
+  e.stopPropagation(); const open = $('moreMenu').classList.toggle('open'); $('moreBtn').setAttribute('aria-expanded', open);
+});
+document.addEventListener('click', () => { $('moreMenu').classList.remove('open'); $('moreBtn').setAttribute('aria-expanded', false); });
+$('demoBtn').addEventListener('click', () => {
+  if (orders.length && !confirm('Replace all current orders with demo data?')) return;
+  orders = genDemo(); save(); view.page = 1; render(); toast('Demo data loaded');
+});
+$('clearBtn').addEventListener('click', () => {
+  if (!confirm('Delete ALL orders? Consider exporting a CSV backup first.')) return;
+  orders = []; save(); render(); toast('All orders deleted');
+});
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('mousedown', e => { if (e.target === m) closeModal(m.id); });
+  m.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(m.id)));
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-bg.open').forEach(m => closeModal(m.id));
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('.modal-bg.open')){
+    e.preventDefault(); $('search').focus();
+  }
+});
+
+$('todayLabel').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+render();
+})();
+</script>
+</body>
+</html>

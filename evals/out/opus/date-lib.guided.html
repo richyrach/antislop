@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>datestamp: strict, immutable date arithmetic for JavaScript</title>
+<meta name="description" content="datestamp parses, formats and adds to dates in JavaScript. Values are immutable, parsing is strict, and time zones come from the platform's Intl API.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='5' width='28' height='22' fill='none' stroke='%23b3261e' stroke-width='3'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial Narrow,Arial,sans-serif' font-weight='700' font-size='15' fill='%23b3261e'%3E29%3C/text%3E%3C/svg%3E">
+<!--
+  Library name "datestamp" is a working name chosen for this page. Replace it throughout if the package is called something else.
+  Slots waiting for real material (search for class="slot"):
+  1. Repository URL (header and footer)
+  2. Minified and gzipped bundle size (install section)
+  3. Licence name (footer)
+  4. Current version number (footer)
+-->
+<style>
+  :root {
+    --paper: #f5f7f9;
+    --form: #e9eef3;
+    --rule: #c6d1dc;
+    --ink: #1b2430;
+    --ink-muted: #4f5b69;
+    --stamp: #b3261e;
+    --stamp-dark: #8e1c16;
+    --stamp-wash: #f6e3e1;
+    --focus: #1d5fa8;
+
+    --display: "DIN Condensed", "Bahnschrift Condensed", "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+    --text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, "Roboto Mono", "Courier New", monospace;
+
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--s5); }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.55 var(--text);
+  }
+  ::selection { background: var(--stamp); color: #fff; }
+  a { color: var(--ink); text-decoration-color: var(--stamp); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:hover { color: var(--stamp-dark); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  code, pre, kbd { font-family: var(--mono); font-size: 0.88em; }
+  .wrap { max-width: 1200px; margin-inline: auto; padding-inline: clamp(var(--s4), 4vw, var(--s7)); }
+
+  /* Header */
+  .masthead { border-block-end: 1px solid var(--rule); }
+  .masthead .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s6); padding-block: var(--s4); }
+  .wordmark {
+    font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1;
+    letter-spacing: 0.02em; text-transform: uppercase; text-decoration: none; color: var(--stamp);
+    border: 2px solid var(--stamp); padding: 6px 8px 3px;
+  }
+  .wordmark:hover { color: var(--stamp-dark); border-color: var(--stamp-dark); }
+  .masthead nav { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin-inline-end: auto; }
+  .masthead nav a { text-decoration: none; color: var(--ink-muted); padding-block: var(--s3); font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; }
+  .masthead nav a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--stamp); }
+
+  .slot {
+    display: inline-block; font: 14px/1.4 var(--text); color: var(--ink-muted);
+    border: 1px dashed var(--ink-muted); padding: 2px 8px; background: transparent;
+  }
+
+  /* Hero */
+  .hero .wrap {
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--s7) var(--s8); align-items: center; padding-block: var(--s8) var(--s9);
+  }
+  h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.02; letter-spacing: -0.005em; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(2.6rem, 6vw, 4.75rem); }
+  h2 { font-size: clamp(2rem, 3.6vw, 2.9rem); margin-block-end: var(--s4); }
+  h3 { font-size: 1.6rem; margin-block-end: var(--s2); }
+  .lede { font-size: clamp(1.05rem, 1.6vw, 1.22rem); max-width: 52ch; margin: var(--s5) 0 var(--s6); color: var(--ink); text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; }
+
+  .install {
+    display: flex; align-items: stretch; border: 2px solid var(--ink); background: #fff; max-width: 100%;
+  }
+  .install code { padding: var(--s3) var(--s4); font-size: 16px; white-space: nowrap; overflow-x: auto; align-self: center; }
+  .install code::before { content: "$ "; color: var(--ink-muted); }
+  .btn {
+    font: 600 16px/1 var(--text); min-height: 48px; padding: 0 var(--s5); cursor: pointer;
+    border: 2px solid var(--stamp); background: var(--stamp); color: #fff;
+    transition: background-color 120ms ease-out, transform 120ms ease-out;
+  }
+  .btn:hover { background: var(--stamp-dark); border-color: var(--stamp-dark); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { background: var(--rule); border-color: var(--rule); color: var(--ink-muted); cursor: not-allowed; }
+  .install .btn { border-width: 0; border-inline-start: 2px solid var(--ink); }
+  .textlink { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
+
+  /* The comparison figure */
+  .proof { margin: 0; }
+  .proof-row { display: grid; gap: var(--s3); padding-block: var(--s5); border-block-end: 1px solid var(--rule); }
+  .proof-row:first-child { border-block-start: 1px solid var(--rule); }
+  .proof pre { margin: 0; white-space: pre-wrap; color: var(--ink); line-height: 1.5; }
+  .proof .who { font: 600 14px/1.3 var(--text); color: var(--ink-muted); }
+  .wrong { display: flex; align-items: baseline; gap: var(--s4); flex-wrap: wrap; }
+  .wrong s {
+    font-family: var(--display); font-weight: 700; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1;
+    color: var(--ink-muted); text-decoration-color: var(--ink); text-decoration-thickness: 3px; text-transform: uppercase;
+  }
+  .wrong span { font-size: 15px; color: var(--ink-muted); max-width: 30ch; }
+
+  .stamp {
+    display: inline-flex; gap: clamp(var(--s3), 2vw, var(--s5)); align-items: flex-start;
+    border: 4px solid var(--stamp); outline: 1.5px solid var(--stamp); outline-offset: 4px;
+    padding: var(--s4) clamp(var(--s4), 2.4vw, var(--s6)) var(--s3); color: var(--stamp);
+    margin: var(--s2) 6px 6px; max-width: calc(100% - 12px);
+  }
+  .band { display: grid; justify-items: center; gap: var(--s1); }
+  .band b {
+    font-family: var(--display); font-weight: 700; text-transform: uppercase; line-height: 0.9;
+    font-size: clamp(3rem, 8vw, 6.5rem); font-variant-numeric: tabular-nums; letter-spacing: 0.01em;
+  }
+  .band small { font: 13px/1.2 var(--mono); color: var(--stamp-dark); border-block-start: 1px solid currentColor; padding-block-start: var(--s1); min-width: 3ch; text-align: center; }
+  .proof figcaption { font-size: 15px; color: var(--ink-muted); margin-block-start: var(--s4); max-width: 48ch; }
+
+  /* Sections */
+  section { padding-block: var(--s8); }
+  .ruled { border-block-start: 1px solid var(--rule); }
+  .tinted { background: var(--form); border-block: 1px solid var(--rule); }
+  .section-intro { max-width: 62ch; color: var(--ink-muted); margin: 0 0 var(--s6); text-wrap: pretty; }
+  pre.code {
+    margin: 0; background: #fff; border: 1px solid var(--rule); border-inline-start: 4px solid var(--ink);
+    padding: var(--s4) var(--s5); overflow-x: auto; line-height: 1.6;
+  }
+  .c { color: #5d6875; }
+  .s { color: #1f6b3a; }
+
+  .start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--s6) var(--s8); align-items: start; }
+  .start p { margin: 0 0 var(--s4); max-width: 54ch; }
+  .start dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--s2) var(--s5); margin: var(--s5) 0 0; }
+  .start dt { color: var(--ink-muted); }
+  .start dd { margin: 0; }
+
+  /* Playground */
+  .play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s6) var(--s8); align-items: start; }
+  form.dater { display: grid; gap: var(--s5); }
+  .field { display: grid; gap: var(--s2); }
+  .field label { font-weight: 600; font-size: 16px; }
+  .field .hint { font-size: 14px; color: var(--ink-muted); margin: 0; }
+  input, select {
+    font: 17px/1.3 var(--mono); color: var(--ink); background: #fff;
+    border: 2px solid var(--ink-muted); border-radius: 0; padding: 10px var(--s3); min-height: 48px; width: 100%;
+  }
+  input:hover, select:hover { border-color: var(--ink); }
+  input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; border-color: var(--ink); }
+  input[aria-invalid="true"] { border-color: var(--stamp); background: var(--stamp-wash); }
+  input::placeholder { color: #7b8794; }
+  .pair { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--s3); }
+  .result { border: 1px solid var(--rule); background: #fff; padding: var(--s5); min-height: 100%; }
+  .result h3 { font-family: var(--text); font-size: 15px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0; margin-block-end: var(--s3); }
+  .result pre { margin: 0 0 var(--s5); white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
+  .out { font: 600 clamp(1.3rem, 2.6vw, 1.7rem)/1.3 var(--mono); word-break: break-word; margin: 0 0 var(--s5); }
+  .result .stamp b { font-size: clamp(2.4rem, 5.5vw, 4rem); }
+  .err { color: var(--stamp-dark); font-weight: 600; margin: 0; }
+  .naive { font-size: 15px; color: var(--ink-muted); margin: var(--s4) 0 0; }
+  .nojs { font-size: 15px; color: var(--ink-muted); }
+
+  /* Tables */
+  .table-scroll { overflow-x: auto; border: 1px solid var(--rule); background: #fff; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  caption { text-align: start; padding: var(--s3) var(--s4); color: var(--ink-muted); font-size: 15px; border-block-end: 1px solid var(--rule); background: var(--paper); }
+  th, td { text-align: start; vertical-align: top; padding: var(--s3) var(--s4); border-block-end: 1px solid var(--rule); }
+  thead th { font-weight: 600; font-size: 14px; color: var(--ink-muted); background: var(--paper); white-space: nowrap; }
+  tbody tr:last-child > * { border-block-end: 0; }
+  td code, th code { white-space: nowrap; }
+  .api th[scope="row"] { position: sticky; inset-inline-start: 0; background: #fff; font-weight: 400; border-inline-end: 1px solid var(--rule); }
+  .api td.res code { color: var(--stamp-dark); }
+
+  .tokens-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) var(--s7); align-items: start; }
+  .tokens td:first-child, .tokens th:first-child { width: 7ch; }
+  .tokens td:first-child code { font-weight: 700; color: var(--stamp-dark); }
+  .tokens td:nth-child(2) code { font-variant-numeric: tabular-nums; }
+
+  .limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s8); }
+  .limits p { margin: 0; max-width: 56ch; color: var(--ink); }
+  .limits h3 { font-size: 1.45rem; }
+
+  footer { border-block-start: 4px solid var(--ink); padding-block: var(--s6) var(--s7); font-size: 15px; color: var(--ink-muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); align-items: center; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .hero .wrap, .start, .play, .tokens-grid, .limits { grid-template-columns: minmax(0, 1fr); }
+    .hero .wrap { padding-block: var(--s7) var(--s8); }
+    section { padding-block: var(--s7); }
+  }
+  @media (max-width: 520px) {
+    .pair { grid-template-columns: 1fr; }
+    .install { width: 100%; }
+    .install code { flex: 1; font-size: 14px; }
+    .install .btn { padding-inline: var(--s4); }
+    .masthead nav { gap: 0 var(--s4); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="#top" aria-label="datestamp, back to top">datestamp</a>
+    <nav aria-label="Sections">
+      <a href="#install">Install</a>
+      <a href="#try">Try a date</a>
+      <a href="#api">API</a>
+      <a href="#tokens">Format tokens</a>
+      <a href="#limits">Limits</a>
+    </nav>
+    <span class="slot">Repository link goes here</span>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Date arithmetic that gets 31 January plus one month right</h1>
+        <p class="lede">datestamp is a small JavaScript library for parsing, formatting and adding to dates. Values never change once made, and a date that does not exist is an error. Time zones come from the platform's Intl API, so there is no zone database to download.</p>
+        <div class="actions">
+          <div class="install">
+            <code id="install-cmd">npm install datestamp</code>
+            <button class="btn" type="button" id="copy" aria-describedby="copy-status">Copy</button>
+          </div>
+          <a class="textlink" href="#api">Read the API</a>
+          <span id="copy-status" class="sr" role="status"></span>
+        </div>
+      </div>
+
+      <figure class="proof" aria-labelledby="proof-cap">
+        <div class="proof-row">
+          <span class="who">Built-in Date</span>
+<pre><code>d = new Date(2024, 0, 31)
+d.setMonth(d.getMonth() + 1)</code></pre>
+          <div class="wrong"><s>2 Mar 2024</s><span>February has no 31st, so Date rolls over into March and changes <code>d</code> in place.</span></div>
+        </div>
+        <div class="proof-row">
+          <span class="who">datestamp</span>
+<pre><code>stamp('2024-01-31').add({ months: 1 })</code></pre>
+          <div>
+            <div class="stamp" role="img" aria-label="29 February 2024">
+              <span class="band"><b>29</b><small>DD</small></span>
+              <span class="band"><b>Feb</b><small>MMM</small></span>
+              <span class="band"><b>2024</b><small>YYYY</small></span>
+            </div>
+          </div>
+        </div>
+        <figcaption id="proof-cap">Adding months clamps to the last day of the target month. The original value is left as it was.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section id="install" class="ruled">
+    <div class="wrap start">
+      <div>
+        <h2>Install and import</h2>
+        <p>One package, no dependencies. It ships as an ES module and runs in browsers and in Node.</p>
+        <p>Formatting with locale names and time zones is done by <code>Intl.DateTimeFormat</code>, which every current browser and Node release already includes.</p>
+        <dl>
+          <dt>Size</dt><dd><span class="slot">Minified and gzipped size goes here once measured</span></dd>
+          <dt>Exports</dt><dd><code>stamp</code>, <code>stamp.parse</code></dd>
+        </dl>
+      </div>
+<pre class="code"><code>npm install datestamp
+
+<span class="c">// app.js</span>
+import { stamp } from <span class="s">'datestamp'</span>
+
+const due = stamp(<span class="s">'2024-01-31'</span>).add({ months: 1 })
+
+due.format(<span class="s">'ddd D MMMM YYYY'</span>)   <span class="c">// 'Thu 29 February 2024'</span>
+due.toISODate()                  <span class="c">// '2024-02-29'</span>
+due.diff(<span class="s">'2024-01-31'</span>, <span class="s">'days'</span>)  <span class="c">// 29</span></code></pre>
+    </div>
+  </section>
+
+  <section id="try" class="tinted">
+    <div class="wrap">
+      <h2>Try a date</h2>
+      <p class="section-intro">Change any field. The result is computed in your browser by the same rules the library follows, using your local time zone.</p>
+      <div class="play">
+        <form class="dater" id="dater" novalidate>
+          <div class="field">
+            <label for="in-date">Start date</label>
+            <input id="in-date" name="date" value="2024-01-31" autocomplete="off" spellcheck="false" inputmode="numeric" aria-describedby="in-date-hint">
+            <p class="hint" id="in-date-hint">ISO 8601: <code>YYYY-MM-DD</code>, optionally with <code>THH:mm</code> or <code>THH:mm:ss</code></p>
+          </div>
+          <div class="field">
+            <label for="in-amount">Add</label>
+            <div class="pair">
+              <input id="in-amount" name="amount" type="number" value="1" step="1" inputmode="numeric" aria-label="Amount to add">
+              <select id="in-unit" name="unit" aria-label="Unit">
+                <option value="years">years</option>
+                <option value="months" selected>months</option>
+                <option value="weeks">weeks</option>
+                <option value="days">days</option>
+                <option value="hours">hours</option>
+                <option value="minutes">minutes</option>
+              </select>
+            </div>
+            <p class="hint">Negative numbers subtract.</p>
+          </div>
+          <div class="field">
+            <label for="in-pattern">Format pattern</label>
+            <input id="in-pattern" name="pattern" value="dddd D MMMM YYYY" autocomplete="off" spellcheck="false" aria-describedby="in-pattern-hint">
+            <p class="hint" id="in-pattern-hint">Tokens are listed under <a href="#tokens">Format tokens</a>. Wrap literal text in square brackets.</p>
+          </div>
+        </form>
+
+        <div class="result" aria-live="polite">
+          <h3>Call</h3>
+          <pre><code id="r-call">stamp('2024-01-31')
+  .add({ months: 1 })
+  .format('dddd D MMMM YYYY')</code></pre>
+          <h3>Returns</h3>
+          <p class="out" id="r-out">'Thursday 29 February 2024'</p>
+          <div id="r-stamp">
+            <div class="stamp" role="img" aria-label="29 February 2024">
+              <span class="band"><b>29</b><small>DD</small></span>
+              <span class="band"><b>Feb</b><small>MMM</small></span>
+              <span class="band"><b>2024</b><small>YYYY</small></span>
+            </div>
+          </div>
+          <p class="naive" id="r-naive">Built-in Date with the same call gives 2 March 2024.</p>
+          <noscript><p class="nojs">Turn on JavaScript to change the inputs. The result above is for the default values.</p></noscript>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="api">
+    <div class="wrap">
+      <h2>API</h2>
+      <p class="section-intro">Every method that changes a date returns a new stamp. Anywhere a date is accepted you can pass a stamp, a <code>Date</code>, epoch milliseconds or an ISO string.</p>
+      <div class="table-scroll" role="region" aria-labelledby="api-cap" tabindex="0">
+        <table class="api">
+          <caption id="api-cap">Examples run in a browser set to UTC unless a time zone is given.</caption>
+          <thead>
+            <tr><th scope="col">Call</th><th scope="col">Returns</th><th scope="col">Result</th><th scope="col">Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>stamp('2024-01-31')</code></th><td>Stamp</td><td class="res"><code>2024-01-31T00:00</code></td><td>No argument means now.</td></tr>
+            <tr><th scope="row"><code>stamp('2024-02-30')</code></th><td>throws</td><td class="res"><code>RangeError</code></td><td>“2024-02-30 is not a date. February 2024 has 29 days.”</td></tr>
+            <tr><th scope="row"><code>stamp.parse('31/01/2024', 'DD/MM/YYYY')</code></th><td>Stamp</td><td class="res"><code>2024-01-31T00:00</code></td><td>Same tokens as <code>format</code>. Input must match the pattern exactly.</td></tr>
+            <tr><th scope="row"><code>.add({ months: 1 })</code></th><td>Stamp</td><td class="res"><code>2024-02-29</code></td><td>Clamps to the end of a shorter month. Also <code>.subtract()</code>.</td></tr>
+            <tr><th scope="row"><code>.format('ddd D MMMM YYYY')</code></th><td>string</td><td class="res"><code>'Wed 31 January 2024'</code></td><td>Optional second argument: <code>{ locale, timeZone }</code>.</td></tr>
+            <tr><th scope="row"><code>stamp('2024-03-10T12:00:00Z')<br>.format('HH:mm z', { timeZone: 'America/New_York' })</code></th><td>string</td><td class="res"><code>'08:00 EDT'</code></td><td>Daylight saving began that morning. Zone rules come from Intl.</td></tr>
+            <tr><th scope="row"><code>.startOf('month')</code></th><td>Stamp</td><td class="res"><code>2024-01-01T00:00</code></td><td>Units: year, month, week, day, hour, minute.</td></tr>
+            <tr><th scope="row"><code>.endOf('month')</code></th><td>Stamp</td><td class="res"><code>2024-01-31T23:59:59.999</code></td><td>Weeks start on Monday, as in ISO 8601.</td></tr>
+            <tr><th scope="row"><code>stamp('2024-03-01').diff('2024-02-01', 'days')</code></th><td>number</td><td class="res"><code>29</code></td><td>Whole units, rounded toward zero.</td></tr>
+            <tr><th scope="row"><code>.isSame('2024-01-01', 'year')</code></th><td>boolean</td><td class="res"><code>true</code></td><td>Also <code>.isBefore()</code> and <code>.isAfter()</code>.</td></tr>
+            <tr><th scope="row"><code>stamp('2024-12-30').format('GGGG-[W]WW')</code></th><td>string</td><td class="res"><code>'2025-W01'</code></td><td>ISO week year, which can differ from the calendar year.</td></tr>
+            <tr><th scope="row"><code>.toISODate()</code></th><td>string</td><td class="res"><code>'2024-01-31'</code></td><td>Also <code>.toISO()</code>, <code>.toDate()</code>, <code>.valueOf()</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tokens" class="tinted">
+    <div class="wrap">
+      <h2>Format tokens</h2>
+      <p class="section-intro">Each example formats <code>2024-02-07T14:05:09</code>, a Wednesday in ISO week 6. Names follow the locale you pass, English by default.</p>
+      <div class="tokens-grid">
+        <div class="table-scroll">
+          <table class="tokens">
+            <caption>Date</caption>
+            <thead><tr><th scope="col">Token</th><th scope="col">Output</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>YYYY</code></td><td><code>2024</code></td><td>Year</td></tr>
+              <tr><td><code>YY</code></td><td><code>24</code></td><td>Year, two digits</td></tr>
+              <tr><td><code>MMMM</code></td><td><code>February</code></td><td>Month name</td></tr>
+              <tr><td><code>MMM</code></td><td><code>Feb</code></td><td>Month, short</td></tr>
+              <tr><td><code>MM</code></td><td><code>02</code></td><td>Month, padded</td></tr>
+              <tr><td><code>M</code></td><td><code>2</code></td><td>Month</td></tr>
+              <tr><td><code>DD</code></td><td><code>07</code></td><td>Day of month, padded</td></tr>
+              <tr><td><code>D</code></td><td><code>7</code></td><td>Day of month</td></tr>
+              <tr><td><code>dddd</code></td><td><code>Wednesday</code></td><td>Weekday name</td></tr>
+              <tr><td><code>ddd</code></td><td><code>Wed</code></td><td>Weekday, short</td></tr>
+              <tr><td><code>GGGG</code></td><td><code>2024</code></td><td>ISO week year</td></tr>
+              <tr><td><code>WW</code></td><td><code>06</code></td><td>ISO week, padded</td></tr>
+              <tr><td><code>W</code></td><td><code>6</code></td><td>ISO week</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll">
+          <table class="tokens">
+            <caption>Time</caption>
+            <thead><tr><th scope="col">Token</th><th scope="col">Output</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>HH</code></td><td><code>14</code></td><td>Hour, 24-hour, padded</td></tr>
+              <tr><td><code>H</code></td><td><code>14</code></td><td>Hour, 24-hour</td></tr>
+              <tr><td><code>hh</code></td><td><code>02</code></td><td>Hour, 12-hour, padded</td></tr>
+              <tr><td><code>h</code></td><td><code>2</code></td><td>Hour, 12-hour</td></tr>
+              <tr><td><code>A</code></td><td><code>PM</code></td><td>AM or PM</td></tr>
+              <tr><td><code>mm</code></td><td><code>05</code></td><td>Minute, padded</td></tr>
+              <tr><td><code>ss</code></td><td><code>09</code></td><td>Second, padded</td></tr>
+              <tr><td><code>z</code></td><td><code>UTC</code></td><td>Zone abbreviation from Intl, here with <code>{ timeZone: 'UTC' }</code></td></tr>
+              <tr><td><code>[at]</code></td><td><code>at</code></td><td>Literal text in brackets is printed as written</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2>What datestamp leaves out</h2>
+      <p class="section-intro">The library stays small by handing some jobs to the platform and declining others.</p>
+      <div class="limits">
+        <div>
+          <h3>No time zone database</h3>
+          <p>Conversions use the zone data built into the browser or Node. If the runtime's data is out of date, so are the results. Runtimes without full Intl support, such as some embedded engines, can only format in UTC and local time.</p>
+        </div>
+        <div>
+          <h3>Gregorian calendar only</h3>
+          <p>Hebrew, Islamic, Persian and other calendars are not supported for arithmetic. Intl can still print month names in other languages through the <code>locale</code> option.</p>
+        </div>
+        <div>
+          <h3>No relative phrases</h3>
+          <p>There is no “3 days ago”. Use <code>.diff()</code> to get the number and <code>Intl.RelativeTimeFormat</code> to word it in the reader's language.</p>
+        </div>
+        <div>
+          <h3>No lenient parsing</h3>
+          <p><code>stamp('Jan 31')</code> throws instead of guessing the year. If your input comes in another shape, describe it with <code>stamp.parse()</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><strong>datestamp</strong> <span class="slot">Version number goes here</span></span>
+    <span class="slot">Licence name goes here</span>
+    <span class="slot">Repository link goes here</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Copy install command
+  var copyBtn = document.getElementById('copy');
+  var status = document.getElementById('copy-status');
+  copyBtn.addEventListener('click', function () {
+    var text = document.getElementById('install-cmd').textContent;
+    function done(ok) {
+      copyBtn.textContent = ok ? 'Copied' : 'Select and copy';
+      status.textContent = ok ? 'Install command copied to clipboard.' : 'Could not reach the clipboard. Select the command and copy it.';
+      setTimeout(function () { copyBtn.textContent = 'Copy'; }, 2000);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else {
+      var r = document.createRange(); r.selectNodeContents(document.getElementById('install-cmd'));
+      var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      done(ok);
+    }
+  });
+
+  // Minimal implementation of the documented rules, for the playground
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function daysIn(y, m) { return new Date(y, m + 1, 0).getDate(); }
+
+  function parseISO(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(s.trim());
+    if (!m) throw new RangeError('“' + s + '” is not in ISO 8601 form. Use YYYY-MM-DD, for example 2024-01-31.');
+    var y = +m[1], mo = +m[2] - 1, d = +m[3], h = +(m[4] || 0), mi = +(m[5] || 0), se = +(m[6] || 0);
+    if (mo < 0 || mo > 11) throw new RangeError(s + ' is not a date. Months run from 01 to 12.');
+    var dim = daysIn(y, mo);
+    if (d < 1 || d > dim) throw new RangeError(s + ' is not a date. ' + MONTHS[mo] + ' ' + y + ' has ' + dim + ' days.');
+    if (h > 23 || mi > 59 || se > 59) throw new RangeError(s + ' has a time that does not exist. Hours run 00 to 23, minutes and seconds 00 to 59.');
+    return new Date(y, mo, d, h, mi, se);
+  }
+
+  function add(date, amount, unit) {
+    var d = new Date(date.getTime());
+    if (unit === 'years' || unit === 'months') {
+      var total = d.getFullYear() * 12 + d.getMonth() + (unit === 'years' ? amount * 12 : amount);
+      var y = Math.floor(total / 12), mo = total - y * 12;
+      var day = Math.min(d.getDate(), daysIn(y, mo));
+      return new Date(y, mo, day, d.getHours(), d.getMinutes(), d.getSeconds());
+    }
+    if (unit === 'weeks') return new Date(d.getFullYear(), d.getMonth(), d.getDate() + amount * 7, d.getHours(), d.getMinutes(), d.getSeconds());
+    if (unit === 'days') return new Date(d.getFullYear(), d.getMonth(), d.getDate() + amount, d.getHours(), d.getMinutes(), d.getSeconds());
+    if (unit === 'hours') return new Date(d.getTime() + amount * 3600000);
+    if (unit === 'minutes') return new Date(d.getTime() + amount * 60000);
+    return d;
+  }
+
+  function isoWeek(date) {
+    var t = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    var dow = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - dow);
+    var yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return { year: t.getUTCFullYear(), week: Math.ceil(((t - yearStart) / 86400000 + 1) / 7) };
+  }
+
+  function zoneName(date) {
+    try {
+      var p = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(date);
+      for (var i = 0; i < p.length; i++) if (p[i].type === 'timeZoneName') return p[i].value;
+    } catch (e) {}
+    return '';
+  }
+
+  function format(date, pattern) {
+    var w;
+    return pattern.replace(/\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|GGGG|WW|W|HH|H|hh|h|mm|ss|A|z/g, function (tok, lit) {
+      if (lit !== undefined) return lit;
+      var h = date.getHours();
+      switch (tok) {
+        case 'YYYY': return String(date.getFullYear());
+        case 'YY': return String(date.getFullYear()).slice(-2);
+        case 'MMMM': return MONTHS[date.getMonth()];
+        case 'MMM': return MONTHS[date.getMonth()].slice(0, 3);
+        case 'MM': return pad(date.getMonth() + 1);
+        case 'M': return String(date.getMonth() + 1);
+        case 'DD': return pad(date.getDate());
+        case 'D': return String(date.getDate());
+        case 'dddd': return DAYS[date.getDay()];
+        case 'ddd': return DAYS[date.getDay()].slice(0, 3);
+        case 'GGGG': w = isoWeek(date); return String(w.year);
+        case 'WW': w = isoWeek(date); return pad(w.week);
+        case 'W': w = isoWeek(date); return String(w.week);
+        case 'HH': return pad(h);
+        case 'H': return String(h);
+        case 'hh': return pad(h % 12 || 12);
+        case 'h': return String(h % 12 || 12);
+        case 'mm': return pad(date.getMinutes());
+        case 'ss': return pad(date.getSeconds());
+        case 'A': return h < 12 ? 'AM' : 'PM';
+        case 'z': return zoneName(date);
+      }
+      return tok;
+    });
+  }
+
+  function naiveAdd(date, amount, unit) {
+    var d = new Date(date.getTime());
+    if (unit === 'months') d.setMonth(d.getMonth() + amount);
+    else if (unit === 'years') d.setFullYear(d.getFullYear() + amount);
+    else return null;
+    return d;
+  }
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  var f = document.getElementById('dater');
+  var inDate = document.getElementById('in-date');
+  var inAmount = document.getElementById('in-amount');
+  var inUnit = document.getElementById('in-unit');
+  var inPattern = document.getElementById('in-pattern');
+  var rCall = document.getElementById('r-call');
+  var rOut = document.getElementById('r-out');
+  var rStamp = document.getElementById('r-stamp');
+  var rNaive = document.getElementById('r-naive');
+
+  function render() {
+    var src = inDate.value.trim();
+    var amount = parseInt(inAmount.value, 10);
+    if (isNaN(amount)) amount = 0;
+    var unit = inUnit.value;
+    var pattern = inPattern.value;
+
+    var unitKey = Math.abs(amount) === 1 ? unit : unit;
+    rCall.innerHTML = esc("stamp('" + src + "')\n  .add({ " + unitKey + ': ' + amount + " })\n  .format('" + pattern + "')");
+
+    if (!src) {
+      inDate.setAttribute('aria-invalid', 'true');
+      rOut.innerHTML = '<span class="err">Type a date such as 2024-01-31.</span>';
+      rStamp.hidden = true; rNaive.hidden = true;
+      return;
+    }
+    var start;
+    try { start = parseISO(src); }
+    catch (e) {
+      inDate.setAttribute('aria-invalid', 'true');
+      rOut.innerHTML = '<span class="err">RangeError: ' + esc(e.message) + '</span>';
+      rStamp.hidden = true; rNaive.hidden = true;
+      return;
+    }
+    inDate.removeAttribute('aria-invalid');
+
+    var result = add(start, amount, unit);
+    rOut.textContent = "'" + format(result, pattern) + "'";
+
+    rStamp.hidden = false;
+    var dd = pad(result.getDate()), mmm = MONTHS[result.getMonth()].slice(0, 3), yyyy = String(result.getFullYear());
+    rStamp.innerHTML = '<div class="stamp" role="img" aria-label="' + result.getDate() + ' ' + MONTHS[result.getMonth()] + ' ' + yyyy + '">' +
+      '<span class="band"><b>' + dd + '</b><small>DD</small></span>' +
+      '<span class="band"><b>' + mmm + '</b><small>MMM</small></span>' +
+      '<span class="band"><b>' + yyyy + '</b><small>YYYY</small></span></div>';
+
+    var naive = naiveAdd(start, amount, unit);
+    if (naive) {
+      var same = naive.getTime() === result.getTime();
+      var nd = naive.getDate() + ' ' + MONTHS[naive.getMonth()] + ' ' + naive.getFullYear();
+      rNaive.hidden = false;
+      rNaive.textContent = same
+        ? 'Built-in Date gives the same day here, because the target month is long enough.'
+        : 'Built-in Date with the same call gives ' + nd + '.';
+    } else {
+      rNaive.hidden = true;
+    }
+  }
+
+  f.addEventListener('input', render);
+  f.addEventListener('submit', function (e) { e.preventDefault(); render(); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Forno da Graça: a family bakery in Lisbon's Graça neighbourhood, baking pastéis de nata, pão de deus, broa and bolo de arroz every morning.">
+<title>Forno da Graça · Family Bakery in Lisbon</title>
+<style>
+  :root {
+    --blue: #1d4e89;
+    --blue-light: #5b8fc7;
+    --cream: #fbf6ec;
+    --paper: #fffdf8;
+    --crust: #c8833b;
+    --crust-dark: #8c4f1f;
+    --ink: #2b2420;
+    --muted: #6d625a;
+    --radius: 14px;
+    --shadow: 0 6px 24px rgba(43, 36, 32, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  h1, h2, h3 {
+    font-family: "Didot", "Bodoni 72", Georgia, serif;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  a { color: var(--blue); }
+
+  .container {
+    width: min(1100px, 92%);
+    margin: 0 auto;
+  }
+
+  /* Azulejo-inspired tile border */
+  .tiles {
+    height: 18px;
+    background-color: var(--blue);
+    background-image:
+      radial-gradient(circle at 50% 50%, var(--cream) 2.5px, transparent 3px),
+      linear-gradient(45deg, var(--blue-light) 25%, transparent 25%, transparent 75%, var(--blue-light) 75%),
+      linear-gradient(45deg, var(--blue-light) 25%, transparent 25%, transparent 75%, var(--blue-light) 75%);
+    background-size: 36px 18px, 36px 18px, 36px 18px;
+    background-position: center, 0 0, 18px 9px;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(251, 246, 236, 0.96);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid rgba(29, 78, 137, 0.15);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+  }
+
+  .logo {
+    font-family: "Didot", "Bodoni 72", Georgia, serif;
+    font-size: 1.5rem;
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .logo span { color: var(--crust); }
+
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+  }
+
+  .nav-links a:hover { color: var(--crust); }
+
+  .menu-toggle {
+    display: none;
+    background: none;
+    border: 1px solid var(--blue);
+    color: var(--blue);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 90px 0 80px;
+    background:
+      linear-gradient(rgba(251, 246, 236, 0.88), rgba(251, 246, 236, 0.95)),
+      repeating-linear-gradient(
+        45deg,
+        rgba(29, 78, 137, 0.06) 0 14px,
+        transparent 14px 28px
+      );
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 0.8rem;
+    color: var(--crust-dark);
+    margin-bottom: 16px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    color: var(--blue);
+    margin-bottom: 18px;
+  }
+
+  .hero p.lead {
+    max-width: 620px;
+    margin: 0 auto 32px;
+    font-size: 1.15rem;
+    color: var(--muted);
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 14px 28px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    letter-spacing: 0.03em;
+    transition: transform 0.15s ease, background 0.2s ease;
+    margin: 6px;
+  }
+
+  .btn:hover { transform: translateY(-2px); }
+
+  .btn-primary {
+    background: var(--blue);
+    color: var(--paper);
+  }
+
+  .btn-primary:hover { background: #163c6a; }
+
+  .btn-ghost {
+    border: 2px solid var(--blue);
+    color: var(--blue);
+  }
+
+  .btn-ghost:hover { background: var(--blue); color: var(--paper); }
+
+  /* Sections */
+  section { padding: 80px 0; }
+
+  section.alt { background: var(--paper); }
+
+  .section-head {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .section-head h2 {
+    font-size: clamp(1.9rem, 4vw, 2.7rem);
+    color: var(--blue);
+    margin-bottom: 10px;
+  }
+
+  .section-head p {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* Story */
+  .story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .story-art {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius);
+    background:
+      radial-gradient(circle at 30% 30%, #f4d9a8 0%, transparent 55%),
+      radial-gradient(circle at 70% 70%, #d9953f 0%, transparent 50%),
+      linear-gradient(160deg, #e9b872, var(--crust-dark));
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 24px;
+    color: var(--paper);
+    font-family: "Didot", Georgia, serif;
+    font-size: 1.3rem;
+    text-align: center;
+  }
+
+  .story-text h2 {
+    color: var(--blue);
+    font-size: 2.2rem;
+    margin-bottom: 18px;
+  }
+
+  .story-text p {
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+
+  .signature {
+    font-style: italic;
+    color: var(--crust-dark);
+    margin-top: 10px;
+  }
+
+  /* Menu */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+
+  .menu-card {
+    background: var(--paper);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    border-top: 4px solid var(--blue);
+    transition: transform 0.2s ease;
+  }
+
+  .menu-card:hover { transform: translateY(-4px); }
+
+  .menu-card:nth-child(even) { border-top-color: var(--crust); }
+
+  .menu-card h3 {
+    font-size: 1.35rem;
+    color: var(--blue);
+    margin-bottom: 6px;
+  }
+
+  .menu-card .pt {
+    font-style: italic;
+    color: var(--crust-dark);
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .menu-card p {
+    color: var(--muted);
+    font-size: 0.97rem;
+    margin-bottom: 16px;
+  }
+
+  .price {
+    font-weight: bold;
+    color: var(--ink);
+    font-size: 1.05rem;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(200, 131, 59, 0.15);
+    color: var(--crust-dark);
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .menu-note {
+    text-align: center;
+    margin-top: 36px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* Hours & Visit */
+  .visit {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+
+  .card {
+    background: var(--paper);
+    border-radius: var(--radius);
+    padding: 36px;
+    box-shadow: var(--shadow);
+  }
+
+  .card h3 {
+    color: var(--blue);
+    font-size: 1.6rem;
+    margin-bottom: 18px;
+  }
+
+  .hours-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .hours-table td {
+    padding: 9px 0;
+    border-bottom: 1px dashed rgba(43, 36, 32, 0.15);
+  }
+
+  .hours-table td:last-child {
+    text-align: right;
+    font-weight: bold;
+  }
+
+  .hours-table tr.today td {
+    color: var(--crust-dark);
+  }
+
+  .hours-table tr.today td:first-child::after {
+    content: " · today";
+    font-style: italic;
+    font-weight: normal;
+    font-size: 0.85rem;
+  }
+
+  .info-list {
+    list-style: none;
+  }
+
+  .info-list li {
+    padding: 10px 0;
+    border-bottom: 1px dashed rgba(43, 36, 32, 0.15);
+  }
+
+  .info-list strong {
+    display: block;
+    color: var(--blue);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 2px;
+  }
+
+  .map-placeholder {
+    margin-top: 20px;
+    height: 180px;
+    border-radius: var(--radius);
+    background:
+      repeating-linear-gradient(0deg, rgba(29,78,137,0.08) 0 1px, transparent 1px 22px),
+      repeating-linear-gradient(90deg, rgba(29,78,137,0.08) 0 1px, transparent 1px 22px),
+      linear-gradient(135deg, #e8eef7, #f6ead6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--blue);
+    font-style: italic;
+  }
+
+  /* Contact */
+  .contact-form {
+    display: grid;
+    gap: 16px;
+  }
+
+  .contact-form label {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(29, 78, 137, 0.3);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 1rem;
+    background: var(--cream);
+    color: var(--ink);
+  }
+
+  .contact-form textarea { min-height: 110px; resize: vertical; }
+
+  .contact-form input:focus,
+  .contact-form select:focus,
+  .contact-form textarea:focus {
+    outline: 2px solid var(--blue-light);
+    border-color: var(--blue);
+  }
+
+  .form-note {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .thanks {
+    display: none;
+    padding: 16px;
+    border-radius: 10px;
+    background: #e6f2e8;
+    color: #235a31;
+  }
+
+  /* Footer */
+  footer {
+    background: var(--blue);
+    color: var(--cream);
+    padding: 48px 0 28px;
+    text-align: center;
+  }
+
+  footer .logo {
+    color: var(--cream);
+    font-size: 1.8rem;
+  }
+
+  footer .logo span { color: #f0b774; }
+
+  footer p {
+    margin-top: 10px;
+    opacity: 0.85;
+    font-size: 0.92rem;
+  }
+
+  .socials {
+    margin: 20px 0;
+  }
+
+  .socials a {
+    color: var(--cream);
+    margin: 0 12px;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(251, 246, 236, 0.4);
+  }
+
+  .socials a:hover { border-bottom-color: var(--cream); }
+
+  .copyright {
+    margin-top: 28px;
+    font-size: 0.8rem;
+    opacity: 0.6;
+  }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .story, .visit {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+    .story-art { aspect-ratio: 16 / 10; }
+  }
+
+  @media (max-width: 720px) {
+    .menu-toggle { display: block; }
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      gap: 0;
+      background: var(--cream);
+      border-bottom: 1px solid rgba(29,78,137,0.15);
+    }
+    .nav-links.open { display: flex; }
+    .nav-links li a {
+      display: block;
+      padding: 14px 4%;
+      border-top: 1px solid rgba(29,78,137,0.08);
+    }
+    .nav { position: relative; }
+    section { padding: 60px 0; }
+    .card { padding: 26px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="tiles" aria-hidden="true"></div>
+
+<header>
+  <div class="container nav">
+    <a href="#top" class="logo" id="top">Forno <span>da Graça</span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false" id="menuToggle">Menu</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#story">Our Story</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#visit">Hours &amp; Visit</a></li>
+      <li><a href="#order">Order</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">Padaria · Since the family's first oven</span>
+      <h1>Warm bread, <br>baked the old way.</h1>
+      <p class="lead">
+        A family bakery in the hills of Graça, Lisbon. We bake from first light:
+        golden pastéis de nata, sweet pão de deus, rustic broa and everything
+        that goes with a morning coffee in the miradouro.
+      </p>
+      <a href="#menu" class="btn btn-primary">See today's bakes</a>
+      <a href="#order" class="btn btn-ghost">Pre-order a cake</a>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section id="story" class="alt">
+    <div class="container story">
+      <div class="story-art" role="img" aria-label="Illustration representing warm golden bakes">
+        Three generations, one wood-fired oven.
+      </div>
+      <div class="story-text">
+        <span class="eyebrow">Our story</span>
+        <h2>From our grandmother's kitchen to the street corner</h2>
+        <p>
+          Forno da Graça started in a small kitchen on a steep Lisbon street,
+          where our grandmother rolled dough before the sun came up. The recipes
+          were never written down. They were learned by watching, tasting and
+          adjusting until they were right.
+        </p>
+        <p>
+          Today the bakery is run by the same family. We still mix by hand,
+          proof slowly, and bake in small batches so that every tray leaves the
+          oven at its best. When something sells out, it stays sold out until
+          tomorrow.
+        </p>
+        <p class="signature">Obrigado por nos visitar. Thank you for visiting us.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">What we bake</span>
+        <h2>Our Menu</h2>
+        <p>Baked fresh each morning. Quantities are limited.</p>
+      </div>
+
+      <div class="menu-grid">
+        <article class="menu-card">
+          <h3>Pastel de Nata <span class="tag">Bestseller</span></h3>
+          <span class="pt">Custard tart, flaky pastry, caramelised top</span>
+          <p>Our signature. Crisp puff pastry filled with a silky egg custard, blistered on top and dusted with cinnamon on request.</p>
+          <span class="price">€1.60</span>
+        </article>
+
+        <article class="menu-card">
+          <h3>Pão de Deus</h3>
+          <span class="pt">"Bread of God", sweet coconut bun</span>
+          <p>A soft, pillowy bun with a golden crust and a sweet coconut and egg filling. Best eaten warm, torn apart by hand.</p>
+          <span class="price">€1.80</span>
+        </article>
+
+        <article class="menu-card">
+          <h3>Broa de Milho</h3>
+          <span class="pt">Traditional corn bread</span>
+          <p>Dense, rustic and full of flavour. Made with corn and wheat flour, ideal with cheese, cured meats or a bowl of soup.</p>
+          <span class="price">€4.50 · loaf</span>
+        </article>
+
+        <article class="menu-card">
+          <h3>Bolo de Arroz</h3>
+          <span class="pt">Rice cake, a Portuguese classic</span>
+          <p>A moist, lightly sweet cake with a tender crumb and a delicate lemon note. Keeps well for a few days, if it lasts that long.</p>
+          <span class="price">€6.00 · slice €2.20</span>
+        </article>
+
+        <article class="menu-card">
+          <h3>Bola de Berlim <span class="tag">Weekends</span></h3>
+          <span class="pt">Portuguese-style sugared doughnut</span>
+          <p>Light, fluffy and rolled in sugar. Filled with creamy custard, or plain, as you prefer.</p>
+          <span class="price">€1.70</span>
+        </article>
+
+        <article class="menu-card">
+          <h3>Pão Alentejano</h3>
+          <span class="pt">Country sourdough-style loaf</span>
+          <p>A crusty, round loaf with an open crumb and a long, slow fermentation. Our daily bread for the neighbourhood.</p>
+          <span class="price">€3.80 · loaf</span>
+        </article>
+      </div>
+
+      <p class="menu-note">
+        Gluten-free and vegan options are limited; please ask in store.
+        Items and prices may change with the season.
+      </p>
+    </div>
+  </section>
+
+  <!-- HOURS & VISIT -->
+  <section id="visit" class="alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Come and see us</span>
+        <h2>Hours &amp; Visit</h2>
+        <p>We are closed on the first Monday of each month for deep cleaning and family time.</p>
+      </div>
+
+      <div class="visit">
+        <div class="card">
+          <h3>Opening Hours</h3>
+          <table class="hours-table" id="hoursTable">
+            <tr data-day="1"><td>Monday</td><td>Closed</td></tr>
+            <tr data-day="2"><td>Tuesday</td><td>07:00 – 19:00</td></tr>
+            <tr data-day="3"><td>Wednesday</td><td>07:00 – 19:00</td></tr>
+            <tr data-day="4"><td>Thursday</td><td>07:00 – 19:00</td></tr>
+            <tr data-day="5"><td>Friday</td><td>07:00 – 19:00</td></tr>
+            <tr data-day="6"><td>Saturday</td><td>07:30 – 20:00</td></tr>
+            <tr data-day="0"><td>Sunday</td><td>08:00 – 14:00</td></tr>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Find Us</h3>
+          <ul class="info-list">
+            <li>
+              <strong>Address</strong>
+              Rua da Graça, 00 · 1170-000 Lisboa, Portugal
+            </li>
+            <li>
+              <strong>Phone</strong>
+              +351 000 000 000
+            </li>
+            <li>
+              <strong>Email</strong>
+              hello@fornodagraca.pt
+            </li>
+            <li>
+              <strong>Getting here</strong>
+              Tram 28 to Graça, then a short walk uphill. Parking is limited, so walking or taking the tram is best.
+            </li>
+          </ul>
+          <div class="map-placeholder" role="img" aria-label="Map placeholder">
+            Map: Graça, Lisbon
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORDER / CONTACT -->
+  <section id="order">
+    <div class="container" style="max-width: 720px;">
+      <div class="section-head">
+        <span class="eyebrow">Special orders</span>
+        <h2>Order a Cake or Ask a Question</h2>
+        <p>Birthdays, christenings, office mornings. Tell us what you need and we will get back to you within a day.</p>
+      </div>
+
+      <div class="card">
+        <form class="contact-form" id="orderForm">
+          <div>
+            <label for="name">Your name</label>
+            <input type="text" id="name" name="name" required autocomplete="name">
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required autocomplete="email">
+          </div>
+          <div>
+            <label for="item">What would you like?</label>
+            <select id="item" name="item">
+              <option>Pastéis de nata (box of 12)</option>
+              <option>Bolo de arroz (whole cake)</option>
+              <option>Custom celebration cake</option>
+              <option>Bread order (broa or pão alentejano)</option>
+              <option>General question</option>
+            </select>
+          </div>
+          <div>
+            <label for="date">Pickup date</label>
+            <input type="date" id="date" name="date">
+          </div>
+          <div>
+            <label for="message">Details</label>
+            <textarea id="message" name="message" placeholder="Quantities, dietary needs, message for a cake, etc."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="justify-self: start; border: none; cursor: pointer;">Send request</button>
+          <p class="form-note">We do not store your details beyond replying to this request.</p>
+          <p class="thanks" id="thanks">Obrigado! Your request has been received. We will reply soon.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <a href="#top" class="logo">Forno <span>da Graça</span></a>
+    <p>Family-run bakery · Lisbon, Portugal</p>
+    <div class="socials">
+      <a href="#" aria-label="Instagram">Instagram</a>
+      <a href="#" aria-label="Facebook">Facebook</a>
+      <a href="mailto:hello@fornodagraca.pt">Email</a>
+    </div>
+    <div class="copyright">© <span id="year"></span> Forno da Graça. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+  // Mobile navigation toggle
+  const toggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
+
+  toggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // Highlight today's opening hours
+  const today = new Date().getDay();
+  document.querySelectorAll('#hoursTable tr').forEach(row => {
+    if (Number(row.dataset.day) === today) row.classList.add('today');
+  });
+
+  // Current year in footer
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Order form (front-end only; connect to your email service or form backend)
+  const form = document.getElementById('orderForm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.getElementById('thanks').style.display = 'block';
+    form.reset();
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+name: Antislop check
+description: Lists the marks of AI-built pages found in HTML files, and fails when a page has more than you allow.
+author: richyrach
+branding:
+  icon: eye
+  color: gray-dark
+inputs:
+  path:
+    description: Files or folders to check, separated by spaces.
+    required: false
+    default: .
+  max:
+    description: Fail if any page has more than this many marks. Leave empty to report only.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+    - shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_MAX: ${{ inputs.max }}
+      run: |
+        args=($INPUT_PATH)
+        if [ -n "$INPUT_MAX" ]; then args+=(--max "$INPUT_MAX"); fi
+        node "${{ github.action_path }}/cli.mjs" check "${args[@]}"

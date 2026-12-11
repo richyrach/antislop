@@ -1,0 +1,431 @@
+<!doctype html>
+<!--
+  Forno da Graça: notes for the family
+
+  Direction: the page is set like the paper bread bag the shop hands over the counter.
+  It is one red ink printed on kraft brown, with a cut zigzag top and the name in tall
+  condensed capitals. The bread list reads like the price board on the wall. The generic
+  version would have been a cream page with a serif headline, a hero photo of a croissant
+  and three cards titled "Fresh", "Local", "Family".
+
+  Places waiting for real material (search the page for "Nota para a família"):
+    1. Photo of the oven or the shop window (hero, portrait 4:5)
+    2. Times each batch of bread comes out of the oven
+    3. Opening hours, Monday to Sunday
+    4. The bread list: confirm which items you bake, add or remove items, add prices
+    5. The family's story (two or three sentences)
+    6. Photo of the people who bake (landscape 3:2)
+    7. Phone number for orders (turn it into a tel: link)
+    8. Street address and a map or photo of the street (landscape 16:9)
+
+  Nothing on the page is invented: no dates, prices, reviews, address or phone number.
+  The four breads listed are common in Lisbon bakeries and are marked as a draft.
+  Fonts: only fonts already installed on the visitor's device. No outside requests.
+-->
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forno da Graça, padaria no bairro da Graça, Lisboa</title>
+<meta name="description" content="Forno da Graça, padaria da família no bairro da Graça, em Lisboa. Horário, fornadas de pão quente, encomendas e morada.">
+<meta name="theme-color" content="#d8b98c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23d8b98c'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='Impact,Arial Narrow,sans-serif' font-size='38' fill='%237c1810'%3EFG%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --kraft: #d8b98c;
+    --kraft-light: #e6d0ac;
+    --paper: #f3e8d4;
+    --ink: #7c1810;
+    --ink-dark: #5e110b;
+    --text: #2b1b10;
+    --text-soft: #4f3a26;
+    --counter: #33251a;
+
+    --display: "DIN Condensed", "Avenir Next Condensed", "Bahnschrift Condensed", "Arial Narrow", Impact, sans-serif-condensed, sans-serif;
+    --body: Charter, "Iowan Old Style", "Sitka Text", Cambria, Georgia, "Noto Serif", serif;
+
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--counter);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    padding-block-start: var(--s6);
+  }
+  ::selection { background: var(--ink); color: var(--paper); }
+
+  .skip {
+    position: absolute; inset-inline-start: var(--s4); inset-block-start: -100px;
+    background: var(--paper); color: var(--ink); padding: var(--s3) var(--s4);
+    font-family: var(--display); font-size: 1.25rem; z-index: 10;
+  }
+  .skip:focus { inset-block-start: var(--s2); }
+
+  a { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  a:hover { color: var(--ink-dark); text-decoration-thickness: 3px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  /* The bag */
+  .bag {
+    position: relative;
+    max-width: 1240px;
+    margin-inline: auto;
+    background: var(--kraft);
+  }
+  .bag::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: -10px;
+    height: 10px;
+    background: conic-gradient(from 135deg at 50% 0, var(--kraft) 90deg, transparent 0) 0 0 / 20px 10px repeat-x;
+  }
+  .wrap { padding-inline: clamp(var(--s4), 5vw, var(--s8)); }
+
+  /* Top strip */
+  .strip {
+    display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5);
+    justify-content: space-between; align-items: center;
+    padding-block: var(--s4);
+    border-block-end: 3px solid var(--ink);
+  }
+  .strip p { margin: 0; font-family: var(--display); font-size: 1.25rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
+  .strip nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
+  .strip nav a {
+    display: inline-block; min-height: 44px; line-height: 44px;
+    font-family: var(--display); font-size: 1.25rem; text-transform: uppercase; letter-spacing: .03em;
+    text-decoration: none; color: var(--text);
+  }
+  .strip nav a:hover { color: var(--ink); text-decoration: underline; }
+
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--s7);
+    align-items: end;
+    padding-block: var(--s8) var(--s8);
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 700;
+    font-stretch: condensed;
+    text-transform: uppercase;
+    color: var(--ink);
+    font-size: clamp(4.5rem, 14vw, 11.5rem);
+    line-height: .84;
+    letter-spacing: -.01em;
+  }
+  h1 span { display: block; }
+  .lede {
+    margin: var(--s6) 0 0;
+    max-width: 30ch;
+    font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+    line-height: 1.35;
+  }
+  .button {
+    display: inline-flex; align-items: center; min-height: 52px;
+    margin-block-start: var(--s6);
+    padding: var(--s3) var(--s5);
+    background: var(--ink); color: var(--paper);
+    font-family: var(--display); font-size: 1.5rem; text-transform: uppercase; letter-spacing: .03em;
+    text-decoration: none; border: 0;
+    transition: background-color .15s ease-out, transform .1s ease-out;
+  }
+  .button:hover { background: var(--ink-dark); color: var(--paper); text-decoration: none; }
+  .button:active { transform: translateY(2px); }
+
+  /* Notes for the owner */
+  .slot {
+    border: 2px dashed var(--ink);
+    background: var(--paper);
+    color: var(--text-soft);
+    padding: var(--s5);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: .9375rem;
+    line-height: 1.45;
+  }
+  .slot strong { color: var(--ink); display: block; margin-block-end: var(--s1); font-weight: 700; }
+  .slot-photo { display: flex; flex-direction: column; justify-content: flex-end; }
+  .ratio-4-5 { aspect-ratio: 4 / 5; }
+  .ratio-3-2 { aspect-ratio: 3 / 2; }
+  .ratio-16-9 { aspect-ratio: 16 / 9; }
+  .slot-inline {
+    display: inline-block; border: 1.5px dashed var(--ink); background: var(--paper);
+    padding: 0 var(--s2); color: var(--text-soft);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: .875rem;
+  }
+
+  /* Sections */
+  section { padding-block: var(--s8); border-block-start: 3px solid var(--ink); }
+  h2 {
+    margin: 0 0 var(--s5);
+    font-family: var(--display); font-weight: 700; text-transform: uppercase;
+    color: var(--ink);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: .95;
+    text-wrap: balance;
+  }
+  h3 {
+    margin: 0 0 var(--s2);
+    font-family: var(--display); font-weight: 700; text-transform: uppercase;
+    font-size: 1.75rem; line-height: 1; color: var(--text);
+  }
+  p { margin: 0 0 var(--s4); max-width: 62ch; text-wrap: pretty; }
+  .soft { color: var(--text-soft); }
+
+  /* Price board */
+  .board-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); align-items: end; margin-block-end: var(--s6); }
+  .board { width: 100%; border-collapse: collapse; }
+  .board th[scope="col"] {
+    font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .04em;
+    font-size: 1.125rem; color: var(--text-soft); text-align: start;
+    padding: 0 0 var(--s2); border-block-end: 3px solid var(--ink);
+  }
+  .board th[scope="col"]:last-child { text-align: end; }
+  .board td, .board th[scope="row"] { padding: var(--s5) 0; border-block-end: 1px solid rgba(124, 24, 16, .45); vertical-align: middle; }
+  .board th[scope="row"] { text-align: start; font-weight: 400; }
+  .bread { display: flex; gap: var(--s5); align-items: center; }
+  .bread svg { flex: none; width: 88px; height: 56px; }
+  .bread-name { display: block; font-family: var(--display); font-weight: 700; text-transform: uppercase; color: var(--ink); font-size: clamp(1.75rem, 3.5vw, 2.5rem); line-height: 1; }
+  .bread-en { display: block; font-size: .9375rem; color: var(--text-soft); font-style: italic; margin-block-start: var(--s1); }
+  .board td.desc { padding-inline: var(--s5); max-width: 40ch; }
+  .board td.price { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* Family */
+  .family { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s7); align-items: start; }
+
+  /* Hours and address */
+  .visit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); }
+  .hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .hours th, .hours td { padding: var(--s3) 0; border-block-end: 1px solid rgba(124, 24, 16, .45); text-align: start; }
+  .hours th { font-weight: 400; width: 45%; }
+  .hours td { text-align: end; }
+  .hours caption { text-align: start; font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 1.75rem; line-height: 1; padding-block-end: var(--s3); }
+  .hours + .hours { margin-block-start: var(--s7); }
+
+  /* Orders */
+  .orders { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s7); align-items: center; }
+  .orders p.big { font-size: clamp(1.375rem, 2.6vw, 1.875rem); line-height: 1.3; max-width: 28ch; }
+
+  /* English */
+  .en { background: var(--kraft-light); }
+  .en h2 { font-size: clamp(2rem, 4vw, 3rem); }
+
+  /* Bag bottom */
+  footer { border-block-start: 3px solid var(--ink); padding-block: var(--s7) var(--s8); }
+  .foot-name { font-family: var(--display); font-weight: 700; text-transform: uppercase; color: var(--ink); font-size: clamp(2.5rem, 8vw, 5.5rem); line-height: .9; margin: 0 0 var(--s3); }
+  footer p { color: var(--text-soft); }
+
+  @media (max-width: 860px) {
+    .hero, .board-head, .family, .visit, .orders { grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+    .hero { padding-block: var(--s7); }
+    .ratio-4-5 { aspect-ratio: 3 / 2; }
+    section { padding-block: var(--s7); }
+  }
+  @media (max-width: 620px) {
+    body { padding-block-start: var(--s5); }
+    .board thead { display: none; }
+    .board, .board tbody, .board tr, .board td, .board th[scope="row"] { display: block; width: 100%; }
+    .board tr { border-block-end: 1px solid rgba(124, 24, 16, .45); padding-block: var(--s5); }
+    .board td, .board th[scope="row"] { border: 0; padding: 0; }
+    .board td.desc { padding: var(--s3) 0 var(--s2); }
+    .board td.price { text-align: start; }
+    .bread svg { width: 64px; height: 42px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .button { transition: none; }
+    .button:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+
+<div class="bag">
+  <header class="wrap strip">
+    <p>Padaria, Graça, Lisboa</p>
+    <nav aria-label="Secções">
+      <ul>
+        <li><a href="#pao">Pão</a></li>
+        <li><a href="#familia">A família</a></li>
+        <li><a href="#encomendas">Encomendas</a></li>
+        <li><a href="#horario">Horário e morada</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+    <div class="wrap hero">
+      <div>
+        <h1><span>Forno</span><span>da Graça</span></h1>
+        <p class="lede">Padaria da família no bairro da Graça, em Lisboa. Pão cozido aqui, todos os dias.</p>
+        <a class="button" href="#horario">Ver horário e morada</a>
+      </div>
+      <div class="slot slot-photo ratio-4-5" role="note">
+        <strong>Nota para a família</strong>
+        Fotografia do forno ou da montra vai aqui. Vertical, pelo menos 1200 píxeis de altura.
+      </div>
+    </div>
+
+    <section id="pao" aria-labelledby="pao-titulo">
+      <div class="wrap">
+        <div class="board-head">
+          <h2 id="pao-titulo">O que sai do forno</h2>
+          <div class="slot" role="note">
+            <strong>Nota para a família</strong>
+            Lista provisória com pães e bolos comuns nas padarias de Lisboa. Confirmem o que sai do vosso forno, acrescentem o que falta e ponham os preços.
+          </div>
+        </div>
+
+        <table class="board">
+          <thead>
+            <tr>
+              <th scope="col">Pão</th>
+              <th scope="col">Como é</th>
+              <th scope="col">Preço</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <span class="bread">
+                  <svg viewBox="0 0 88 56" aria-hidden="true" fill="none" stroke="#7c1810" stroke-width="2.5" stroke-linecap="round">
+                    <ellipse cx="44" cy="30" rx="36" ry="18"/>
+                    <path d="M14 28 C30 22, 58 22, 74 28"/>
+                  </svg>
+                  <span><span class="bread-name">Papo-seco</span><span class="bread-en" lang="en">Small crusty roll</span></span>
+                </span>
+              </th>
+              <td class="desc">Pão pequeno de côdea estaladiça e miolo leve. O pão do pequeno-almoço em Lisboa.</td>
+              <td class="price"><span class="slot-inline">preço</span></td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="bread">
+                  <svg viewBox="0 0 88 56" aria-hidden="true" fill="none" stroke="#7c1810" stroke-width="2.5" stroke-linecap="round">
+                    <path d="M10 48 C10 16, 78 16, 78 48 Z"/>
+                    <path d="M30 26 L36 34 M46 22 L44 32 M58 26 L52 34"/>
+                  </svg>
+                  <span><span class="bread-name">Broa de milho</span><span class="bread-en" lang="en">Cornbread loaf</span></span>
+                </span>
+              </th>
+              <td class="desc">Pão de farinha de milho, denso e húmido, de côdea grossa e rachada.</td>
+              <td class="price"><span class="slot-inline">preço</span></td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="bread">
+                  <svg viewBox="0 0 88 56" aria-hidden="true" fill="none" stroke="#7c1810" stroke-width="2.5" stroke-linecap="round">
+                    <path d="M14 46 C14 14, 74 14, 74 46 Z"/>
+                    <path d="M28 28 l2 2 M38 24 l2 2 M50 24 l2 2 M60 28 l2 2 M33 34 l2 2 M45 31 l2 2 M56 34 l2 2"/>
+                  </svg>
+                  <span><span class="bread-name">Pão de Deus</span><span class="bread-en" lang="en">Sweet bun with coconut topping</span></span>
+                </span>
+              </th>
+              <td class="desc">Pão doce e macio com cobertura de coco ralado, tostada no forno.</td>
+              <td class="price"><span class="slot-inline">preço</span></td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <span class="bread">
+                  <svg viewBox="0 0 88 56" aria-hidden="true" fill="none" stroke="#7c1810" stroke-width="2.5" stroke-linecap="round">
+                    <ellipse cx="44" cy="30" rx="30" ry="20"/>
+                    <ellipse cx="44" cy="30" rx="21" ry="13"/>
+                    <circle cx="38" cy="27" r="3" fill="#7c1810"/>
+                    <circle cx="50" cy="33" r="2.5" fill="#7c1810"/>
+                  </svg>
+                  <span><span class="bread-name">Pastel de nata</span><span class="bread-en" lang="en">Custard tart</span></span>
+                </span>
+              </th>
+              <td class="desc">Massa folhada com creme de ovo, queimado por cima. Come-se morno, com canela.</td>
+              <td class="price"><span class="slot-inline">preço</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="familia" aria-labelledby="familia-titulo">
+      <div class="wrap family">
+        <div>
+          <h2 id="familia-titulo">A família ao forno</h2>
+          <div class="slot" role="note">
+            <strong>Nota para a família</strong>
+            A história do forno vai aqui: quem o abriu, em que ano, e quem amassa hoje. Duas ou três frases chegam.
+          </div>
+        </div>
+        <div class="slot slot-photo ratio-3-2" role="note">
+          <strong>Nota para a família</strong>
+          Fotografia de quem faz o pão vai aqui, de preferência junto ao forno. Horizontal, pelo menos 1600 píxeis de largura.
+        </div>
+      </div>
+    </section>
+
+    <section id="encomendas" aria-labelledby="encomendas-titulo">
+      <div class="wrap orders">
+        <div>
+          <h2 id="encomendas-titulo">Encomendas</h2>
+          <p class="big">Para bolos de festa ou pão em quantidade, ligue com antecedência ou peça ao balcão.</p>
+        </div>
+        <div class="slot" role="note">
+          <strong>Nota para a família</strong>
+          O número de telefone vai aqui, como ligação para tocar e ligar. Digam também com quantos dias de antecedência se deve encomendar.
+        </div>
+      </div>
+    </section>
+
+    <section id="horario" aria-labelledby="horario-titulo">
+      <div class="wrap visit">
+        <div>
+          <h2 id="horario-titulo">Horário e morada</h2>
+          <p>Bairro da Graça, Lisboa.</p>
+          <p><span class="slot-inline">Rua, número e código postal</span></p>
+          <div class="slot slot-photo ratio-16-9" role="note" style="margin-block-start: var(--s5);">
+            <strong>Nota para a família</strong>
+            Fotografia da fachada ou mapa da rua vai aqui, para quem procura a porta pela primeira vez.
+          </div>
+        </div>
+        <div>
+          <table class="hours">
+            <caption>Aberto</caption>
+            <tbody>
+              <tr><th scope="row">Segunda a sexta</th><td><span class="slot-inline">abre a / fecha a</span></td></tr>
+              <tr><th scope="row">Sábado</th><td><span class="slot-inline">abre a / fecha a</span></td></tr>
+              <tr><th scope="row">Domingo e feriados</th><td><span class="slot-inline">abre a / fecha a</span></td></tr>
+            </tbody>
+          </table>
+          <table class="hours">
+            <caption>Pão quente</caption>
+            <tbody>
+              <tr><th scope="row">Primeira fornada</th><td><span class="slot-inline">hora</span></td></tr>
+              <tr><th scope="row">Fornada da tarde</th><td><span class="slot-inline">hora</span></td></tr>
+            </tbody>
+          </table>
+          <p class="soft" style="margin-block-start: var(--s4);">Horas a que o pão sai do forno, para quem o quer ainda quente.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="en" lang="en" aria-labelledby="en-titulo">
+      <div class="wrap">
+        <h2 id="en-titulo">In English</h2>
+        <p>Forno da Graça is a family bakery in the Graça neighbourhood of Lisbon. Opening hours, the times fresh bread comes out of the oven and the address are in the section above, under “Horário e morada”. Each bread in the list has an English name beneath it.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p class="foot-name">Forno da Graça</p>
+    <p>Padaria, bairro da Graça, Lisboa.</p>
+  </footer>
+</div>
+</body>
+</html>

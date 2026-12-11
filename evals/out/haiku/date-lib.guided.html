@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plainday: calendar dates in JavaScript</title>
+<meta name="description" content="plainday parses, moves and formats calendar dates (YYYY-MM-DD) in JavaScript. It has no times and no time zones.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='24' fill='%23f6f2e8' stroke='%231d2430' stroke-width='2'/%3E%3Crect x='3' y='5' width='26' height='7' fill='%23b3261e'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f6f2e8;
+  --sheet:#fbf9f3;
+  --ink:#1d2430;
+  --muted:#4f5664;
+  --rule:#d6cdb8;
+  --red:#b3261e;
+  --red-deep:#8f1d17;
+  --well:#ebe4d2;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:72px;--s9:112px;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:400 1rem/1.6 var(--sans);-webkit-text-size-adjust:100%}
+body{margin:0;overflow-wrap:anywhere}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+code{font:400 .9em var(--mono);background:var(--well);padding:0 .25em}
+pre{margin:0;background:var(--ink);color:var(--paper);padding:var(--s5);overflow-x:auto;font:400 .92rem/1.6 var(--mono)}
+pre code{background:none;padding:0;font:inherit;color:inherit}
+.wrap{max-width:1120px;margin-inline:auto;padding-inline:var(--s5)}
+
+/* header */
+.top{border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;padding-block:var(--s2)}
+.mark{font:700 1.3rem var(--serif);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.top ul{display:flex;flex-wrap:wrap;gap:0 var(--s5);list-style:none;margin:0;padding:0}
+.top a{color:var(--muted);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.top a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--s7);align-items:start;padding-block:var(--s8) var(--s7)}
+h1{font:400 clamp(2.5rem,1.4rem + 3.8vw,4.6rem)/1.02 var(--serif);letter-spacing:-.01em;margin:0 0 var(--s5);text-wrap:balance}
+.lede{font-size:1.2rem;color:var(--muted);max-width:34em;margin:0 0 var(--s6)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--s3);margin-bottom:var(--s6)}
+.btn{font:600 1rem var(--sans);min-height:44px;padding:var(--s3) var(--s5);border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-deep);border-color:var(--red-deep);color:#fff}
+
+/* month sheet */
+.sheet{border:1px solid var(--ink);background:var(--sheet);padding:var(--s5);margin:0}
+.sheet h2{font:400 2rem/1.1 var(--serif);margin:0 0 var(--s4)}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet th{font:600 .78rem var(--sans);color:var(--muted);padding:var(--s2) 0;border-bottom:1px solid var(--ink);text-align:center}
+.sheet td{height:48px;text-align:center;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.sheet td.we{color:var(--muted)}
+.sheet td[aria-current="date"] span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:700}
+.sheet p{font-size:.88rem;color:var(--muted);margin:var(--s4) 0 0}
+
+/* sections */
+section.band{border-top:1px solid var(--rule);padding-block:var(--s8)}
+section.band h2{font:400 2.1rem/1.15 var(--serif);margin:0 0 var(--s3)}
+section.band > p, section.band > .intro{max-width:60ch;color:var(--muted);margin:0 0 var(--s5)}
+.copyrow{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:stretch;margin-bottom:var(--s5)}
+.copyrow pre{flex:1 1 320px}
+.copyrow .btn{align-self:center}
+.status{font-size:.9rem;color:var(--muted);min-height:1.5em;margin:var(--s2) 0 0}
+
+.scroll{overflow-x:auto}
+table.doc{width:100%;border-collapse:collapse;font-size:.96rem;min-width:520px}
+table.doc th,table.doc td{text-align:start;padding:var(--s3) var(--s2);border-bottom:1px solid var(--rule);vertical-align:top}
+table.doc thead th{font-weight:600;color:var(--muted);font-size:.85rem;border-bottom:1px solid var(--ink)}
+table.doc .out{font-family:var(--mono);font-size:.92rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.pattern{display:grid;gap:var(--s2);margin:0 0 var(--s6);max-width:40rem}
+.pattern label{font-weight:600}
+.pattern input{font:400 1rem var(--mono);min-height:44px;padding:var(--s2) var(--s3);border:1px solid var(--ink);background:var(--sheet);color:var(--ink);width:100%}
+.pattern output{font-size:1.1rem;padding-top:var(--s1)}
+
+ul.plain{padding-left:1.2em;margin:0;max-width:62ch}
+ul.plain li{margin-bottom:var(--s3)}
+
+footer.foot{border-top:1px solid var(--rule);padding-block:var(--s5);color:var(--muted);font-size:.9rem}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:var(--s6);padding-block:var(--s6) var(--s7)}
+  section.band{padding-block:var(--s7)}
+  .wrap{padding-inline:var(--s4)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#top">plainday</a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#arithmetic">Arithmetic</a></li>
+        <li><a href="#formats">Formats</a></li>
+        <li><a href="#methods">Methods</a></li>
+        <li><a href="#limits">What it leaves out</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <h1>Add a month to 31 January and get 28 February</h1>
+      <p class="lede">plainday works on calendar dates only. It parses <code>YYYY-MM-DD</code>, moves a date by days, months or years, counts the days between two dates, and prints a date in a format you write. A date has no time and no zone, so it reads the same on every machine.</p>
+      <div class="actions">
+        <a class="btn primary" href="#install">Install plainday</a>
+        <a class="btn" href="#methods">Read the methods</a>
+      </div>
+      <pre><code>import { Day } from "plainday";
+
+Day.parse("2026-01-31")
+  .add(1, "months")
+  .format("D MMMM YYYY");
+// "28 February 2026"</code></pre>
+    </div>
+
+    <aside class="sheet" aria-labelledby="month-title">
+      <h2 id="month-title">This month</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th>
+            <th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th><th scope="col">Sun</th>
+          </tr>
+        </thead>
+        <tbody id="month-body"></tbody>
+      </table>
+      <p>Drawn from this device's clock. Today is marked in red.</p>
+    </aside>
+  </div>
+
+  <section class="band wrap" id="install">
+    <h2>Install from npm</h2>
+    <p class="intro">Add the package to a project, then import the <code>Day</code> class. The examples on this page run in your browser as you read.</p>
+    <div class="copyrow">
+      <pre><code id="cmd">npm install plainday</code></pre>
+      <button class="btn" type="button" id="copy">Copy install command</button>
+    </div>
+    <p class="status" id="copy-status" role="status"></p>
+    <pre><code>import { Day } from "plainday";
+
+const start = Day.parse("2026-12-11");</code></pre>
+  </section>
+
+  <section class="band wrap" id="arithmetic">
+    <h2>Arithmetic on calendar days</h2>
+    <p class="intro">Each result below is computed by the code on this page from the call shown in the second column.</p>
+    <div class="scroll">
+      <table class="doc">
+        <thead>
+          <tr><th scope="col">Operation</th><th scope="col">Call</th><th scope="col">Result</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Add a month to the last day of January</td>
+            <td><code>Day.parse("2026-01-31").add(1, "months")</code></td>
+            <td class="out" data-live="month"></td>
+          </tr>
+          <tr>
+            <td>Add a week across the end of the year</td>
+            <td><code>Day.parse("2026-12-28").add(7, "days")</code></td>
+            <td class="out" data-live="year-end"></td>
+          </tr>
+          <tr>
+            <td>Add a year to a leap day</td>
+            <td><code>Day.parse("2024-02-29").add(1, "years")</code></td>
+            <td class="out" data-live="leap"></td>
+          </tr>
+          <tr>
+            <td>Days from 1 November to 11 December</td>
+            <td><code>Day.parse("2026-12-11").diff(Day.parse("2026-11-01"))</code></td>
+            <td class="out" data-live="diff"></td>
+          </tr>
+          <tr>
+            <td>Weekday of 11 December 2026</td>
+            <td><code>Day.parse("2026-12-11").format("dddd")</code></td>
+            <td class="out" data-live="weekday"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="band wrap" id="formats">
+    <h2>Format tokens</h2>
+    <p class="intro">A pattern is ordinary text with tokens in it. Each token is replaced with the matching part of the date. The examples use 5 March 2026.</p>
+
+    <div class="pattern">
+      <label for="pattern">Try a pattern against today's date on this device</label>
+      <input id="pattern" type="text" value="dddd D MMMM YYYY" autocomplete="off" spellcheck="false">
+      <output id="pattern-out" for="pattern"></output>
+    </div>
+
+    <div class="scroll">
+      <table class="doc">
+        <thead>
+          <tr><th scope="col">Token</th><th scope="col">Meaning</th><th scope="col">Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>YYYY</code></td><td>Four-digit year</td><td class="out" data-token="YYYY"></td></tr>
+          <tr><td><code>YY</code></td><td>Two-digit year</td><td class="out" data-token="YY"></td></tr>
+          <tr><td><code>MMMM</code></td><td>Full month name</td><td class="out" data-token="MMMM"></td></tr>
+          <tr><td><code>MMM</code></td><td>Short month name</td><td class="out" data-token="MMM"></td></tr>
+          <tr><td><code>MM</code></td><td>Month, two digits</td><td class="out" data-token="MM"></td></tr>
+          <tr><td><code>M</code></td><td>Month, no leading zero</td><td class="out" data-token="M"></td></tr>
+          <tr><td><code>DD</code></td><td>Day, two digits</td><td class="out" data-token="DD"></td></tr>
+          <tr><td><code>D</code></td><td>Day, no leading zero</td><td class="out" data-token="D"></td></tr>
+          <tr><td><code>dddd</code></td><td>Full weekday name</td><td class="out" data-token="dddd"></td></tr>
+          <tr><td><code>ddd</code></td><td>Short weekday name</td><td class="out" data-token="ddd"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="band wrap" id="methods">
+    <h2>Methods and return values</h2>
+    <p class="intro">Every method returns a new <code>Day</code>. Nothing changes the value it was called on.</p>
+    <div class="scroll">
+      <table class="doc">
+        <thead>
+          <tr><th scope="col">Call</th><th scope="col">Returns</th><th scope="col">Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Day.parse(text)</code></td><td>A Day</td><td>Accepts <code>YYYY-MM-DD</code> only. Throws a RangeError for anything else, including <code>2026-02-30</code>.</td></tr>
+          <tr><td><code>Day.today()</code></td><td>A Day</td><td>The date on this device's clock, in its local time zone.</td></tr>
+          <tr><td><code>day.add(n, unit)</code></td><td>A Day</td><td><code>unit</code> is <code>"days"</code>, <code>"months"</code> or <code>"years"</code>. Months and years stop at the last day of the target month.</td></tr>
+          <tr><td><code>day.diff(other)</code></td><td>A whole number</td><td>Days from <code>other</code> to <code>day</code>. Negative when <code>day</code> is earlier.</td></tr>
+          <tr><td><code>day.format(pattern)</code></td><td>A string</td><td>Replaces the tokens listed under Format tokens. Other text passes through unchanged.</td></tr>
+          <tr><td><code>day.toString()</code></td><td>A string</td><td><code>YYYY-MM-DD</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="band wrap" id="limits">
+    <h2>What it leaves out</h2>
+    <ul class="plain">
+      <li>No times, time zones or daylight saving. If you need an hour or an offset, this is the wrong library.</li>
+      <li>Month and weekday names are always English, whatever language the browser uses.</li>
+      <li>Patterns have no escape character. Any run of letters that matches a token is replaced, so <code>Day</code> with the pattern <code>D</code> prints as <code>11ay</code>. Keep token letters out of your own text.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">plainday documentation. Licence and repository link: to be added by the maintainer.</div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const WEEKDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const MS = 86400000;
+  const pad = (n, w = 2) => String(n).padStart(w, "0");
+  const daysIn = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+
+  class Day {
+    constructor(y, m, d) { this.y = y; this.m = m; this.d = d; }
+
+    static parse(text) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+      if (!match) throw new RangeError(`Expected YYYY-MM-DD, got "${text}"`);
+      const y = +match[1], m = +match[2], d = +match[3];
+      if (m < 1 || m > 12 || d < 1 || d > daysIn(y, m)) {
+        throw new RangeError(`"${text}" is not a real calendar date`);
+      }
+      return new Day(y, m, d);
+    }
+
+    static today() {
+      const n = new Date();
+      return new Day(n.getFullYear(), n.getMonth() + 1, n.getDate());
+    }
+
+    static fromUTC(t) {
+      const x = new Date(t);
+      return new Day(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate());
+    }
+
+    toUTC() { return Date.UTC(this.y, this.m - 1, this.d); }
+
+    add(n, unit = "days") {
+      if (unit === "days") return Day.fromUTC(this.toUTC() + n * MS);
+      let months;
+      if (unit === "months") months = n;
+      else if (unit === "years") months = n * 12;
+      else throw new RangeError(`Unknown unit "${unit}"`);
+      const index = this.y * 12 + (this.m - 1) + months;
+      const y = Math.floor(index / 12);
+      const m = index - y * 12 + 1;
+      return new Day(y, m, Math.min(this.d, daysIn(y, m)));
+    }
+
+    diff(other) { return Math.round((this.toUTC() - other.toUTC()) / MS); }
+
+    weekday() { return new Date(this.toUTC()).getUTCDay(); }
+
+    format(pattern) {
+      const w = this.weekday();
+      const tokens = {
+        YYYY: pad(this.y, 4),
+        YY: pad(this.y % 100),
+        MMMM: MONTHS[this.m - 1],
+        MMM: MONTHS[this.m - 1].slice(0, 3),
+        MM: pad(this.m),
+        M: String(this.m),
+        DD: pad(this.d),
+        D: String(this.d),
+        dddd: WEEKDAYS[w],
+        ddd: WEEKDAYS[w].slice(0, 3)
+      };
+      return pattern.replace(/YYYY|YY|MMMM|MMM|MM|M|dddd|ddd|DD|D/g, t => tokens[t]);
+    }
+
+    toString() { return `${pad(this.y, 4)}-${pad(this.m)}-${pad(this.d)}`; }
+  }
+
+  // Arithmetic table
+  const live = key => document.querySelector(`[data-live="${key}"]`);
+  live("month").textContent = Day.parse("2026-01-31").add(1, "months").toString();
+  live("year-end").textContent = Day.parse("2026-12-28").add(7, "days").toString();
+  live("leap").textContent = Day.parse("2024-02-29").add(1, "years").toString();
+  live("diff").textContent = String(Day.parse("2026-12-11").diff(Day.parse("2026-11-01")));
+  live("weekday").textContent = Day.parse("2026-12-11").format("dddd");
+
+  // Format token table
+  const sample = Day.parse("2026-03-05");
+  document.querySelectorAll("[data-token]").forEach(el => {
+    el.textContent = sample.format(el.dataset.token);
+  });
+
+  // Pattern playground
+  const today = Day.today();
+  const input = document.getElementById("pattern");
+  const out = document.getElementById("pattern-out");
+  const updatePattern = () => { out.textContent = today.format(input.value); };
+  input.addEventListener("input", updatePattern);
+  updatePattern();
+
+  // Month sheet
+  const t = today;
+  const first = new Day(t.y, t.m, 1);
+  const lead = (first.weekday() + 6) % 7; // Monday first
+  const n = daysIn(t.y, t.m);
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push(null);
+  for (let d = 1; d <= n; d++) cells.push(d);
+  while (cells.length % 7) cells.push(null);
+
+  const body = document.getElementById("month-body");
+  for (let r = 0; r < cells.length; r += 7) {
+    const tr = document.createElement("tr");
+    for (let c = 0; c < 7; c++) {
+      const td = document.createElement("td");
+      const d = cells[r + c];
+      if (d !== null) {
+        if (c >= 5) td.className = "we";
+        if (d === t.d) {
+          td.setAttribute("aria-current", "date");
+          const s = document.createElement("span");
+          s.textContent = d;
+          td.appendChild(s);
+        } else {
+          td.textContent = d;
+        }
+      }
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+  document.getElementById("month-title").textContent = first.format("MMMM YYYY");
+
+  // Copy install command
+  const copyBtn = document.getElementById("copy");
+  const status = document.getElementById("copy-status");
+  copyBtn.addEventListener("click", async () => {
+    const text = document.getElementById("cmd").textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = "Copied.";
+    } catch (err) {
+      status.textContent = "Could not copy. Select the command and copy it by hand.";
+    }
+  });
+})();
+</script>
+</body>
+</html>

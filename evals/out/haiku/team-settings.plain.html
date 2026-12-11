@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Settings</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --border: #e3e6eb;
+    --text: #1d2129;
+    --muted: #697386;
+    --primary: #4a5bd6;
+    --primary-hover: #3c4cc0;
+    --danger: #d43c3c;
+    --danger-bg: #fdecec;
+    --success: #1f9d61;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  button, input, select, textarea { font: inherit; }
+  .layout { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 12px;
+    flex-shrink: 0;
+  }
+  .sidebar-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+    padding: 0 12px 8px;
+    font-weight: 600;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    background: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--text);
+    text-align: left;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: #f0f2f6; }
+  .nav-item.active { background: #eceefc; color: var(--primary); font-weight: 600; }
+  .nav-item.danger-link { color: var(--danger); }
+  .nav-icon { width: 18px; text-align: center; opacity: .8; }
+
+  /* Main */
+  .main { flex: 1; padding: 32px 40px; max-width: 900px; min-width: 0; }
+  .page-header { margin-bottom: 24px; }
+  .page-header h1 { font-size: 22px; margin: 0 0 4px; }
+  .page-header p { margin: 0; color: var(--muted); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .card-header h2 { font-size: 15px; margin: 0; }
+  .card-header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .card-body { padding: 20px; }
+  .card-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: #fafbfc;
+    display: flex; justify-content: flex-end; align-items: center; gap: 10px;
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+
+  /* Form */
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  input[type=text], input[type=email], select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cfd4dc;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(74,91,214,.15);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  .row { display: flex; gap: 16px; }
+  .row > .field { flex: 1; }
+  .prefix-input { display: flex; }
+  .prefix-input span {
+    padding: 8px 10px;
+    background: #f0f2f6;
+    border: 1px solid #cfd4dc;
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .prefix-input input { border-radius: 0 8px 8px 0; }
+
+  /* Team identity */
+  .identity { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .avatar {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: linear-gradient(135deg, #6c7cf0, #4a5bd6);
+    color: #fff; font-weight: 700; font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .avatar.sm { width: 32px; height: 32px; border-radius: 50%; font-size: 12px; }
+
+  /* Buttons */
+  .btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #cfd4dc;
+    background: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .btn:hover { background: #f5f6f8; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #b83030; }
+  .btn-ghost { border-color: transparent; background: none; color: var(--muted); }
+  .btn-ghost:hover { background: #f0f2f6; color: var(--text); }
+  .btn-sm { padding: 5px 10px; font-size: 13px; }
+
+  /* Members */
+  .toolbar { display: flex; gap: 10px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .toolbar input[type=text] { max-width: 260px; }
+  .toolbar .spacer { flex: 1; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 20px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: #fafbfc; }
+  tr:last-child td { border-bottom: none; }
+  .person { display: flex; align-items: center; gap: 12px; }
+  .person .name { font-weight: 600; }
+  .person .email { color: var(--muted); font-size: 12px; }
+  .you-tag {
+    font-size: 11px; background: #eceefc; color: var(--primary);
+    padding: 1px 6px; border-radius: 4px; margin-left: 6px; font-weight: 600;
+  }
+  .pill {
+    display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px;
+    background: #fff4e0; color: #9a5b00; font-weight: 600;
+  }
+  .pill.ok { background: #e6f6ee; color: var(--success); }
+  select.role-select { width: auto; padding: 5px 8px; font-size: 13px; }
+  select:disabled { background: #f5f6f8; color: var(--muted); }
+  .empty { text-align: center; color: var(--muted); padding: 32px 20px; }
+
+  /* Invite */
+  .invite-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #f0f2f6; border-radius: 999px; padding: 3px 4px 3px 10px; font-size: 13px;
+  }
+  .chip button {
+    border: none; background: none; cursor: pointer; color: var(--muted);
+    width: 20px; height: 20px; border-radius: 50%; line-height: 1; font-size: 14px;
+  }
+  .chip button:hover { background: #dde1e8; color: var(--text); }
+  .invite-grid { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+  .invite-grid .grow { flex: 1; min-width: 200px; }
+
+  /* Toggles */
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    padding: 16px 0; border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .setting-row:first-child { padding-top: 0; }
+  .setting-info h3 { margin: 0 0 2px; font-size: 14px; }
+  .setting-info p { margin: 0; color: var(--muted); font-size: 13px; }
+  .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; background: #cfd4dc; border-radius: 999px;
+    cursor: pointer; transition: background .15s;
+  }
+  .slider::before {
+    content: ""; position: absolute; width: 18px; height: 18px; left: 2px; top: 2px;
+    background: #fff; border-radius: 50%; transition: transform .15s;
+    box-shadow: 0 1px 2px rgba(0,0,0,.2);
+  }
+  .switch input:checked + .slider { background: var(--primary); }
+  .switch input:checked + .slider::before { transform: translateX(18px); }
+  .switch input:disabled + .slider { opacity: .5; cursor: not-allowed; }
+  .radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .radio-group label {
+    border: 1px solid #cfd4dc; border-radius: 8px; padding: 8px 12px; cursor: pointer;
+    display: flex; gap: 8px; align-items: center; font-weight: 500;
+  }
+  .radio-group input:checked + span { font-weight: 700; color: var(--primary); }
+  .radio-group label:has(input:checked) { border-color: var(--primary); background: #f4f5fd; }
+  .radio-group input { accent-color: var(--primary); }
+
+  /* Danger */
+  .card.danger { border-color: #f1c4c4; }
+  .card.danger .card-header { background: var(--danger-bg); border-bottom-color: #f1c4c4; }
+  .card.danger .card-header h2 { color: var(--danger); }
+  .danger-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    padding: 16px 0; border-bottom: 1px solid var(--border);
+  }
+  .danger-row:last-child { border-bottom: none; }
+  .danger-row:first-child { padding-top: 0; }
+  .danger-row:last-child { padding-bottom: 0; }
+  .danger-row h3 { margin: 0 0 2px; font-size: 14px; }
+  .danger-row p { margin: 0; color: var(--muted); font-size: 13px; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(16,24,40,.45);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 12px; width: 100%; max-width: 440px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.25); padding: 24px;
+  }
+  .modal h3 { margin: 0 0 8px; font-size: 17px; }
+  .modal p { color: var(--muted); margin: 0 0 16px; }
+  .modal .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #1d2129; color: #fff; padding: 10px 16px; border-radius: 8px;
+    opacity: 0; pointer-events: none; transition: all .2s; z-index: 60; font-weight: 500;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .unsaved { font-size: 13px; color: #9a5b00; margin-right: auto; display: none; }
+  .unsaved.show { display: inline; }
+
+  @media (max-width: 760px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; padding: 12px; gap: 4px; }
+    .sidebar-title { display: none; }
+    .nav-item { width: auto; white-space: nowrap; margin: 0; }
+    .main { padding: 20px 16px; }
+    .row { flex-direction: column; gap: 0; }
+    .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <nav class="sidebar">
+    <div class="sidebar-title">Team settings</div>
+    <button class="nav-item active" data-section="overview"><span class="nav-icon">⌂</span>Overview</button>
+    <button class="nav-item" data-section="members"><span class="nav-icon">👥</span>Members</button>
+    <button class="nav-item" data-section="permissions"><span class="nav-icon">🔒</span>Permissions</button>
+    <button class="nav-item" data-section="notifications"><span class="nav-icon">🔔</span>Notifications</button>
+    <button class="nav-item danger-link" data-section="danger"><span class="nav-icon">⚠</span>Danger zone</button>
+  </nav>
+
+  <main class="main">
+
+    <!-- OVERVIEW -->
+    <section class="section active" id="section-overview">
+      <div class="page-header">
+        <h1>Overview</h1>
+        <p>Manage your team's name, URL, and description.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="identity">
+            <div class="avatar" id="teamAvatar">AC</div>
+            <div>
+              <div style="font-weight:600" id="teamNameDisplay">Acme Corp</div>
+              <div class="hint">Team icon is generated from your team name. Upload coming soon.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="teamName">Team name</label>
+            <input type="text" id="teamName" maxlength="60" value="Acme Corp">
+          </div>
+          <div class="field">
+            <label for="teamSlug">Team URL</label>
+            <div class="prefix-input">
+              <span>chat.app/</span>
+              <input type="text" id="teamSlug" maxlength="40" value="acme-corp">
+            </div>
+            <div class="hint">Lowercase letters, numbers, and hyphens only.</div>
+          </div>
+          <div class="field">
+            <label for="teamDesc">Description</label>
+            <textarea id="teamDesc" maxlength="240">Engineering, design, and product collaboration for Acme.</textarea>
+            <div class="hint"><span id="descCount">0</span>/240 characters</div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="teamTz">Default timezone</label>
+              <select id="teamTz">
+                <option>(UTC-08:00) Pacific Time</option>
+                <option selected>(UTC-05:00) Eastern Time</option>
+                <option>(UTC+00:00) London</option>
+                <option>(UTC+01:00) Berlin</option>
+                <option>(UTC+09:00) Tokyo</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="teamLang">Language</label>
+              <select id="teamLang">
+                <option selected>English (US)</option>
+                <option>English (UK)</option>
+                <option>Español</option>
+                <option>Français</option>
+                <option>Deutsch</option>
+                <option>日本語</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="unsaved" id="overviewUnsaved">You have unsaved changes</span>
+          <button class="btn btn-ghost" id="overviewReset">Discard</button>
+          <button class="btn btn-primary" id="overviewSave" disabled>Save changes</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBERS -->
+    <section class="section" id="section-members">
+      <div class="page-header">
+        <h1>Members</h1>
+        <p>Invite people and manage what they can do in the team.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Invite people</h2>
+            <p>Invitees receive an email with a link that expires in 7 days.</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="invite-grid">
+            <div class="grow">
+              <input type="email" id="inviteInput" placeholder="name@company.com, press Enter to add">
+            </div>
+            <select id="inviteRole" style="width:auto">
+              <option value="member" selected>Member</option>
+              <option value="admin">Admin</option>
+              <option value="guest">Guest</option>
+            </select>
+            <button class="btn btn-primary" id="inviteBtn">Send invites</button>
+          </div>
+          <div class="invite-chips" id="inviteChips"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input type="text" id="memberSearch" placeholder="Search members…">
+          <select id="roleFilter" style="width:auto">
+            <option value="all">All roles</option>
+            <option value="owner">Owners</option>
+            <option value="admin">Admins</option>
+            <option value="member">Members</option>
+            <option value="guest">Guests</option>
+          </select>
+          <div class="spacer"></div>
+          <span class="hint" id="memberCount"></span>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Person</th>
+                <th>Role</th>
+                <th class="hide-sm">Status</th>
+                <th style="width:90px"></th>
+              </tr>
+            </thead>
+            <tbody id="memberRows"></tbody>
+          </table>
+          <div class="empty" id="memberEmpty" style="display:none">No members match your search.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERMISSIONS -->
+    <section class="section" id="section-permissions">
+      <div class="page-header">
+        <h1>Permissions</h1>
+        <p>Control what each role can do across the team.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div><h2>Channels</h2><p>Who can create and manage channels.</p></div></div>
+        <div class="card-body">
+          <div class="setting-row">
+            <div class="setting-info"><h3>Create public channels</h3><p>Anyone in the team can create open channels.</p></div>
+            <label class="switch"><input type="checkbox" data-perm="publicChannels" checked><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h3>Create private channels</h3><p>Allow members to create invite-only channels.</p></div>
+            <label class="switch"><input type="checkbox" data-perm="privateChannels" checked><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h3>Archive channels</h3><p>Restrict archiving to admins and channel owners.</p></div>
+            <label class="switch"><input type="checkbox" data-perm="archiveChannels"><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div><h2>Messaging</h2><p>Message and file rules for the whole team.</p></div></div>
+        <div class="card-body">
+          <div class="setting-row">
+            <div class="setting-info"><h3>Allow file uploads</h3><p>Members can share files up to 100 MB.</p></div>
+            <label class="switch"><input type="checkbox" data-perm="fileUploads" checked><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h3>Allow guests to message outside their channels</h3><p>Guests can DM team members directly.</p></div>
+            <label class="switch"><input type="checkbox" data-perm="guestDMs"><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h3>Message retention</h3><p>How long messages are kept before automatic deletion.</p></div>
+            <select id="retention" style="width:auto">
+              <option value="forever" selected>Keep forever</option>
+              <option value="1y">1 year</option>
+              <option value="90d">90 days</option>
+              <option value="30d">30 days</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div><h2>Administration</h2><p>Who can manage team-wide settings.</p></div></div>
+        <div class="card-body">
+          <div class="setting-row">
+            <div class="setting-info"><h3>Who can invite members</h3><p>Choose which roles can send invitations.</p></div>
+            <select id="inviteWho" style="width:auto">
+              <option value="everyone">Everyone</option>
+              <option value="admins" selected>Admins and owners</option>
+              <option value="owners">Owners only</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h3>Require two-factor authentication</h3><p>Members without 2FA will be asked to set it up at next sign-in.</p></div>
+            <label class="switch"><input type="checkbox" data-perm="require2fa"><span class="slider"></span></label>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="unsaved" id="permUnsaved">You have unsaved changes</span>
+          <button class="btn btn-ghost" id="permReset">Discard</button>
+          <button class="btn btn-primary" id="permSave" disabled>Save permissions</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section class="section" id="section-notifications">
+      <div class="page-header">
+        <h1>Notifications</h1>
+        <p>Defaults for new members. Individuals can override these in their own preferences.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="setting-row">
+            <div class="setting-info"><h3>Default notification level</h3><p>Applies to channels new members join.</p></div>
+          </div>
+          <div class="radio-group" style="margin-bottom:8px">
+            <label><input type="radio" name="notifLevel" value="all"><span>All messages</span></label>
+            <label><input type="radio" name="notifLevel" value="mentions" checked><span>Mentions only</span></label>
+            <label><input type="radio" name="notifLevel" value="none"><span>Nothing</span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h3>Email digest</h3><p>Send a summary of unread mentions and threads.</p></div>
+            <select id="digest" style="width:auto">
+              <option value="off">Off</option>
+              <option value="daily" selected>Daily</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h3>@channel and @everyone mentions</h3><p>Allow members to ping the entire channel or team.</p></div>
+            <label class="switch"><input type="checkbox" data-perm="broadcastMentions" checked><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h3>Quiet hours</h3><p>Pause push notifications outside working hours.</p></div>
+            <label class="switch"><input type="checkbox" data-perm="quietHours"><span class="slider"></span></label>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="unsaved" id="notifUnsaved">You have unsaved changes</span>
+          <button class="btn btn-ghost" id="notifReset">Discard</button>
+          <button class="btn btn-primary" id="notifSave" disabled>Save notifications</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DANGER -->
+    <section class="section" id="section-danger">
+      <div class="page-header">
+        <h1>Danger zone</h1>
+        <p>These actions are significant and some cannot be undone.</p>
+      </div>
+
+      <div class="card danger">
+        <div class="card-header"><div><h2>Irreversible actions</h2><p>Review carefully before continuing.</p></div></div>
+        <div class="card-body">
+          <div class="danger-row">
+            <div><h3>Transfer ownership</h3><p>Give owner rights to another member. You will become an admin.</p></div>
+            <button class="btn" id="transferBtn">Transfer</button>
+          </div>
+          <div class="danger-row">
+            <div><h3>Delete team</h3><p>Permanently delete all channels, messages, and files for everyone.</p></div>
+            <button class="btn btn-danger" id="deleteBtn">Delete team</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Delete modal -->
+<div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+  <div class="modal">
+    <h3 id="deleteTitle">Delete Acme Corp?</h3>
+    <p>This permanently removes all channels, messages, and files. This cannot be undone. Type <strong id="deleteName">Acme Corp</strong> to confirm.</p>
+    <input type="text" id="deleteConfirm" placeholder="Team name" autocomplete="off">
+    <div class="actions">
+      <button class="btn" id="deleteCancel">Cancel</button>
+      <button class="btn btn-danger" id="deleteConfirmBtn" disabled>Delete team</button>
+    </div>
+  </div>
+</div>
+
+<!-- Transfer modal -->
+<div class="modal-backdrop" id="transferModal" role="dialog" aria-modal="true" aria-labelledby="transferTitle">
+  <div class="modal">
+    <h3 id="transferTitle">Transfer ownership</h3>
+    <p>Choose a member to become the new owner.</p>
+    <select id="transferTo"></select>
+    <div class="actions">
+      <button class="btn" id="transferCancel">Cancel</button>
+      <button class="btn btn-primary" id="transferConfirm">Transfer ownership</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  // ---------- Data ----------
+  const ROLES = {
+    owner:  { label: "Owner",  rank: 4 },
+    admin:  { label: "Admin",  rank: 3 },
+    member: { label: "Member", rank: 2 },
+    guest:  { label: "Guest",  rank: 1 }
+  };
+
+  let members = [
+    { id: 1, name: "Priya Raman",   email: "priya@acme.com",   role: "owner",  status: "active",  you: true },
+    { id: 2, name: "Jonah Okafor",  email: "jonah@acme.com",   role: "admin",  status: "active" },
+    { id: 3, name: "Mei Lin",       email: "mei@acme.com",     role: "member", status: "active" },
+    { id: 4, name: "Diego Alvarez", email: "diego@acme.com",   role: "member", status: "away" },
+    { id: 5, name: "Sara Holm",     email: "sara@partner.io",  role: "guest",  status: "invited" },
+    { id: 6, name: "Tom Becker",    email: "tom@acme.com",     role: "admin",  status: "active" }
+  ];
+  const currentUserId = 1;
+  let pendingInvites = [];
+  let nextId = 100;
+
+  const defaults = {
+    overview: { name: "Acme Corp", slug: "acme-corp", desc: "Engineering, design, and product collaboration for Acme." },
+    perms: {}
+  };
+  // Saved snapshots (for dirty tracking / discard)
+  let savedOverview = { ...defaults.overview };
+  let savedPerms = {};
+  let savedNotif = {};
+
+  // ---------- Helpers ----------
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const initials = (name) => name.split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase();
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  function slugify(s) {
+    return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  // ---------- Navigation ----------
+  function showSection(name) {
+    $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.section === name));
+    $$(".section").forEach(s => s.classList.toggle("active", s.id === "section-" + name));
+    history.replaceState(null, "", "#" + name);
+  }
+  $$(".nav-item").forEach(b => b.addEventListener("click", () => showSection(b.dataset.section)));
+  const initial = location.hash.slice(1);
+  if (["overview","members","permissions","notifications","danger"].includes(initial)) showSection(initial);
+
+  // ---------- Overview ----------
+  const ovName = $("#teamName"), ovSlug = $("#teamSlug"), ovDesc = $("#teamDesc"), ovTz = $("#teamTz"), ovLang = $("#teamLang");
+  let slugTouched = false;
+
+  function readOverview() {
+    return { name: ovName.value.trim(), slug: ovSlug.value.trim(), desc: ovDesc.value.trim(), tz: ovTz.value, lang: ovLang.value };
+  }
+  function overviewDirty() {
+    const cur = readOverview();
+    return cur.name !== savedOverview.name || cur.slug !== savedOverview.slug || cur.desc !== savedOverview.desc
+      || cur.tz !== savedOverview.tz || cur.lang !== savedOverview.lang;
+  }
+  function validateOverview() {
+    const cur = readOverview();
+    const errs = {};
+    if (!cur.name) errs.name = "Team name is required.";
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cur.slug)) errs.slug = "Use lowercase letters, numbers, and hyphens.";
+    return errs;
+  }
+  function refreshOverview() {
+    const cur = readOverview();
+    $("#teamNameDisplay").textContent = cur.name || "Untitled team";
+    $("#teamAvatar").textContent = cur.name ? initials(cur.name) : "?";
+    $("#descCount").textContent = ovDesc.value.length;
+    const dirty = overviewDirty();
+    const errs = validateOverview();
+    $("#overviewUnsaved").classList.toggle("show", dirty);
+    $("#overviewSave").disabled = !dirty || Object.keys(errs).length > 0;
+    $("#deleteName").textContent = savedOverview.name;
+  }
+  ovName.addEventListener("input", () => {
+    if (!slugTouched) ovSlug.value = slugify(ovName.value);
+    refreshOverview();
+  });
+  ovSlug.addEventListener("input", () => { slugTouched = true; ovSlug.value = slugify(ovSlug.value); refreshOverview(); });
+  [ovDesc, ovTz, ovLang].forEach(el => el.addEventListener("input", refreshOverview));
+  ovTz.addEventListener("change", refreshOverview);
+  ovLang.addEventListener("change", refreshOverview);
+
+  $("#overviewSave").addEventListener("click", () => {
+    const cur = readOverview();
+    savedOverview = { ...cur, desc: cur.desc };
+    refreshOverview();
+    toast("Team overview saved");
+  });
+  $("#overviewReset").addEventListener("click", () => {
+    ovName.value = savedOverview.name;
+    ovSlug.value = savedOverview.slug;
+    ovDesc.value = savedOverview.desc;
+    slugTouched = true;
+    refreshOverview();
+  });
+
+  // Initialize saved snapshot from DOM
+  savedOverview = readOverview();
+  refreshOverview();
+
+  // ---------- Members ----------
+  const memberRows = $("#memberRows");
+  const memberSearch = $("#memberSearch");
+  const roleFilter = $("#roleFilter");
+
+  function renderMembers() {
+    const q = memberSearch.value.trim().toLowerCase();
+    const rf = roleFilter.value;
+    const filtered = members.filter(m => {
+      const matchQ = !q || m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q);
+      const matchR = rf === "all" || m.role === rf;
+      return matchQ && matchR;
+    });
+
+    const me = members.find(m => m.id === currentUserId);
+    const myRank = ROLES[me.role].rank;
+
+    memberRows.innerHTML = filtered.map(m => {
+      const isMe = m.id === currentUserId;
+      const isOwner = m.role === "owner";
+      const canEdit = !isMe && !isOwner && myRank >= ROLES.admin.rank && ROLES[m.role].rank < myRank;
+      const roleOptions = Object.keys(ROLES)
+        .filter(r => r !== "owner")
+        .map(r => `<option value="${r}" ${r === m.role ? "selected" : ""}>${ROLES[r].label}</option>`)
+        .join("");
+      const roleCell = (canEdit)
+        ? `<select class="role-select" data-id="${m.id}" aria-label="Role for ${esc(m.name)}">${roleOptions}</select>`
+        : `<span style="font-weight:500">${ROLES[m.role].label}</span>`;
+      const statusPill = m.status === "invited"
+        ? `<span class="pill">Invited</span>`
+        : m.status === "away"
+          ? `<span class="hint">Away</span>`
+          : `<span class="pill ok">Active</span>`;
+      const actions = (!isMe && !isOwner && canEdit)
+        ? `<button class="btn btn-ghost btn-sm" data-remove="${m.id}">Remove</button>`
+        : "";
+      return `
+        <tr>
+          <td>
+            <div class="person">
+              <div class="avatar sm">${esc(initials(m.name))}</div>
+              <div>
+                <div class="name">${esc(m.name)}${isMe ? '<span class="you-tag">You</span>' : ""}</div>
+                <div class="email">${esc(m.email)}</div>
+              </div>
+            </div>
+          </td>
+          <td>${roleCell}</td>
+          <td class="hide-sm">${statusPill}</td>
+          <td style="text-align:right">${actions}</td>
+        </tr>`;
+    }).join("");
+
+    $("#memberEmpty").style.display = filtered.length ? "none" : "block";
+    $("#memberCount").textContent = `${members.length} members`;
+  }
+
+  memberRows.addEventListener("change", (e) => {
+    if (!e.target.matches(".role-select")) return;
+    const id = Number(e.target.dataset.id);
+    const m = members.find(x => x.id === id);
+    const newRole = e.target.value;
+    const old = m.role;
+    m.role = newRole;
+    renderMembers();
+    toast(`${m.name} is now ${ROLES[newRole].label.toLowerCase()}`);
+    if (old === "admin" && newRole !== "admin") { /* no-op: logged in real app */ }
+  });
+
+  memberRows.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-remove]");
+    if (!btn) return;
+    const id = Number(btn.dataset.remove);
+    const m = members.find(x => x.id === id);
+    if (!confirm(`Remove ${m.name} from the team?`)) return;
+    members = members.filter(x => x.id !== id);
+    renderMembers();
+    toast(`${m.name} was removed`);
+  });
+
+  memberSearch.addEventListener("input", renderMembers);
+  roleFilter.addEventListener("change", renderMembers);
+
+  // Invite chips
+  const inviteInput = $("#inviteInput");
+  const inviteChips = $("#inviteChips");
+  let queuedEmails = [];
+
+  function renderChips() {
+    inviteChips.innerHTML = queuedEmails.map((em, i) =>
+      `<span class="chip">${esc(em)}<button type="button" data-chip="${i}" aria-label="Remove ${esc(em)}">×</button></span>`
+    ).join("");
+    $("#inviteBtn").disabled = queuedEmails.length === 0;
+  }
+  function addQueued() {
+    const v = inviteInput.value.trim().toLowerCase();
+    if (!v) return;
+    const pieces = v.split(/[,\s]+/).filter(Boolean);
+    const bad = [];
+    pieces.forEach(p => {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p)) { bad.push(p); return; }
+      if (queuedEmails.includes(p) || members.some(m => m.email === p)) return;
+      queuedEmails.push(p);
+    });
+    inviteInput.value = "";
+    renderChips();
+    if (bad.length) toast(`Skipped invalid email: ${bad[0]}`);
+  }
+  inviteInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addQueued(); }
+    if (e.key === "Backspace" && !inviteInput.value && queuedEmails.length) { queuedEmails.pop(); renderChips(); }
+  });
+  inviteInput.addEventListener("blur", addQueued);
+  inviteChips.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-chip]");
+    if (!b) return;
+    queuedEmails.splice(Number(b.dataset.chip), 1);
+    renderChips();
+  });
+  $("#inviteBtn").addEventListener("click", () => {
+    addQueued();
+    if (!queuedEmails.length) return;
+    const role = $("#inviteRole").value;
+    queuedEmails.forEach(em => {
+      const name = em.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      members.push({ id: nextId++, name, email: em, role, status: "invited" });
+    });
+    const n = queuedEmails.length;
+    queuedEmails = [];
+    renderChips();
+    renderMembers();
+    toast(`Sent ${n} invite${n > 1 ? "s" : ""}`);
+  });
+  renderChips();
+  renderMembers();
+
+  // ---------- Permissions & Notifications: dirty tracking ----------
+  function readToggles(scope) {
+    const out = {};
+    scope.querySelectorAll("input[type=checkbox][data-perm]").forEach(cb => out[cb.dataset.perm] = cb.checked);
+    scope.querySelectorAll("select").forEach(s => { if (s.id) out[s.id] = s.value; });
+    scope.querySelectorAll("input[type=radio]:checked").forEach(r => out[r.name] = r.value);
+    return out;
+  }
+  function sameObj(a, b) {
+    const ka = Object.keys(a), kb = Object.keys(b);
+    if (ka.length !== kb.length) return false;
+    return ka.every(k => a[k] === b[k]);
+  }
+
+  function bindScope(sectionId, saveId, resetId, unsavedId, getSaved, setSaved, label) {
+    const scope = document.getElementById(sectionId);
+    const saveBtn = $("#" + saveId);
+    const update = () => {
+      const dirty = !sameObj(readToggles(scope), getSaved());
+      $("#" + unsavedId).classList.toggle("show", dirty);
+      saveBtn.disabled = !dirty;
+    };
+    scope.addEventListener("change", update);
+    scope.addEventListener("input", update);
+    saveBtn.addEventListener("click", () => {
+      setSaved(readToggles(scope));
+      update();
+      toast(label + " saved");
+    });
+    $("#" + resetId).addEventListener("click", () => {
+      const saved = getSaved();
+      scope.querySelectorAll("input[type=checkbox][data-perm]").forEach(cb => cb.checked = !!saved[cb.dataset.perm]);
+      scope.querySelectorAll("select").forEach(s => { if (saved[s.id] !== undefined) s.value = saved[s.id]; });
+      scope.querySelectorAll("input[type=radio]").forEach(r => r.checked = (saved[r.name] === r.value));
+      update();
+    });
+    setSaved(readToggles(scope));
+    update();
+  }
+
+  // Permissions card(s) live in #section-permissions; notifications in #section-notifications.
+  // Snapshot is taken on load; we bind each scope separately.
+  bindScope("section-permissions", "permSave", "permReset", "permUnsaved",
+    () => savedPerms, v => savedPerms = v, "Permissions");
+  bindScope("section-notifications", "notifSave", "notifReset", "notifUnsaved",
+    () => savedNotif, v => savedNotif = v, "Notification settings");
+
+  // ---------- Transfer & Delete ----------
+  const deleteModal = $("#deleteModal");
+  const transferModal = $("#transferModal");
+  const openModal = (m) => m.classList.add("open");
+  const closeModal = (m) => m.classList.remove("open");
+
+  $("#transferBtn").addEventListener("click", () => {
+    const candidates = members.filter(m => m.id !== currentUserId && m.status !== "invited");
+    if (!candidates.length) { toast("No eligible members to transfer to"); return; }
+    $("#transferTo").innerHTML = candidates.map(m => `<option value="${m.id}">${esc(m.name)} (${ROLES[m.role].label})</option>`).join("");
+    openModal(transferModal);
+  });
+  $("#transferCancel").addEventListener("click", () => closeModal(transferModal));
+  $("#transferConfirm").addEventListener("click", () => {
+    const newOwnerId = Number($("#transferTo").value);
+    const newOwner = members.find(m => m.id === newOwnerId);
+    members.forEach(m => {
+      if (m.id === newOwnerId) { m.role = "owner"; }
+      else if (m.id === currentUserId) { m.role = "admin"; }
+    });
+    closeModal(transferModal);
+    renderMembers();
+    toast(`Ownership transferred to ${newOwner.name}`);
+  });
+
+  const deleteConfirm = $("#deleteConfirm");
+  $("#deleteBtn").addEventListener("click", () => {
+    deleteConfirm.value = "";
+    $("#deleteConfirmBtn").disabled = true;
+    openModal(deleteModal);
+    deleteConfirm.focus();
+  });
+  deleteConfirm.addEventListener("input", () => {
+    $("#deleteConfirmBtn").disabled = deleteConfirm.value.trim() !== savedOverview.name;
+  });
+  $("#deleteCancel").addEventListener("click", () => closeModal(deleteModal));
+  $("#deleteConfirmBtn").addEventListener("click", () => {
+    closeModal(deleteModal);
+    toast("Team deletion scheduled. This is a demo, so nothing was deleted.");
+  });
+
+  // Close modals on backdrop click or Escape
+  [deleteModal, transferModal].forEach(m => {
+    m.addEventListener("click", (e) => { if (e.target === m) closeModal(m); });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeModal(deleteModal); closeModal(transferModal); }
+  });
+
+  // Warn before leaving with unsaved changes
+  window.addEventListener("beforeunload", (e) => {
+    const dirty = overviewDirty()
+      || !$("#permSave").disabled
+      || !$("#notifSave").disabled;
+    if (dirty) { e.preventDefault(); e.returnValue = ""; }
+  });
+})();
+</script>
+</body>
+</html>

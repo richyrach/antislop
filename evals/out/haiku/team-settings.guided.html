@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team settings: Harbor Lane</title>
+<meta name="description" content="Team name, joining rules, members, messaging, notifications and deletion for the Harbor Lane team.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231E6B57'/%3E%3Ctext x='8' y='12' font-size='11' text-anchor='middle' fill='white' font-family='Georgia'%3EH%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #F5F2EB;
+    --surface: #FBFAF6;
+    --tint: #EFEBE1;
+    --ink: #1D2530;
+    --ink-2: #4E5866;
+    --rule: #D8D2C3;
+    --edge: #BDB6A5;
+    --accent: #1E6B57;
+    --accent-ink: #15503F;
+    --danger: #9E2A2B;
+    --danger-tint: #F6E9E8;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, Menlo, Consolas, "Courier New", monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 var(--sans);
+  }
+
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .skip {
+    position: absolute; left: 16px; top: -64px;
+    background: var(--ink); color: var(--paper);
+    padding: 12px 16px; border-radius: 6px; z-index: 10; text-decoration: none;
+  }
+  .skip:focus { top: 16px; }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  /* Layout */
+  .shell {
+    max-width: 1120px; margin: 0 auto;
+    display: grid; grid-template-columns: 232px minmax(0, 1fr);
+    gap: 48px; padding: 48px 32px 160px;
+  }
+  .index { position: sticky; top: 32px; align-self: start; }
+  .index ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); }
+  .index a {
+    display: block; padding: 10px 16px; margin-left: -1px;
+    color: var(--ink-2); text-decoration: none;
+    border-left: 2px solid transparent; min-height: 44px;
+  }
+  .index a:hover { color: var(--ink); }
+  .index a[aria-current="true"] { color: var(--ink); border-left-color: var(--accent); font-weight: 600; }
+  .index a:focus-visible { outline-offset: -3px; }
+
+  main { min-width: 0; }
+
+  h1 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(2.25rem, 4vw + 1rem, 3.25rem);
+    line-height: 1.05; letter-spacing: -0.01em;
+    margin: 0 0 16px; text-wrap: balance;
+  }
+  .lede { margin: 0; color: var(--ink-2); max-width: 60ch; }
+
+  .notice {
+    margin: 24px 0 0; padding: 12px 16px;
+    background: var(--tint); border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0; max-width: 64ch;
+  }
+
+  .saved { min-height: 24px; margin: 12px 0 0; color: var(--accent-ink); font-weight: 600; }
+
+  section { padding-top: 48px; scroll-margin-top: 24px; }
+  section h2 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 1.75rem; line-height: 1.15; margin: 0 0 8px;
+  }
+  .intro { margin: 0; color: var(--ink-2); max-width: 60ch; }
+
+  .row {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 32px; padding: 24px 0; border-top: 1px solid var(--rule);
+  }
+  .row h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 600; }
+  .help { margin: 0; color: var(--ink-2); font-size: 0.9375rem; }
+  .stack { display: grid; gap: 12px; align-content: start; min-width: 0; }
+
+  /* Inputs */
+  input:where(:not([type="radio"])), select, textarea {
+    font: inherit; color: inherit;
+    background: var(--surface); border: 1px solid var(--edge);
+    border-radius: 6px; padding: 10px 12px; width: 100%; min-height: 44px;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  input[aria-invalid="true"] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+  input:disabled, select:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  label, .label { font-weight: 600; font-size: 0.9375rem; }
+  .counter { color: var(--ink-2); font-size: 0.875rem; justify-self: end; font-variant-numeric: tabular-nums; }
+  .error { margin: 0; color: var(--danger); font-size: 0.9375rem; }
+
+  .affix {
+    display: flex; align-items: stretch; background: var(--surface);
+    border: 1px solid var(--edge); border-radius: 6px; overflow: hidden;
+  }
+  .affix span {
+    display: flex; align-items: center; padding: 0 12px;
+    background: var(--tint); color: var(--ink-2); border-right: 1px solid var(--rule);
+    white-space: nowrap; font-family: var(--mono); font-size: 0.875rem;
+  }
+  .affix input { border: 0; border-radius: 0; background: transparent; min-width: 0; }
+  .affix:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .choice {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 14px; border: 1px solid var(--rule); border-radius: 6px;
+    background: var(--surface); cursor: pointer;
+  }
+  .choice:hover { border-color: var(--edge); }
+  .choice:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .choice input { width: 20px; height: 20px; margin: 3px 0 0; flex: none; accent-color: var(--accent); }
+  .choice small { display: block; color: var(--ink-2); font-size: 0.875rem; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0 0 12px; font-weight: 600; font-size: 0.9375rem; }
+
+  .inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .inline input { flex: 1 1 220px; }
+  .times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .times label { display: grid; gap: 4px; font-weight: 400; color: var(--ink-2); font-size: 0.875rem; }
+
+  /* Buttons */
+  .btn {
+    font: inherit; min-height: 44px; padding: 0 18px;
+    border-radius: 6px; border: 1px solid var(--edge);
+    background: var(--surface); color: var(--ink); cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--tint); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; background: var(--surface); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-ink); }
+  .btn-danger { color: var(--danger); border-color: var(--danger); }
+  .btn-danger:hover { background: var(--danger-tint); }
+  .btn-danger:disabled { color: var(--danger); }
+  .btn-link {
+    border: 0; background: none; color: var(--accent-ink);
+    text-decoration: underline; padding: 0 8px; min-height: 44px; cursor: pointer; font: inherit;
+  }
+  .btn-link:hover { color: var(--danger); }
+  .btn-link:active { transform: translateY(1px); }
+
+  /* Switch: 56x44 hit area, 52x32 visible track */
+  .toggle { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .switch {
+    position: relative; width: 56px; height: 44px; flex: none;
+    background: none; border: 0; padding: 0; cursor: pointer;
+  }
+  .switch::before {
+    content: ""; position: absolute; left: 2px; top: 6px;
+    width: 52px; height: 32px; border-radius: 999px;
+    background: #E0DACB; border: 1px solid #9C9584;
+    transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+  }
+  .switch::after {
+    content: ""; position: absolute; left: 12px; top: 10px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease-out;
+  }
+  .switch[aria-checked="true"]::before { background: var(--accent); border-color: var(--accent); }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .switch:focus-visible { outline-offset: 0; border-radius: 999px; }
+
+  /* Members table */
+  .toolbar { display: flex; gap: 16px; align-items: end; justify-content: space-between; flex-wrap: wrap; margin: 24px 0 8px; }
+  .toolbar .search { flex: 1 1 280px; max-width: 360px; }
+  .table-wrap { overflow-x: auto; border-top: 1px solid var(--rule); }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; }
+  th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  th { font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+  td select { min-width: 140px; }
+  td.time { color: var(--ink-2); white-space: nowrap; }
+  .person { display: flex; gap: 12px; align-items: center; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; flex: none;
+    display: grid; place-items: center;
+    background: var(--tint); color: var(--accent-ink); font-weight: 600; font-size: 0.8125rem;
+    border: 1px solid var(--rule);
+  }
+  .person .email { color: var(--ink-2); font-size: 0.875rem; }
+  .muted { color: var(--ink-2); }
+  .empty { padding: 24px 0; }
+
+  /* Danger */
+  .danger {
+    margin-top: 16px; padding: 24px;
+    border: 1px solid var(--danger); border-radius: 8px; background: var(--surface);
+  }
+  .danger h3 { margin: 0 0 8px; font-size: 1rem; color: var(--danger); }
+  .danger p { margin: 0 0 16px; max-width: 60ch; }
+
+  /* Save bar */
+  .savebar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    padding: 16px 32px; background: var(--ink); color: var(--paper);
+  }
+  .savebar p { margin: 0; }
+  .savebar .btn { background: transparent; color: var(--paper); border-color: #6B7380; }
+  .savebar .btn:hover { background: #2A3340; }
+  .savebar .btn-primary { background: #7FC7A8; border-color: #7FC7A8; color: #10231C; }
+  .savebar .btn-primary:hover { background: #9AD7BC; }
+  .savebar :focus-visible { outline-color: #7FC7A8; }
+  .savebar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  @media (max-width: 820px) {
+    .shell { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 32px 20px 160px; }
+    .index { position: static; }
+    .index ol { display: flex; overflow-x: auto; border-left: 0; border-bottom: 1px solid var(--rule); }
+    .index li { flex: none; }
+    .index a { border-left: 0; border-bottom: 2px solid transparent; margin: 0; white-space: nowrap; }
+    .index a[aria-current="true"] { border-bottom-color: var(--accent); }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .savebar { padding: 16px 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to settings</a>
+
+<div class="shell">
+  <nav class="index" aria-label="Settings sections">
+    <ol>
+      <li><a href="#general" aria-current="true">General</a></li>
+      <li><a href="#joining">Joining</a></li>
+      <li><a href="#members">Members</a></li>
+      <li><a href="#messages">Messages</a></li>
+      <li><a href="#notifications">Notifications</a></li>
+      <li><a href="#danger">Delete team</a></li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <header>
+      <h1>Team settings</h1>
+      <p class="lede">Harbor Lane, <span id="memberCount">6 members</span>. Changes apply to everyone on the team.</p>
+      <p class="notice">This is sample data. Saving here does not change a real team.</p>
+      <p id="saved" class="saved" role="status"></p>
+    </header>
+
+    <form id="settings" novalidate>
+
+      <section id="general" aria-labelledby="h-general">
+        <h2 id="h-general">General</h2>
+        <p class="intro">How the team appears in the sidebar, in invitations and in links.</p>
+
+        <div class="row">
+          <div>
+            <h3><label for="teamName">Team name</label></h3>
+            <p class="help">Shown in the sidebar and in every invitation.</p>
+          </div>
+          <div class="stack">
+            <input id="teamName" type="text" value="Harbor Lane" maxlength="40" autocomplete="organization">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <h3><label for="handle">Team handle</label></h3>
+            <p class="help">Used in links and @-mentions. Use 3 to 21 lowercase letters, numbers or hyphens.</p>
+          </div>
+          <div class="stack">
+            <div class="affix">
+              <span aria-hidden="true">chat.example/</span>
+              <input id="handle" type="text" value="harbor-lane" aria-describedby="handleError" autocomplete="off" spellcheck="false">
+            </div>
+            <p id="handleError" class="error" hidden></p>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <h3><label for="desc">Description</label></h3>
+            <p class="help">One or two sentences for people deciding whether to join.</p>
+          </div>
+          <div class="stack">
+            <textarea id="desc" maxlength="140" aria-describedby="descCount">Design and production for the Harbor Lane studio. Briefs, reviews and the shared calendar live here.</textarea>
+            <p id="descCount" class="counter">108/140</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="joining" aria-labelledby="h-joining">
+        <h2 id="h-joining">Joining</h2>
+        <p class="intro">Choose how new people get in. Current members stay on the team either way.</p>
+
+        <div class="row">
+          <fieldset>
+            <legend>Who can join</legend>
+          </fieldset>
+          <div class="stack" role="radiogroup" aria-labelledby="h-joining">
+            <label class="choice">
+              <input type="radio" name="join" value="link" checked>
+              <span>Anyone with the invite link<small>Fastest for open communities and events.</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="join" value="invite">
+              <span>Only people an admin invites<small>Each invitation is sent to one email address.</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="join" value="domain">
+              <span>Anyone with an address at harborlane.example<small>Signing in with that address joins the team without an invitation.</small></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <h3><label for="inviteLink">Invite link</label></h3>
+            <p class="help">Works while the first option above is selected. Resetting it stops the old link when you save.</p>
+          </div>
+          <div class="stack">
+            <div class="inline">
+              <input id="inviteLink" type="text" readonly value="https://chat.example/join/k7Qm2sXp">
+              <button type="button" class="btn" id="copyLink">Copy link</button>
+              <button type="button" class="btn" id="resetLink">Reset link</button>
+            </div>
+            <p id="linkStatus" class="help" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="members" aria-labelledby="h-members">
+        <h2 id="h-members">Members</h2>
+        <p class="intro">Owners and admins can change these settings. Guests see only the channels they are added to.</p>
+
+        <div class="toolbar">
+          <div class="search stack" data-untracked>
+            <label for="filter">Find a member</label>
+            <input id="filter" type="search" placeholder="Name or email" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Team members, their roles and last activity</caption>
+            <thead>
+              <tr>
+                <th scope="col">Member</th>
+                <th scope="col">Role</th>
+                <th scope="col">Last active</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="memberRows">
+              <tr data-name="Ana Reyes" data-email="ana@harborlane.example">
+                <td><div class="person"><span class="avatar" aria-hidden="true">AR</span><span>Ana Reyes<br><span class="email">ana@harborlane.example</span></span></div></td>
+                <td><select aria-label="Role for Ana Reyes"><option selected>Owner</option><option>Admin</option><option>Member</option><option>Guest</option></select></td>
+                <td class="time">Active now</td>
+                <td><button type="button" class="btn-link remove" aria-label="Remove Ana Reyes">Remove</button></td>
+              </tr>
+              <tr data-name="Tomas Lind" data-email="tomas@harborlane.example">
+                <td><div class="person"><span class="avatar" aria-hidden="true">TL</span><span>Tomas Lind<br><span class="email">tomas@harborlane.example</span></span></div></td>
+                <td><select aria-label="Role for Tomas Lind"><option>Owner</option><option selected>Admin</option><option>Member</option><option>Guest</option></select></td>
+                <td class="time">2 hours ago</td>
+                <td><button type="button" class="btn-link remove" aria-label="Remove Tomas Lind">Remove</button></td>
+              </tr>
+              <tr data-name="Priya Nair" data-email="priya@harborlane.example">
+                <td><div class="person"><span class="avatar" aria-hidden="true">PN</span><span>Priya Nair<br><span class="email">priya@harborlane.example</span></span></div></td>
+                <td><select aria-label="Role for Priya Nair"><option>Owner</option><option>Admin</option><option selected>Member</option><option>Guest</option></select></td>
+                <td class="time">Yesterday</td>
+                <td><button type="button" class="btn-link remove" aria-label="Remove Priya Nair">Remove</button></td>
+              </tr>
+              <tr data-name="Sam Okafor" data-email="sam@harborlane.example">
+                <td><div class="person"><span class="avatar" aria-hidden="true">SO</span><span>Sam Okafor<br><span class="email">sam@harborlane.example</span></span></div></td>
+                <td><select aria-label="Role for Sam Okafor"><option>Owner</option><option>Admin</option><option selected>Member</option><option>Guest</option></select></td>
+                <td class="time">3 days ago</td>
+                <td><button type="button" class="btn-link remove" aria-label="Remove Sam Okafor">Remove</button></td>
+              </tr>
+              <tr data-name="Mei Lin" data-email="mei@studio-partner.example">
+                <td><div class="person"><span class="avatar" aria-hidden="true">ML</span><span>Mei Lin<br><span class="email">mei@studio-partner.example</span></span></div></td>
+                <td><select aria-label="Role for Mei Lin"><option>Owner</option><option>Admin</option><option>Member</option><option selected>Guest</option></select></td>
+                <td class="time">1 week ago</td>
+                <td><button type="button" class="btn-link remove" aria-label="Remove Mei Lin">Remove</button></td>
+              </tr>
+              <tr data-name="Jordan Park" data-email="jordan@harborlane.example">
+                <td><div class="person"><span class="avatar" aria-hidden="true">JP</span><span>Jordan Park<br><span class="email">jordan@harborlane.example</span></span></div></td>
+                <td><select aria-label="Role for Jordan Park"><option>Owner</option><option>Admin</option><option selected>Member</option><option>Guest</option></select></td>
+                <td class="time">Active now</td>
+                <td><button type="button" class="btn-link remove" aria-label="Remove Jordan Park">Remove</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="noMatch" class="empty" hidden>
+          <p>No members match "<span id="queryText"></span>".</p>
+          <button type="button" class="btn" id="clearFilter" data-untracked>Clear search</button>
+        </div>
+        <div id="noMembers" class="empty" hidden>
+          <p>No members yet. Share the invite link above to add people.</p>
+        </div>
+      </section>
+
+      <section id="messages" aria-labelledby="h-messages">
+        <h2 id="h-messages">Messages</h2>
+        <p class="intro">What members can do in channels and how long messages are kept.</p>
+
+        <div class="row">
+          <div>
+            <h3 id="l-create">Create channels</h3>
+            <p class="help">Members can start new channels without asking an admin.</p>
+          </div>
+          <div class="toggle">
+            <span class="muted" id="createState">On</span>
+            <button type="button" class="switch" id="canCreate" role="switch" aria-checked="true" aria-labelledby="l-create"></button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <h3><label for="announce">Who can post in #announcements</label></h3>
+            <p class="help">Replies in threads stay open to everyone.</p>
+          </div>
+          <div class="stack">
+            <select id="announce">
+              <option value="admins" selected>Owners and admins</option>
+              <option value="everyone">Everyone on the team</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <h3><label for="retention">Message retention</label></h3>
+            <p class="help" id="retentionHelp">Messages older than 90 days are deleted. Pinned messages are kept.</p>
+          </div>
+          <div class="stack">
+            <select id="retention">
+              <option value="forever">Keep forever</option>
+              <option value="365">1 year</option>
+              <option value="90" selected>90 days</option>
+              <option value="30">30 days</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <h3><label for="fileLimit">Largest file upload</label></h3>
+            <p class="help">Applies to new uploads. Existing files are not changed.</p>
+          </div>
+          <div class="stack">
+            <select id="fileLimit">
+              <option selected>25 MB</option>
+              <option>100 MB</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section id="notifications" aria-labelledby="h-notifications">
+        <h2 id="h-notifications">Notifications</h2>
+        <p class="intro">Defaults for everyone. Members can change their own notifications.</p>
+
+        <div class="row">
+          <div>
+            <h3 id="l-quiet">Quiet hours</h3>
+            <p class="help">Pause push notifications on a schedule. Direct mentions still arrive.</p>
+          </div>
+          <div class="stack">
+            <div class="toggle">
+              <span class="muted" id="quietState">Off</span>
+              <button type="button" class="switch" id="quiet" role="switch" aria-checked="false" aria-labelledby="l-quiet"></button>
+            </div>
+            <div id="quietTimes" class="times" hidden>
+              <label>From
+                <input type="time" id="quietFrom" value="19:00">
+              </label>
+              <label>Until
+                <input type="time" id="quietUntil" value="08:00">
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="danger" aria-labelledby="h-danger" data-untracked>
+        <h2 id="h-danger">Delete team</h2>
+        <p class="intro">Deleting the team removes its channels, messages and files for every member.</p>
+
+        <div class="danger">
+          <div id="deleteIdle">
+            <h3>Delete Harbor Lane</h3>
+            <p>Deletion takes effect 7 days after you confirm. You can cancel until then. To continue, type the team name exactly.</p>
+            <div class="stack" style="max-width: 420px">
+              <label for="confirmName">Type "Harbor Lane" to confirm</label>
+              <input id="confirmName" type="text" autocomplete="off">
+              <div>
+                <button type="button" class="btn btn-danger" id="deleteBtn" disabled>Schedule deletion</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="deleteScheduled" hidden>
+            <h3>Deletion scheduled</h3>
+            <p>The team and its messages will be deleted on <strong id="schedDate"></strong>. Members have been told.</p>
+            <button type="button" class="btn" id="cancelDelete">Cancel deletion</button>
+          </div>
+        </div>
+      </section>
+
+    </form>
+  </main>
+</div>
+
+<div class="savebar" id="savebar" role="region" aria-label="Unsaved changes" hidden>
+  <p id="barText">You have unsaved changes.</p>
+  <div class="actions">
+    <button type="button" class="btn" id="discard">Discard</button>
+    <button type="submit" class="btn btn-primary" form="settings">Save changes</button>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => document.querySelectorAll(s);
+    const form = $('#settings');
+    const bar = $('#savebar');
+
+    function setDirty(on) {
+      bar.hidden = !on;
+    }
+
+    // Any tracked change marks the page dirty.
+    form.addEventListener('input', (e) => {
+      if (e.target.closest('[data-untracked]')) return;
+      setDirty(true);
+    });
+    form.addEventListener('change', (e) => {
+      if (e.target.closest('[data-untracked]')) return;
+      setDirty(true);
+    });
+
+    // Handle validation
+    const handleRe = /^[a-z0-9-]{3,21}$/;
+    const handleInput = $('#handle');
+    const handleError = $('#handleError');
+    function checkHandle() {
+      const ok = handleRe.test(handleInput.value);
+      handleError.hidden = ok;
+      handleError.textContent = ok ? '' : 'Use 3 to 21 lowercase letters, numbers or hyphens.';
+      handleInput.setAttribute('aria-invalid', String(!ok));
+      return ok;
+    }
+    handleInput.addEventListener('blur', checkHandle);
+    handleInput.addEventListener('input', () => {
+      if (!handleError.hidden) checkHandle();
+    });
+
+    // Description counter
+    const desc = $('#desc');
+    const descCount = $('#descCount');
+    const updateCount = () => {
+      descCount.textContent = `${desc.value.length}/${desc.maxLength}`;
+    };
+    desc.addEventListener('input', updateCount);
+    updateCount();
+
+    // Invite link
+    const say = (id, msg) => { document.getElementById(id).textContent = msg; };
+    $('#copyLink').addEventListener('click', async () => {
+      const field = $('#inviteLink');
+      try {
+        await navigator.clipboard.writeText(field.value);
+        say('linkStatus', 'Invite link copied.');
+      } catch {
+        field.select();
+        const ok = document.execCommand('copy');
+        say('linkStatus', ok ? 'Invite link copied.' : 'Select the link and copy it manually.');
+      }
+    });
+
+    const linkChars = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $('#resetLink').addEventListener('click', () => {
+      const bytes = new Uint8Array(8);
+      crypto.getRandomValues(bytes);
+      const code = Array.from(bytes, (b) => linkChars[b % linkChars.length]).join('');
+      $('#inviteLink').value = `https://chat.example/join/${code}`;
+      setDirty(true);
+      say('linkStatus', 'New link created. The old link stops working when you save.');
+    });
+
+    // Members: search, remove, count
+    const tbody = $('#memberRows');
+    const filter = $('#filter');
+
+    function refreshMembers() {
+      const rows = Array.from(tbody.rows);
+      const q = filter.value.trim().toLowerCase();
+      let shown = 0;
+      rows.forEach((tr) => {
+        const hit = (tr.dataset.name + ' ' + tr.dataset.email).toLowerCase().includes(q);
+        tr.hidden = !hit;
+        if (hit) shown++;
+      });
+      const total = rows.length;
+      $('#memberCount').textContent = `${total} ${total === 1 ? 'member' : 'members'}`;
+      $('#queryText').textContent = filter.value.trim();
+      $('#noMatch').hidden = !(q && shown === 0);
+      $('#noMembers').hidden = !(total === 0 && !q);
+    }
+
+    filter.addEventListener('input', refreshMembers);
+    $('#clearFilter').addEventListener('click', () => {
+      filter.value = '';
+      refreshMembers();
+      filter.focus();
+    });
+
+    tbody.addEventListener('click', (e) => {
+      const btn = e.target.closest('.remove');
+      if (!btn) return;
+      const tr = btn.closest('tr');
+      const name = tr.dataset.name;
+      if (!confirm(`Remove ${name} from Harbor Lane?`)) return;
+      tr.remove();
+      setDirty(true);
+      refreshMembers();
+    });
+
+    // Toggles
+    $$('.switch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        const on = sw.getAttribute('aria-checked') !== 'true';
+        sw.setAttribute('aria-checked', String(on));
+        setDirty(true);
+        if (sw.id === 'canCreate') $('#createState').textContent = on ? 'On' : 'Off';
+        if (sw.id === 'quiet') {
+          $('#quietState').textContent = on ? 'On' : 'Off';
+          $('#quietTimes').hidden = !on;
+        }
+      });
+    });
+
+    // Retention help text
+    const retentionHelp = {
+      forever: 'Nothing is deleted automatically.',
+      '365': 'Messages older than a year are deleted. Pinned messages are kept.',
+      '90': 'Messages older than 90 days are deleted. Pinned messages are kept.',
+      '30': 'Messages older than 30 days are deleted. Pinned messages are kept.'
+    };
+    $('#retention').addEventListener('change', (e) => {
+      $('#retentionHelp').textContent = retentionHelp[e.target.value];
+    });
+
+    // Team name is shared with the delete confirmation
+    const confirmName = $('#confirmName');
+    const deleteBtn = $('#deleteBtn');
+    confirmName.addEventListener('input', () => {
+      deleteBtn.disabled = confirmName.value.trim() !== $('#teamName').value.trim();
+    });
+    deleteBtn.addEventListener('click', () => {
+      const when = new Date();
+      when.setDate(when.getDate() + 7);
+      $('#schedDate').textContent = when.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+      $('#deleteIdle').hidden = true;
+      $('#deleteScheduled').hidden = false;
+      $('#cancelDelete').focus();
+    });
+    $('#cancelDelete').addEventListener('click', () => {
+      $('#deleteScheduled').hidden = true;
+      $('#deleteIdle').hidden = false;
+      confirmName.value = '';
+      deleteBtn.disabled = true;
+      $('#schedDate').textContent = '';
+      deleteBtn.focus();
+    });
+
+    // Save and discard
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!checkHandle()) {
+        handleInput.focus();
+        return;
+      }
+      setDirty(false);
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      say('saved', `Saved at ${time}.`);
+    });
+
+    $('#discard').addEventListener('click', () => {
+      location.reload();
+    });
+
+    // Side index: mark the section you chose
+    $$('.index a').forEach((a) => {
+      a.addEventListener('click', () => {
+        $$('.index a').forEach((other) => other.removeAttribute('aria-current'));
+        a.setAttribute('aria-current', 'true');
+      });
+    });
+
+    refreshMembers();
+    setDirty(false);
+  })();
+</script>
+</body>
+</html>

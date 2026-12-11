@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pgferry: back up Postgres databases to S3</title>
+<meta name="description" content="pgferry is an open-source command-line tool that backs up Postgres databases to Amazon S3.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314212b'/%3E%3Cpath d='M4 20q4-4 8 0t8 0t8 0' stroke='%23f2b134' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<style>
+:root {
+  --paper: #f2f0e9;
+  --paper-2: #e6e3d8;
+  --ink: #17232f;
+  --muted: #4f5b66;
+  --rule: #c9c5b8;
+  --accent: #b43a0b;
+  --accent-dark: #92300a;
+  --board: #14212b;
+  --board-ink: #ece8dc;
+  --amber: #f2b134;
+  --green: #9fd3a8;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
+
+  --sans: "Gill Sans", "Gill Sans MT", Candara, Calibri, "Trebuchet MS", system-ui, sans-serif;
+  --mono: Menlo, "SF Mono", Consolas, "Cascadia Mono", "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.wrap {
+  width: min(1120px, calc(100% - 2 * var(--s5)));
+  margin-inline: auto;
+}
+
+a {
+  color: var(--ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--accent); }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Header */
+.site-header {
+  border-bottom: 1px solid var(--rule);
+}
+.site-header .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  padding-block: var(--s3);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 700;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  min-height: 44px;
+}
+.site-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+}
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--s7);
+  align-items: center;
+  padding-block: var(--s8) var(--s7);
+}
+h1 {
+  font-size: clamp(2.4rem, 5.6vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  margin: 0 0 var(--s5);
+  text-wrap: balance;
+}
+.lead {
+  font-size: 1.25rem;
+  max-width: 36ch;
+  margin: 0;
+  color: var(--muted);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  margin-top: var(--s6);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--s5);
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease-out, color 150ms ease-out, transform 100ms ease-out;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: transparent;
+  color: var(--ink);
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn:active { transition: none; transform: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* Departures board */
+.board {
+  margin: 0;
+  background: var(--board);
+  color: var(--board-ink);
+  padding: var(--s5);
+}
+.board figcaption {
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  color: var(--amber);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid rgba(236, 232, 220, 0.25);
+  margin-bottom: var(--s2);
+}
+.board-scroll {
+  overflow-x: auto;
+}
+.board table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.board th,
+.board td {
+  text-align: left;
+  padding: var(--s3) var(--s2);
+  border-bottom: 1px solid rgba(236, 232, 220, 0.12);
+  white-space: nowrap;
+}
+.board th {
+  font-weight: 400;
+  color: rgba(236, 232, 220, 0.6);
+}
+.board td:last-child { text-align: left; }
+.board .td-size { text-align: right; }
+.board th.th-size { text-align: right; }
+.status-sent { color: var(--green); }
+.status-boarding { color: var(--amber); }
+.status-next { color: var(--board-ink); }
+.board .note {
+  margin: var(--s3) 0 0;
+  font-size: 0.875rem;
+  color: rgba(236, 232, 220, 0.7);
+}
+
+/* Sections */
+.section {
+  border-top: 1px solid var(--rule);
+  padding-block: var(--s8);
+}
+.section h2 {
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--s5);
+  font-weight: 700;
+}
+.section-lead {
+  max-width: 52ch;
+  margin: 0 0 var(--s6);
+  color: var(--muted);
+}
+
+/* Route */
+.route svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--sans);
+  margin-bottom: var(--s6);
+}
+.route svg text {
+  font-size: 17px;
+  fill: var(--ink);
+}
+.stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s5);
+}
+.stops li {
+  border-top: 2px solid var(--ink);
+  padding-top: var(--s3);
+  color: var(--muted);
+}
+.stops strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.125rem;
+  margin-bottom: var(--s1);
+}
+
+/* Usage */
+.usage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+.usage-head p {
+  margin: 0;
+  color: var(--muted);
+}
+pre {
+  margin: 0;
+  background: var(--paper-2);
+  border-left: 4px solid var(--ink);
+  padding: var(--s5);
+  overflow-x: auto;
+}
+code {
+  font-family: var(--mono);
+  font-size: 1rem;
+  white-space: pre;
+}
+.copy-status {
+  min-height: 1.5em;
+  margin: var(--s2) 0 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+/* Needs */
+.needs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 64ch;
+}
+.needs li {
+  border-bottom: 1px solid var(--rule);
+  padding: var(--s4) 0;
+}
+.needs li:first-child { border-top: 1px solid var(--rule); }
+
+/* Slots: notes to the maintainer, never content */
+.slot {
+  border: 2px dashed var(--muted);
+  padding: var(--s4) var(--s5);
+  margin: var(--s5) 0 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+  max-width: 64ch;
+}
+.slot strong {
+  color: var(--ink);
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--rule);
+  padding-block: var(--s6);
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.site-footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  justify-content: space-between;
+}
+
+/* Small screens */
+@media (max-width: 800px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: var(--s6);
+    padding-block: var(--s6) var(--s7);
+  }
+  .stops {
+    grid-template-columns: 1fr;
+    gap: var(--s4);
+  }
+  .section { padding-block: var(--s7); }
+}
+
+@media (max-width: 480px) {
+  body { font-size: 1.0625rem; }
+  .site-nav ul { gap: 0 var(--s4); }
+  .board { padding: var(--s4); }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="#top" id="top">pgferry</a>
+    <nav class="site-nav" aria-label="Page sections">
+      <ul>
+        <li><a href="#route">How a run works</a></li>
+        <li><a href="#usage">Run it</a></li>
+        <li><a href="#needs">What it needs</a></li>
+        <li><a href="#open-source">Open source</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="wrap hero" aria-labelledby="hero-title">
+    <div>
+      <h1 id="hero-title">Send Postgres backups to S3 from the command line.</h1>
+      <p class="lead">pgferry is an open-source tool. Give it a Postgres database and an S3 bucket. It makes the backup and puts it in the bucket.</p>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" id="copy-btn" data-target="cmd">Copy example command</button>
+        <a class="btn" href="#usage">Read the usage</a>
+      </div>
+      <p class="copy-status" id="copy-status" role="status"></p>
+    </div>
+
+    <figure class="board" aria-labelledby="board-title">
+      <figcaption id="board-title">Departures, sample output</figcaption>
+      <div class="board-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Departs</th>
+              <th scope="col">Database</th>
+              <th scope="col" class="th-size">Size</th>
+              <th scope="col">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>02:00</td>
+              <td>orders</td>
+              <td class="td-size">2.1 GB</td>
+              <td class="status-sent">Sent</td>
+            </tr>
+            <tr>
+              <td>02:00</td>
+              <td>inventory</td>
+              <td class="td-size">640 MB</td>
+              <td class="status-sent">Sent</td>
+            </tr>
+            <tr>
+              <td>02:15</td>
+              <td>billing</td>
+              <td class="td-size">118 MB</td>
+              <td class="status-boarding">Boarding</td>
+            </tr>
+            <tr>
+              <td>02:30</td>
+              <td>analytics</td>
+              <td class="td-size">9.4 GB</td>
+              <td class="status-next">Next</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Database names, sizes and times are invented for this sample.</p>
+    </figure>
+  </section>
+
+  <section class="section route" id="route" aria-labelledby="route-title">
+    <div class="wrap">
+      <h2 id="route-title">How a run works</h2>
+      <p class="section-lead">A run has three stops, in the order the data travels.</p>
+
+      <svg viewBox="0 0 640 130" role="img" aria-labelledby="route-svg-title">
+        <title id="route-svg-title">Three stops in a line: Postgres database, backup file, S3 bucket</title>
+        <path d="M70 52 H570" stroke="#17232f" stroke-width="2" fill="none"/>
+        <circle cx="70" cy="52" r="11" fill="#f2f0e9" stroke="#17232f" stroke-width="3"/>
+        <circle cx="320" cy="52" r="11" fill="#f2f0e9" stroke="#17232f" stroke-width="3"/>
+        <circle cx="570" cy="52" r="11" fill="#b43a0b" stroke="#b43a0b" stroke-width="3"/>
+        <text x="70" y="104" text-anchor="middle">Postgres</text>
+        <text x="320" y="104" text-anchor="middle">Backup file</text>
+        <text x="570" y="104" text-anchor="middle">S3 bucket</text>
+      </svg>
+
+      <ol class="stops">
+        <li>
+          <strong>Postgres database</strong>
+          The server you connect to, using the details you give pgferry.
+        </li>
+        <li>
+          <strong>Backup file</strong>
+          A copy of the database is written out as a file.
+        </li>
+        <li>
+          <strong>S3 bucket</strong>
+          The file is uploaded to the bucket you name.
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="usage" aria-labelledby="usage-title">
+    <div class="wrap">
+      <h2 id="usage-title">Run it</h2>
+      <div class="usage-head">
+        <p>One command, with your own database and bucket names.</p>
+        <button class="btn btn-primary" type="button" id="copy-btn-2" data-target="cmd">Copy example command</button>
+      </div>
+      <pre tabindex="0"><code id="cmd">pgferry backup --database orders --bucket example-backups --region eu-west-1</code></pre>
+      <p class="slot"><strong>For the maintainer:</strong> confirm these flags against the current release before publishing. Replace the example names with your own.</p>
+    </div>
+  </section>
+
+  <section class="section" id="needs" aria-labelledby="needs-title">
+    <div class="wrap">
+      <h2 id="needs-title">What it needs</h2>
+      <ul class="needs">
+        <li>A Postgres database you can connect to from the machine that runs pgferry.</li>
+        <li>AWS credentials that can write to the S3 bucket you name.</li>
+        <li>Somewhere to run it on a schedule, if you want the backups to repeat.</li>
+      </ul>
+      <p class="slot"><strong>For the maintainer:</strong> install instructions go here. Add the release download and the install command for each platform.</p>
+    </div>
+  </section>
+
+  <section class="section" id="open-source" aria-labelledby="open-source-title">
+    <div class="wrap">
+      <h2 id="open-source-title">Open source</h2>
+      <p class="section-lead">pgferry is open source. You can read the code, run it and change it.</p>
+      <p class="slot"><strong>For the maintainer:</strong> licence name and repository link go here.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>pgferry</span>
+    <span>Sample output on this page is invented.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var status = document.getElementById('copy-status');
+  var buttons = document.querySelectorAll('[data-target]');
+
+  function setStatus(message) {
+    status.textContent = message;
+    window.setTimeout(function () { status.textContent = ''; }, 2500);
+  }
+
+  buttons.forEach(function (btn) {
+    var originalLabel = btn.textContent;
+    btn.addEventListener('click', function () {
+      var source = document.getElementById(btn.getAttribute('data-target'));
+      var text = source ? source.textContent.trim() : '';
+
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        setStatus('Copying is not available here. Select the command and copy it by hand.');
+        return;
+      }
+
+      navigator.clipboard.writeText(text).then(function () {
+        setStatus('Command copied.');
+      }, function () {
+        setStatus('Copy failed. Select the command and copy it by hand.');
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

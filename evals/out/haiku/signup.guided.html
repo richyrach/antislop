@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<!--
+Direction: a pocket phrasebook page. The sign-up sits beside the first lesson printed as English against the chosen language, the way a phrasebook sets its pairs, with one red margin rule. The generic version would be a gradient hero, three feature cards and a "Get started" button.
+"Phrasebook" is a working name. Assumes POST /api/signup, /sign-in and /lesson/1 exist on your server. Without the endpoint, submit shows the error state, not a fake success.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your account · Phrasebook</title>
+<meta name="description" content="Create an account and open your first lesson: the sentences you will need first, in the language you choose.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='3' fill='%23a8322a'/><text x='16' y='23' font-family='Georgia,serif' font-size='20' text-anchor='middle' fill='%23f6f1e5'>1</text></svg>">
+<style>
+  :root {
+    --paper: #f6f1e5;
+    --edge: #e9e1cd;
+    --field: #fffdf7;
+    --ink: #211e1a;
+    --ink-2: #5b5349;
+    --rule: #d9cfba;
+    --line: #7a7064;
+    --red: #a8322a;
+    --red-d: #8a2820;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--edge);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  a:hover { color: var(--red); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+  .sheet {
+    max-width: 1080px;
+    margin: 32px auto;
+    padding: 56px 56px 32px;
+    background: var(--paper);
+    box-shadow: 0 1px 0 var(--rule), 0 12px 32px -20px rgba(33, 30, 26, .35);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "intro form"
+      "spread form"
+      "folio folio";
+  }
+
+  .intro { grid-area: intro; padding-inline-end: 48px; }
+
+  h1 {
+    font-size: clamp(2.6rem, 5.6vw, 4.5rem);
+    line-height: 1.02;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    margin: 0 0 24px;
+    text-wrap: balance;
+  }
+
+  .lede {
+    font-size: 1.1875rem;
+    color: var(--ink-2);
+    max-width: 34ch;
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .spread {
+    grid-area: spread;
+    margin-top: 48px;
+    padding-inline-end: 48px;
+  }
+
+  .spread h2 {
+    font-size: 1.375rem;
+    font-weight: 400;
+    margin: 0 0 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--red);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    text-align: start;
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    padding: 0 0 8px;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  td {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  td:first-child {
+    color: var(--ink-2);
+    width: 42%;
+    padding-inline-end: 16px;
+  }
+
+  td:last-child { font-size: 1.1875rem; }
+  td:lang(ja) {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  }
+
+  .form-col {
+    grid-area: form;
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--red);
+  }
+
+  .form-col h2 {
+    font-size: 1.75rem;
+    font-weight: 400;
+    margin: 0 0 24px;
+  }
+
+  .field {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  label {
+    font-size: .9375rem;
+    font-weight: 600;
+  }
+
+  input, select {
+    font: inherit;
+    font-size: 1.0625rem;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    color: var(--ink);
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+  }
+
+  input:hover, select:hover { border-color: var(--ink); }
+
+  input:focus-visible, select:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  input[aria-invalid="true"] {
+    border-color: var(--red);
+    box-shadow: inset 0 0 0 1px var(--red);
+  }
+
+  .hint {
+    font-size: .9375rem;
+    color: var(--ink-2);
+    margin: 0;
+  }
+
+  .error {
+    font-size: .9375rem;
+    color: var(--red);
+    margin: 0;
+  }
+  .error:empty { display: none; }
+
+  .pw { position: relative; }
+  .pw input { padding-inline-end: 88px; }
+
+  .pw button {
+    position: absolute;
+    inset-inline-end: 2px;
+    top: 2px;
+    min-height: 44px;
+    padding: 0 14px;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    font-size: .9375rem;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .btn {
+    width: 100%;
+    min-height: 52px;
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--paper);
+    background: var(--red);
+    border: 0;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color .15s ease, transform .1s ease;
+  }
+  .btn:hover { background: var(--red-d); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .btn:disabled {
+    background: var(--rule);
+    color: var(--ink-2);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .status {
+    min-height: 1.5em;
+    margin: 16px 0 0;
+    font-size: .9375rem;
+    color: var(--ink-2);
+  }
+  .status.is-error { color: var(--red); }
+
+  .switch {
+    margin: 24px 0 0;
+    font-size: .9375rem;
+    color: var(--ink-2);
+  }
+
+  .folio {
+    grid-area: folio;
+    margin-top: 48px;
+    text-align: center;
+    font-size: .875rem;
+    color: var(--ink-2);
+  }
+
+  @media (min-width: 860px) {
+    .form-col {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+      border-inline-start: 1px solid var(--red);
+      padding-inline-start: 56px;
+    }
+  }
+
+  @media (max-width: 859px) {
+    body { background: var(--paper); }
+    .sheet {
+      margin: 0;
+      padding: 32px 24px 24px;
+      box-shadow: none;
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "intro"
+        "form"
+        "spread"
+        "folio";
+    }
+    .intro, .spread { padding-inline-end: 0; }
+    h1 { font-size: 2.6rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<main class="sheet">
+
+  <header class="intro">
+    <h1>Open the book at page one.</h1>
+    <p class="lede">Choose a language and your account opens with the sentences you need first: greetings, directions, ordering a coffee.</p>
+  </header>
+
+  <section class="spread" aria-labelledby="lesson-title">
+    <h2 id="lesson-title">Your first lesson</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">English</th>
+          <th scope="col" id="target-head">Spanish</th>
+        </tr>
+      </thead>
+      <tbody id="phrases">
+        <tr><td>Good morning</td><td lang="es">Buenos días.</td></tr>
+        <tr><td>Where is the station?</td><td lang="es">¿Dónde está la estación?</td></tr>
+        <tr><td>One coffee, please.</td><td lang="es">Un café, por favor.</td></tr>
+        <tr><td>Thank you very much.</td><td lang="es">Muchas gracias.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="form-col" aria-labelledby="form-title">
+    <h2 id="form-title">Create your account</h2>
+
+    <form id="signup" method="post" action="/api/signup" data-next="/lesson/1" novalidate>
+
+      <div class="field">
+        <label for="learn">Language to learn</label>
+        <select id="learn" name="learn" autocomplete="off">
+          <option value="es" selected>Spanish</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="ja">Japanese</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+        <p class="error" id="name-error"></p>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" spellcheck="false" autocapitalize="off" required aria-describedby="email-error">
+        <p class="error" id="email-error"></p>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw">
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="password-hint password-error">
+          <button type="button" id="toggle" aria-controls="password">Show</button>
+        </div>
+        <p class="hint" id="password-hint">At least 8 characters.</p>
+        <p class="error" id="password-error"></p>
+      </div>
+
+      <button class="btn" type="submit" id="submit">Create account</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <p class="switch">Already have an account? <a href="/sign-in">Sign in</a></p>
+    </form>
+  </section>
+
+  <footer class="folio">p. 1</footer>
+
+</main>
+
+<script>
+(function () {
+  var data = {
+    es: { name: 'Spanish',  rows: ['Buenos días.', '¿Dónde está la estación?', 'Un café, por favor.', 'Muchas gracias.'] },
+    fr: { name: 'French',   rows: ['Bonjour.', 'Où est la gare ?', 'Un café, s’il vous plaît.', 'Merci beaucoup.'] },
+    de: { name: 'German',   rows: ['Guten Morgen.', 'Wo ist der Bahnhof?', 'Einen Kaffee, bitte.', 'Vielen Dank.'] },
+    ja: { name: 'Japanese', rows: ['おはようございます。', '駅はどこですか？', 'コーヒーを一つください。', 'ありがとうございます。'] }
+  };
+
+  var learn = document.getElementById('learn');
+  var head = document.getElementById('target-head');
+  var tbody = document.getElementById('phrases');
+
+  function renderLesson(code) {
+    var d = data[code];
+    if (!d) return;
+    head.textContent = d.name;
+    tbody.querySelectorAll('tr').forEach(function (tr, i) {
+      var td = tr.lastElementChild;
+      td.textContent = d.rows[i];
+      td.lang = code;
+    });
+  }
+
+  learn.addEventListener('change', function () { renderLesson(learn.value); });
+  renderLesson(learn.value);
+
+  var form = document.getElementById('signup');
+  var status = document.getElementById('status');
+  var submit = document.getElementById('submit');
+  var name = document.getElementById('name');
+  var email = document.getElementById('email');
+  var password = document.getElementById('password');
+  var toggle = document.getElementById('toggle');
+
+  var rules = {
+    name: function (v) { return v.trim() ? '' : 'Enter the name you want on your account.'; },
+    email: function (v) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
+        ? ''
+        : 'Enter an email address, such as name@example.com.';
+    },
+    password: function (v) { return v.length >= 8 ? '' : 'Use at least 8 characters.'; }
+  };
+
+  function check(input) {
+    var msg = rules[input.name](input.value);
+    document.getElementById(input.id + '-error').textContent = msg;
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    return msg;
+  }
+
+  [name, email, password].forEach(function (input) {
+    input.addEventListener('blur', function () { check(input); });
+    input.addEventListener('input', function () {
+      if (input.getAttribute('aria-invalid') === 'true') check(input);
+    });
+  });
+
+  toggle.addEventListener('click', function () {
+    var showing = password.type === 'password';
+    password.type = showing ? 'text' : 'password';
+    toggle.textContent = showing ? 'Hide' : 'Show';
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var first = null;
+    [name, email, password].forEach(function (input) {
+      if (check(input) && !first) first = input;
+    });
+
+    if (first) {
+      status.className = 'status is-error';
+      status.textContent = 'Fix the highlighted fields to continue.';
+      first.focus();
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = 'Creating account…';
+    form.setAttribute('aria-busy', 'true');
+    status.className = 'status';
+    status.textContent = '';
+
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { Accept: 'application/json' }
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        status.textContent = 'Account created. Opening page one.';
+        window.location.assign(form.dataset.next);
+      })
+      .catch(function () {
+        status.className = 'status is-error';
+        status.textContent = 'We could not create your account. Check your connection and try again. What you typed is still here.';
+        submit.disabled = false;
+        submit.textContent = 'Create account';
+        form.removeAttribute('aria-busy');
+      });
+  });
+})();
+</script>
+
+</body>
+</html>

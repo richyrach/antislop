@@ -65,7 +65,7 @@ function load(html) {
     .replace(/&rarr;/g, '→').replace(/&mdash;/g, '—').replace(/\s+/g, ' ').trim()).filter(Boolean);
   const text = nodes.join('\n');
   const rules = [...css.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]);
-  const classes = [...html.matchAll(/\sclass\s*=\s*"([^"]*)"/gi)].map((m) => m[1]);
+  const classes = [...html.matchAll(/\s(?:class|className)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/g)].map((m) => m[1] ?? m[2] ?? m[3]);
   // custom properties that hold a font stack, so var(--serif) can be resolved
   const vars = Object.fromEntries([...css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)].map((m) => [m[1], m[2].trim()]));
   const resolve = (v, d = 0) => d > 4 ? v : v.replace(/var\(\s*(--[\w-]+)\s*(?:,[^)]*)?\)/g, (_, n) => (vars[n] ? resolve(vars[n], d + 1) : ''));

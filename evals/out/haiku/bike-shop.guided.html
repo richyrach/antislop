@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  SLOTS FOR THE OWNER (replace the bracketed notes, then delete this comment's list):
+  - Shop name (working title used: "Neighbourhood Bike Repairs")
+  - Street address, opening hours, phone number, email or booking link
+  - Real photo of the workshop bench (About section)
+  - Confirm the promises on the page: written quote before work starts, call when ready
+  - Pricing: add a real price list only if you want one on the page
+-->
+<title>Neighbourhood Bike Repairs: punctures, brakes and gears</title>
+<meta name="description" content="A small neighbourhood workshop fixing punctures, brakes, gears and wheels. Bring your bike in, agree the work first, and collect it when it is ready.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231D1C1A'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23F5C400' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #F4F1EA;
+    --paper-2: #E8E3D6;
+    --tag: #FBFAF6;
+    --ink: #1D1C1A;
+    --grease: #4B4843;
+    --hivis: #F5C400;
+    --rule: #CBC4B3;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px;
+    --s8: 32px; --s12: 48px; --s18: 72px; --s28: 112px;
+    --display: Bahnschrift, "DIN Alternate", "DIN Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1.0625rem/1.55 var(--text);
+    overflow-wrap: break-word;
+  }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  p { margin: 0 0 var(--s4); max-width: 65ch; text-wrap: pretty; }
+  h1, h2, h3 { text-wrap: balance; }
+
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .skip-link {
+    position: absolute;
+    left: var(--s4);
+    top: -100px;
+    padding: var(--s2) var(--s4);
+    background: var(--hivis);
+    color: var(--ink);
+    font-weight: 700;
+    z-index: 10;
+  }
+  .skip-link:focus { top: var(--s4); }
+
+  .wrap { width: min(100% - 2 * var(--s6), 1100px); margin-inline: auto; }
+
+  /* Header */
+  .site-header { border-bottom: 1px solid var(--rule); }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--s4) var(--s6);
+    padding-block: var(--s4);
+  }
+  .brand {
+    font: 700 1.25rem/1 var(--display);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .brand:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .site-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s6);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--grease);
+    text-decoration: none;
+  }
+  .site-nav a:hover, .site-nav a:focus-visible { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  .site-nav a:active { color: var(--ink); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 var(--s6);
+    border: 2px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: 700 1rem/1 var(--text);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+  .btn-primary { background: var(--hivis); }
+  .btn-primary:hover { background: var(--ink); color: var(--hivis); }
+  .btn-secondary:hover { background: var(--ink); color: var(--paper); }
+  .btn:active { transform: translateY(1px); }
+  .btn[aria-disabled="true"], .btn:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--s12);
+    align-items: center;
+    padding-block: var(--s18) var(--s28);
+  }
+  h1 {
+    font: 700 clamp(2.75rem, 6.4vw, 5.25rem)/0.96 var(--display);
+    letter-spacing: -0.01em;
+    margin: 0 0 var(--s6);
+  }
+  .lead {
+    font-size: 1.25rem;
+    color: var(--grease);
+    max-width: 34ch;
+    margin-bottom: var(--s8);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s4); }
+
+  /* Repair ticket: the shop's own job tag */
+  .ticket-wrap { justify-self: end; width: 100%; max-width: 400px; }
+  .ticket {
+    position: relative;
+    background: var(--tag);
+    border: 2px solid var(--ink);
+    padding: var(--s12) var(--s6) 0;
+  }
+  .ticket::before {
+    content: "";
+    position: absolute;
+    top: var(--s4);
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .ticket-head {
+    display: flex;
+    justify-content: space-between;
+    font: 700 0.8125rem/1 var(--mono);
+    padding-bottom: var(--s3);
+    border-bottom: 1px solid var(--rule);
+  }
+  .ticket dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--s3) var(--s6);
+    margin: var(--s6) 0;
+  }
+  .ticket dt { color: var(--grease); font-size: 0.875rem; }
+  .ticket dd { margin: 0; font-weight: 600; }
+  .ticket .stub {
+    margin-inline: calc(-1 * var(--s6));
+    padding: var(--s4) var(--s6);
+    border-top: 2px dashed var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s4);
+    font-size: 0.875rem;
+  }
+  .status {
+    display: inline-block;
+    border: 2px solid var(--ink);
+    padding: var(--s1) var(--s3);
+    font-weight: 700;
+    background: var(--hivis);
+  }
+  .ticket-caption { margin-top: var(--s3); font-size: 0.875rem; color: var(--grease); }
+
+  /* Sections */
+  section { padding-block: var(--s18); border-top: 2px solid var(--ink); }
+  h2 {
+    font: 700 clamp(2.25rem, 4.4vw, 3.5rem)/1 var(--display);
+    margin: 0 0 var(--s12);
+    max-width: 16ch;
+  }
+
+  /* Services: a workshop job board */
+  .jobs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+  }
+  .jobs li {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--s4) var(--s12);
+    padding-block: var(--s6);
+    border-bottom: 1px solid var(--rule);
+  }
+  .jobs h3 {
+    font: 700 1.5rem/1.1 var(--display);
+    margin: 0;
+  }
+  .jobs p { margin: 0; color: var(--grease); }
+
+  /* How it works */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s8);
+    counter-reset: none;
+  }
+  .steps li { border-top: 6px solid var(--ink); padding-top: var(--s6); }
+  .step-no {
+    display: block;
+    font: 700 4rem/1 var(--display);
+    margin-bottom: var(--s4);
+  }
+  .steps h3 { font: 700 1.5rem/1.15 var(--display); margin: 0 0 var(--s3); }
+  .steps p { color: var(--grease); margin: 0; }
+
+  /* About */
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s12);
+    align-items: start;
+  }
+  .about h2 { margin-bottom: var(--s6); }
+
+  /* Owner slots: visible placeholders, never content */
+  .slot {
+    background: var(--paper-2);
+    border: 2px dashed var(--grease);
+    padding: var(--s6);
+    color: var(--grease);
+    font-size: 0.9375rem;
+  }
+  .slot strong {
+    display: block;
+    font: 700 0.8125rem/1 var(--mono);
+    color: var(--ink);
+    margin-bottom: var(--s2);
+  }
+  .slot-photo { aspect-ratio: 4 / 3; display: flex; flex-direction: column; justify-content: flex-end; }
+
+  /* Visit */
+  .visit {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s6);
+  }
+  .visit .slot { min-height: 180px; }
+
+  footer {
+    border-top: 2px solid var(--ink);
+    padding-block: var(--s8);
+    font-size: 0.9375rem;
+    color: var(--grease);
+  }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s4); }
+  footer a { color: var(--ink); }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-block: var(--s12) var(--s18); gap: var(--s12); }
+    .ticket-wrap { justify-self: start; max-width: 440px; }
+    .jobs li { grid-template-columns: 1fr; gap: var(--s3); }
+    .steps { grid-template-columns: 1fr; gap: var(--s12); }
+    .about { grid-template-columns: 1fr; gap: var(--s12); }
+    .visit { grid-template-columns: 1fr; }
+    section { padding-block: var(--s12); }
+    h2 { margin-bottom: var(--s8); }
+  }
+  @media (max-width: 380px) {
+    .ticket dl { grid-template-columns: 1fr; gap: var(--s1) 0; }
+    .ticket dd { margin-bottom: var(--s3); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="#top">Neighbourhood Bike Repairs</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#visit">Find us</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <div class="wrap hero" id="top">
+    <div>
+      <h1>Punctures, brakes and gears, fixed on our bench.</h1>
+      <p class="lead">A small workshop for the bikes ridden around here. We agree the work with you before we start, and we call when your bike is ready.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#visit">Book a repair</a>
+        <a class="btn btn-secondary" href="#services">See what we fix</a>
+      </div>
+    </div>
+
+    <figure class="ticket-wrap" style="margin:0">
+      <div class="ticket" role="img" aria-label="Example repair ticket: blue step-through bike, rear puncture and front brake pads, status ready">
+        <div class="ticket-head">
+          <span>JOB 0427</span>
+          <span>Example</span>
+        </div>
+        <dl>
+          <dt>Bike</dt><dd>Blue step-through, 26 in</dd>
+          <dt>Owner</dt><dd>Name on the tag</dd>
+          <dt>Work</dt><dd>Rear puncture, front brake pads, adjust gears</dd>
+          <dt>Agreed</dt><dd>Quote confirmed before work</dd>
+        </dl>
+        <div class="stub">
+          <span class="status">Ready</span>
+          <span>Collect with this tag</span>
+        </div>
+      </div>
+      <figcaption class="ticket-caption">Every bike gets a tag like this, with the work written on it. This one is an example.</figcaption>
+    </figure>
+  </div>
+
+  <section id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <h2 id="services-title">What we fix on the bench</h2>
+      <ul class="jobs">
+        <li>
+          <h3>Punctures and tyres</h3>
+          <p>Find the cause, patch or replace the tube, check the tyre for glass and thorns, and refit it so the bead sits true.</p>
+        </li>
+        <li>
+          <h3>Brakes</h3>
+          <p>Adjust or replace pads, set cable tension, and true the lever. Rim brakes and disc brakes, including squeal and spongy feel.</p>
+        </li>
+        <li>
+          <h3>Gears</h3>
+          <p>Index the shifting, replace cables and housing, and fit a new chain when the old one has stretched past its limit.</p>
+        </li>
+        <li>
+          <h3>Wheels and spokes</h3>
+          <p>True a buckled wheel, replace broken spokes, and check the hub bearings for play.</p>
+        </li>
+        <li>
+          <h3>Servicing</h3>
+          <p>Strip, clean and re-grease the bottom bracket, headset and hubs, lube the chain, and check every bolt you can reach.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 id="how-title">Three steps from the door to the road</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-no" aria-hidden="true">1</span>
+          <h3>Bring it in or book</h3>
+          <p>Walk in during opening hours, or book a time. Either way, we tag the bike before it goes on the stand.</p>
+        </li>
+        <li>
+          <span class="step-no" aria-hidden="true">2</span>
+          <h3>We look and agree the work</h3>
+          <p>We check the whole bike, then tell you what needs doing and what it will cost. Nothing starts until you say yes.</p>
+        </li>
+        <li>
+          <span class="step-no" aria-hidden="true">3</span>
+          <h3>We call when it is ready</h3>
+          <p>You collect it against your tag, with the work written down so you know exactly what was done.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="about" aria-labelledby="about-title">
+    <div class="wrap about">
+      <figure style="margin:0">
+        <div class="slot slot-photo" role="img" aria-label="Placeholder for a photo of the workshop bench">
+          <strong>OWNER TO FILL</strong>
+          Photo of the workshop bench goes here. Wide, taken in daylight, showing a bike on the stand.
+        </div>
+      </figure>
+      <div>
+        <h2 id="about-title">One bench, run by the people who fix your bike</h2>
+        <p>We are a small workshop on the neighbourhood's own streets. The same people who take your tag also do the work, so you always know who to ask.</p>
+        <p>We fix mostly everyday bikes: commuters, school runs, hybrids and the old bike that still has a lot of life left in it. If it is unsafe to ride, we will say so.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="visit" aria-labelledby="visit-title">
+    <div class="wrap">
+      <h2 id="visit-title">Find us and book</h2>
+      <div class="visit">
+        <div class="slot">
+          <strong>OWNER TO FILL</strong>
+          Opening hours go here. List each day and time, and note any days we are closed.
+        </div>
+        <div class="slot">
+          <strong>OWNER TO FILL</strong>
+          Street address and a map link go here. Include the nearest bus stop or cycle route.
+        </div>
+        <div class="slot">
+          <strong>OWNER TO FILL</strong>
+          Phone number, email or booking link goes here. Name the best way to reach the workshop.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Neighbourhood Bike Repairs</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+</body>
+</html>

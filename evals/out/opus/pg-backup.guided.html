@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pgferry: back up Postgres to S3 from the command line</title>
+<meta name="description" content="pgferry is an open-source command-line tool that backs up PostgreSQL databases to Amazon S3.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310232e'/%3E%3Cpath d='M6 19h20l-3 5H9z' fill='%23e9eef0'/%3E%3Crect x='11' y='13' width='10' height='6' fill='%23336791'/%3E%3Crect x='14' y='9' width='3' height='4' fill='%23d8432c'/%3E%3C/svg%3E">
+<!--
+  Direction: pgferry's job is a crossing, from a Postgres database to an S3 bucket,
+  so the page borrows a ferry timetable: a route map up top, departures and arrivals
+  set as a timetable, signage type, Postgres blue and life-ring red for the one action.
+  The generic version would have been a dark hero with a fake terminal and three feature cards.
+
+  Slots waiting for real material (marked on the page with dashed "Note for the owner" boxes):
+  1. Install command (hero)
+  2. Usage commands and flags (draft sketch, must be replaced with real syntax)
+  3. Restore instructions
+  4. Repository URL
+  5. Licence name
+  Fonts: no web fonts are loaded; stacks use DIN / Bahnschrift and Avenir / Segoe UI already on devices.
+-->
+<style>
+  :root {
+    --ground: #e9eef0;
+    --ground-2: #dde5e8;
+    --paper: #f7f9f9;
+    --ink: #10232e;
+    --ink-soft: #3d5562;
+    --rule: #b9c8ce;
+    --pg: #336791;
+    --pg-deep: #23496a;
+    --action: #c63a24;
+    --action-hover: #a92f1c;
+    --note-bg: #fff6d6;
+    --note-line: #9a7a10;
+
+    --display: "DIN Alternate", "DIN Condensed", "Bahnschrift", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+    --body: "Avenir Next", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "SF Mono", Menlo, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+    --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 17px/1.55 var(--body);
+  }
+  ::selection { background: var(--pg); color: #fff; }
+  a { color: var(--pg-deep); text-underline-offset: 3px; }
+  a:hover { color: var(--action); }
+  :focus-visible { outline: 3px solid var(--action); outline-offset: 3px; border-radius: 2px; }
+
+  .wrap { max-width: 1180px; margin-inline: auto; padding-inline: var(--s5); }
+  @media (min-width: 900px) { .wrap { padding-inline: var(--s7); } }
+
+  /* Header */
+  .top {
+    border-block-end: 2px solid var(--ink);
+  }
+  .top .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--s4); min-height: 64px; flex-wrap: wrap;
+  }
+  .mark {
+    font: 700 24px/1 var(--display); letter-spacing: -0.01em;
+    color: var(--ink); text-decoration: none;
+    display: inline-flex; align-items: center; gap: var(--s2);
+    min-height: 44px;
+  }
+  .mark svg { width: 28px; height: 28px; }
+  .top nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s2); flex-wrap: wrap; }
+  .top nav a {
+    display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--s3);
+    color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px;
+  }
+  .top nav a:hover { color: var(--action); text-decoration: underline; }
+
+  /* Hero */
+  .hero { padding-block: var(--s7) var(--s8); }
+  .hero-grid { display: grid; gap: var(--s7); align-items: center; }
+  @media (min-width: 960px) { .hero-grid { grid-template-columns: 5fr 6fr; gap: var(--s7); } }
+  .route-name {
+    font: 700 15px/1 var(--display); color: var(--pg-deep);
+    margin: 0 0 var(--s4);
+    display: inline-flex; gap: var(--s2); align-items: center;
+  }
+  .route-name b {
+    background: var(--pg); color: #fff; padding: var(--s1) var(--s2); border-radius: 3px; font-weight: 700;
+  }
+  h1 {
+    font: 700 clamp(44px, 7.4vw, 92px)/0.95 var(--display);
+    letter-spacing: -0.02em; margin: 0 0 var(--s5);
+  }
+  .lede {
+    font-size: clamp(19px, 2vw, 22px); line-height: 1.45; max-width: 30ch;
+    margin: 0 0 var(--s6); color: var(--ink);
+    text-wrap: pretty;
+  }
+
+  /* Install line */
+  .install { max-width: 520px; }
+  .install label { display: block; font-weight: 600; font-size: 15px; margin-block-end: var(--s2); color: var(--ink-soft); }
+  .cmd {
+    display: flex; align-items: stretch; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper);
+  }
+  .cmd code {
+    flex: 1; font: 15px/1.4 var(--mono); padding: var(--s3) var(--s4); overflow-x: auto; white-space: nowrap;
+    display: flex; align-items: center;
+  }
+  .cmd code .p { color: var(--ink-soft); user-select: none; margin-inline-end: 1ch; }
+  .copy {
+    font: 700 15px/1 var(--body); border: 0; border-inline-start: 2px solid var(--ink);
+    background: var(--action); color: #fff; padding-inline: var(--s4); min-width: 88px; min-height: 48px;
+    cursor: pointer; border-start-end-radius: 3px; border-end-end-radius: 3px;
+  }
+  .copy:hover { background: var(--action-hover); }
+  .copy:active { transform: translateY(1px); }
+  .copy:disabled { background: var(--rule); color: var(--ink-soft); cursor: not-allowed; }
+  .copy[hidden] { display: none; }
+  .copy-status { font-size: 14px; min-height: 1.5em; margin: var(--s2) 0 0; color: var(--ink-soft); }
+
+  /* Owner notes */
+  .note {
+    background: var(--note-bg); border: 2px dashed var(--note-line); border-radius: 4px;
+    padding: var(--s3) var(--s4); font-size: 15px; line-height: 1.45; color: #4a3a00;
+    margin-block: var(--s3) 0;
+  }
+  .note strong { font-weight: 700; }
+
+  /* Route map */
+  .map {
+    background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; padding: var(--s4);
+  }
+  .map svg { display: block; width: 100%; height: auto; }
+  .map figcaption {
+    display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap;
+    border-block-start: 1px solid var(--rule); margin-block-start: var(--s3); padding-block-start: var(--s3);
+    font-size: 14px; color: var(--ink-soft);
+  }
+
+  /* Sections */
+  section { padding-block: var(--s8); }
+  .band { background: var(--paper); border-block: 2px solid var(--ink); }
+  h2 {
+    font: 700 clamp(30px, 4vw, 44px)/1.05 var(--display); letter-spacing: -0.01em;
+    margin: 0 0 var(--s4); text-wrap: balance;
+  }
+  h3 { font: 700 21px/1.2 var(--display); margin: 0 0 var(--s2); }
+  .intro { max-width: 60ch; margin: 0 0 var(--s6); color: var(--ink-soft); }
+
+  /* Timetable */
+  .timetable-wrap { overflow-x: auto; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper); }
+  table { border-collapse: collapse; width: 100%; min-width: 620px; }
+  caption { text-align: start; padding: var(--s3) var(--s4); font-weight: 600; background: var(--ink); color: var(--paper); }
+  th, td { text-align: start; vertical-align: top; padding: var(--s4); border-block-end: 1px solid var(--rule); }
+  thead th { font: 700 14px/1.2 var(--display); color: var(--ink-soft); background: var(--ground-2); border-block-end: 2px solid var(--ink); }
+  tbody th { font: 700 20px/1.2 var(--display); width: 22%; }
+  tbody tr:last-child th, tbody tr:last-child td { border-block-end: 0; }
+  td code, p code, li code { font: 0.9em var(--mono); background: var(--ground-2); padding: 1px 5px; border-radius: 3px; }
+
+  /* Usage */
+  .usage-grid { display: grid; gap: var(--s6); }
+  @media (min-width: 900px) { .usage-grid { grid-template-columns: 1fr 1.4fr; gap: var(--s7); align-items: start; } }
+  .term {
+    background: var(--ink); color: #dfe8ec; border-radius: 6px; padding: var(--s5);
+    font: 15px/1.7 var(--mono); overflow-x: auto; margin: 0;
+  }
+  .term .c { color: #8fa6b2; }
+  .term .p { color: #7fb0d8; user-select: none; }
+  .draft-tag {
+    display: inline-block; font: 700 13px/1 var(--body); background: var(--note-bg); color: #4a3a00;
+    border: 2px dashed var(--note-line); padding: var(--s1) var(--s2); border-radius: 3px; margin-block-end: var(--s3);
+  }
+
+  /* Needs */
+  .needs { display: grid; gap: var(--s6); }
+  @media (min-width: 800px) { .needs { grid-template-columns: 1fr 1fr; gap: var(--s7); } }
+  .needs > div { border-block-start: 4px solid var(--pg); padding-block-start: var(--s4); }
+  .needs > div.s3 { border-color: var(--ink); }
+  .needs p { margin: 0; max-width: 46ch; }
+
+  /* Restore + source */
+  .pair { display: grid; gap: var(--s7); }
+  @media (min-width: 900px) { .pair { grid-template-columns: 1fr 1fr; } }
+  .pair p { max-width: 48ch; }
+
+  footer { padding-block: var(--s6); border-block-start: 2px solid var(--ink); font-size: 15px; color: var(--ink-soft); }
+  footer .wrap { display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ferry { animation: sail 9s ease-in-out infinite alternate; }
+    @keyframes sail { from { transform: translateX(-70px); } to { transform: translateX(70px); } }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="pgferry home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#10232e"/><path d="M6 19h20l-3 5H9z" fill="#e9eef0"/><rect x="11" y="13" width="10" height="6" fill="#336791"/><rect x="14" y="9" width="3" height="4" fill="#c63a24"/></svg>
+      pgferry
+    </a>
+    <nav aria-label="Page sections">
+      <ul>
+        <li><a href="#crossing">The crossing</a></li>
+        <li><a href="#usage">Usage</a></li>
+        <li><a href="#restore">Restore</a></li>
+        <li><a href="#source">Source</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="route-name"><b>Route</b> Postgres → S3</p>
+        <h1>Your Postgres backups, carried to S3.</h1>
+        <p class="lede">pgferry is an open-source command-line tool. Point it at a database and a bucket, and it takes the backup across.</p>
+
+        <div class="install">
+          <label for="install-cmd">Install</label>
+          <div class="cmd">
+            <code id="install-cmd"><span class="p" aria-hidden="true">$</span><span id="install-text">INSTALL COMMAND</span></code>
+            <button class="copy" type="button" data-copy="install-text" hidden>Copy</button>
+          </div>
+          <p class="copy-status" role="status" aria-live="polite"></p>
+          <p class="note"><strong>Note for the owner:</strong> put pgferry's real install command here (for example a Homebrew, Go or Cargo line, or a release download).</p>
+        </div>
+      </div>
+
+      <figure class="map" style="margin:0">
+        <svg viewBox="0 0 600 340" role="img" aria-labelledby="map-title">
+          <title id="map-title">Route map: data leaves a Postgres database on the left and crosses to an S3 bucket on the right, carried by pgferry.</title>
+          <!-- water -->
+          <rect x="0" y="0" width="600" height="340" fill="#dde5e8"/>
+          <g stroke="#b9c8ce" stroke-width="2" fill="none" stroke-linecap="round">
+            <path d="M180 70h40M260 60h30M340 90h50M200 260h40M300 280h60M410 250h30M250 120h20M380 160h30"/>
+          </g>
+          <!-- left shore -->
+          <path d="M0 0h150c-20 60 20 120-6 180c-18 50 14 110 0 160H0z" fill="#f7f9f9" stroke="#10232e" stroke-width="2"/>
+          <!-- right shore -->
+          <path d="M600 0H450c22 70-18 120 8 180c16 46-12 110 2 160h140z" fill="#f7f9f9" stroke="#10232e" stroke-width="2"/>
+          <!-- route -->
+          <path d="M120 180C230 120 370 240 480 180" fill="none" stroke="#10232e" stroke-width="3" stroke-dasharray="10 8"/>
+          <!-- Postgres terminal: database cylinder -->
+          <g transform="translate(54 140)">
+            <ellipse cx="34" cy="10" rx="34" ry="10" fill="#336791" stroke="#10232e" stroke-width="2"/>
+            <path d="M0 10v52c0 6 15 11 34 11s34-5 34-11V10" fill="#336791" stroke="#10232e" stroke-width="2"/>
+            <path d="M0 28c0 6 15 11 34 11s34-5 34-11M0 45c0 6 15 11 34 11s34-5 34-11" fill="none" stroke="#f7f9f9" stroke-width="2"/>
+            <ellipse cx="34" cy="10" rx="34" ry="10" fill="#4a80ad" stroke="#10232e" stroke-width="2"/>
+          </g>
+          <text x="88" y="250" text-anchor="middle" font-family="DIN Alternate, Bahnschrift, Arial Narrow, sans-serif" font-weight="700" font-size="20" fill="#10232e">Postgres</text>
+          <text x="88" y="272" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#3d5562">departs</text>
+          <!-- S3 terminal: bucket -->
+          <g transform="translate(476 138)">
+            <path d="M0 8l8 66h52l8-66z" fill="#f7f9f9" stroke="#10232e" stroke-width="2"/>
+            <ellipse cx="34" cy="8" rx="34" ry="9" fill="#e9eef0" stroke="#10232e" stroke-width="2"/>
+            <path d="M5 36h58" stroke="#10232e" stroke-width="2"/>
+          </g>
+          <text x="510" y="250" text-anchor="middle" font-family="DIN Alternate, Bahnschrift, Arial Narrow, sans-serif" font-weight="700" font-size="20" fill="#10232e">S3 bucket</text>
+          <text x="510" y="272" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-size="14" fill="#3d5562">arrives</text>
+          <!-- ferry -->
+          <g transform="translate(300 180)">
+            <g class="ferry">
+              <path d="M-46 -2h92l-12 20h-68z" fill="#10232e"/>
+              <rect x="-26" y="-20" width="52" height="18" fill="#f7f9f9" stroke="#10232e" stroke-width="2"/>
+              <rect x="-18" y="-15" width="8" height="7" fill="#336791"/>
+              <rect x="-4" y="-15" width="8" height="7" fill="#336791"/>
+              <rect x="10" y="-15" width="8" height="7" fill="#336791"/>
+              <rect x="-6" y="-34" width="12" height="14" fill="#c63a24" stroke="#10232e" stroke-width="2"/>
+            </g>
+          </g>
+          <text x="300" y="232" text-anchor="middle" font-family="DIN Alternate, Bahnschrift, Arial Narrow, sans-serif" font-weight="700" font-size="18" fill="#10232e">pgferry</text>
+        </svg>
+        <figcaption><span>Route map</span><span>One direction per crossing: database to bucket</span></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section id="crossing" class="band">
+    <div class="wrap">
+      <h2>The crossing</h2>
+      <p class="intro">Each backup is one crossing from a database to a bucket. Here is what sits at each end.</p>
+      <div class="timetable-wrap">
+        <table>
+          <caption>Postgres → S3</caption>
+          <thead>
+            <tr><th scope="col">Stop</th><th scope="col">What it is</th><th scope="col">What pgferry needs from it</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Departs</th>
+              <td>A PostgreSQL database you can reach from the machine running pgferry.</td>
+              <td>A connection to the database and a role allowed to read what you are backing up.</td>
+            </tr>
+            <tr>
+              <th scope="row">Carried by</th>
+              <td>The <code>pgferry</code> command. Run it by hand, from cron, or as a step in a CI job.</td>
+              <td>A shell on a machine that can reach both ends.</td>
+            </tr>
+            <tr>
+              <th scope="row">Arrives</th>
+              <td>An Amazon S3 bucket you choose.</td>
+              <td>AWS credentials with permission to write to that bucket.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="usage">
+    <div class="wrap usage-grid">
+      <div>
+        <h2>Usage</h2>
+        <p>A backup takes two pieces of information: where the database is, and which bucket it goes to. Keep credentials in environment variables rather than in your shell history.</p>
+        <p class="note"><strong>Note for the owner:</strong> the commands on the right are a sketch of the shape, not pgferry's real flags. Replace them with the actual syntax, and add a sample of the output.</p>
+      </div>
+      <div>
+        <span class="draft-tag">Draft syntax</span>
+<pre class="term" aria-label="Example commands (draft)"><code><span class="c"># where the backup comes from and goes to</span>
+<span class="p">$ </span>export DATABASE_URL="postgres://user@db-host:5432/app"
+<span class="p">$ </span>export AWS_PROFILE="backups"
+
+<span class="c"># one crossing</span>
+<span class="p">$ </span>pgferry backup --to s3://your-bucket/app/
+
+<span class="c"># every night at 02:00, from cron</span>
+0 2 * * * pgferry backup --to s3://your-bucket/app/</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="needs-h">
+    <div class="wrap">
+      <h2 id="needs-h">Before your first backup</h2>
+      <div class="needs">
+        <div>
+          <h3>Access to the database</h3>
+          <p>pgferry connects as an ordinary Postgres client. Use a role that can read every table in the backup, and test the connection with <code>psql</code> first if you are unsure.</p>
+        </div>
+        <div class="s3">
+          <h3>Somewhere to land in S3</h3>
+          <p>Create the bucket before the first run. Give the credentials pgferry uses write access to that bucket and nothing more.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap pair">
+      <div id="restore">
+        <h2>Restore</h2>
+        <p>A backup you have not restored is a guess. Try a restore into a scratch database before you rely on pgferry.</p>
+        <p class="note"><strong>Note for the owner:</strong> explain how to bring a backup back from S3: the command, the file format pgferry writes, and which Postgres tool restores it.</p>
+      </div>
+      <div id="source">
+        <h2>Source</h2>
+        <p>pgferry is open source. Read the code, file an issue, or send a pull request.</p>
+        <p class="note"><strong>Note for the owner:</strong> add the repository link and the licence name here, and in the footer.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>pgferry: Postgres backups to S3.</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    var status = btn.closest('.install').querySelector('.copy-status');
+    var text = document.getElementById(btn.dataset.copy).textContent;
+    if (!navigator.clipboard) return;
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Copied';
+        status.textContent = 'Install command copied to the clipboard.';
+      }, function () {
+        status.textContent = 'Your browser blocked the clipboard. Select the command and copy it by hand.';
+      }).finally(function () {
+        setTimeout(function () { btn.textContent = 'Copy'; btn.disabled = false; }, 1600);
+      });
+    });
+  });
+</script>
+</body>
+</html>

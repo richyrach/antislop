@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>tinydate - A tiny date library for JavaScript</title>
+<meta name="description" content="tinydate is a small, dependency-free JavaScript library for parsing, formatting, and calculating with dates.">
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --text: #1c1917;
+    --muted: #57534e;
+    --border: #e7e5e4;
+    --accent: #0d9488;
+    --accent-hover: #0f766e;
+    --code-bg: #1c1917;
+    --code-text: #f5f5f4;
+    --radius: 10px;
+    --max: 1040px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c0a09;
+      --surface: #1c1917;
+      --text: #f5f5f4;
+      --muted: #a8a29e;
+      --border: #292524;
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --code-bg: #000000;
+      --code-text: #e7e5e4;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+  .container {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+
+  /* Header */
+  header.site {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    gap: 1rem;
+  }
+
+  .brand {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .brand:hover { text-decoration: none; }
+
+  .brand-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+  .gh-link {
+    border: 1px solid var(--border);
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    color: var(--text) !important;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 5rem 0 3.5rem;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    margin-bottom: 1.25rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    line-height: 1.1;
+    margin: 0 0 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .hero p.lead {
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 auto 2rem;
+  }
+
+  .cta-row {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.7rem 1.25rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .btn:hover { text-decoration: none; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    color: #fff;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .stats strong {
+    display: block;
+    color: var(--text);
+    font-size: 1.4rem;
+  }
+
+  /* Install box */
+  .install {
+    margin: 0 auto;
+    max-width: 480px;
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: var(--radius);
+    padding: 0.9rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.95rem;
+  }
+
+  .install .prompt { color: #78716c; user-select: none; }
+
+  .copy-btn {
+    background: transparent;
+    border: 1px solid #44403c;
+    color: var(--code-text);
+    border-radius: 6px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Sections */
+  section.block {
+    padding: 4rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  section.block h2 {
+    font-size: 1.9rem;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  section.block > .container > p.sub {
+    color: var(--muted);
+    margin: 0 0 2.25rem;
+    max-width: 620px;
+  }
+
+  /* Features grid */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+
+  .feature {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.4rem;
+  }
+
+  .feature .icon {
+    font-size: 1.4rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .feature h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+  }
+
+  .feature p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* Code panels */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (max-width: 800px) {
+    .split { grid-template-columns: 1fr; }
+    .nav-links a:not(.gh-link) { display: none; }
+  }
+
+  .code-panel {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .code-panel .panel-head {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+    color: #a8a29e;
+    border-bottom: 1px solid #292524;
+    font-family: system-ui, sans-serif;
+  }
+
+  .code-panel pre {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+
+  .tok-k { color: #c084fc; }
+  .tok-s { color: #86efac; }
+  .tok-f { color: #7dd3fc; }
+  .tok-c { color: #78716c; font-style: italic; }
+
+  /* API table */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--border) 35%, transparent);
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  td code, .inline-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.87em;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* Playground */
+  .playground {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  input, select {
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.55rem 0.7rem;
+  }
+
+  input:focus, select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+
+  .results {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .result {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.92rem;
+    flex-wrap: wrap;
+  }
+
+  .result .label { color: var(--muted); }
+
+  .result .value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text);
+    word-break: break-all;
+  }
+
+  .error {
+    color: #dc2626;
+    font-size: 0.9rem;
+    min-height: 1.2em;
+    margin: 0;
+  }
+
+  /* Footer */
+  footer.site {
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="container nav">
+    <a href="#top" class="brand">
+      <span class="brand-mark">t</span>
+      tinydate
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#quickstart">Quick start</a>
+      <a href="#api">API</a>
+      <a href="#playground">Playground</a>
+      <a href="https://github.com/example/tinydate" class="gh-link">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div class="container">
+      <span class="badge">v2.1 is out &middot; Zero dependencies</span>
+      <h1>Dates, without the bloat.</h1>
+      <p class="lead">
+        tinydate is a small JavaScript library for parsing, formatting, and calculating
+        with dates. It works in the browser and in Node, and it's tree-shakeable.
+      </p>
+
+      <div class="cta-row">
+        <a href="#quickstart" class="btn btn-primary">Get started</a>
+        <a href="#api" class="btn btn-ghost">Read the API</a>
+      </div>
+
+      <div class="install" role="group" aria-label="Install command">
+        <span><span class="prompt">$</span> npm install tinydate</span>
+        <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+      </div>
+
+      <div style="height: 2.5rem"></div>
+
+      <div class="stats">
+        <div><strong>1.8 kB</strong>minified + gzipped</div>
+        <div><strong>0</strong>dependencies</div>
+        <div><strong>100%</strong>TypeScript types</div>
+        <div><strong>MIT</strong>license</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="block" id="features">
+    <div class="container">
+      <h2>Why tinydate?</h2>
+      <p class="sub">Everything you need for everyday date work, and nothing you don't.</p>
+
+      <div class="features">
+        <div class="feature">
+          <div class="icon">&#9889;</div>
+          <h3>Tiny footprint</h3>
+          <p>Under 2 kB gzipped. Import only the functions you use and keep your bundles lean.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">&#128230;</div>
+          <h3>No dependencies</h3>
+          <p>Built on native <span class="inline-code">Date</span>. Nothing to audit, nothing to update.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">&#128269;</div>
+          <h3>Readable formatting</h3>
+          <p>Simple token patterns like <span class="inline-code">YYYY-MM-DD</span> that you can read at a glance.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">&#128197;</div>
+          <h3>Calendar-aware math</h3>
+          <p>Add months and years the way people expect, with correct handling of month ends.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">&#127760;</div>
+          <h3>Immutable by default</h3>
+          <p>Every operation returns a new Date. Your original values are never mutated.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">&#128221;</div>
+          <h3>Fully typed</h3>
+          <p>Ships with TypeScript definitions, so autocomplete works out of the box.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="quickstart">
+    <div class="container">
+      <h2>Quick start</h2>
+      <p class="sub">Install the package, import what you need, and start working with dates.</p>
+
+      <div class="split">
+        <div class="code-panel">
+          <div class="panel-head"><span>app.js</span><span>ES modules</span></div>
+<pre><span class="tok-k">import</span> { parse, format, add, diff } <span class="tok-k">from</span> <span class="tok-s">'tinydate'</span>;
+
+<span class="tok-k">const</span> start = <span class="tok-f">parse</span>(<span class="tok-s">'2026-03-15'</span>);
+
+<span class="tok-f">format</span>(start, <span class="tok-s">'DD MMM YYYY'</span>);   <span class="tok-c">// "15 Mar 2026"</span>
+
+<span class="tok-k">const</span> due = <span class="tok-f">add</span>(start, <span class="tok-s">1</span>, <span class="tok-s">'month'</span>);
+<span class="tok-f">format</span>(due, <span class="tok-s">'YYYY-MM-DD'</span>);      <span class="tok-c">// "2026-04-15"</span>
+
+<span class="tok-f">diff</span>(due, start, <span class="tok-s">'day'</span>);        <span class="tok-c">// 31</span></pre>
+        </div>
+
+        <div class="code-panel">
+          <div class="panel-head"><span>index.html</span><span>CDN / script tag</span></div>
+<pre><span class="tok-c">&lt;!-- Drop it in with no build step --&gt;</span>
+&lt;script type="module"&gt;
+  <span class="tok-k">import</span> { <span class="tok-f">format</span>, <span class="tok-f">startOf</span> } <span class="tok-k">from</span>
+    <span class="tok-s">'https://esm.sh/tinydate'</span>;
+
+  <span class="tok-k">const</span> today = <span class="tok-f">startOf</span>(<span class="tok-k">new</span> <span class="tok-f">Date</span>(), <span class="tok-s">'day'</span>);
+  console.<span class="tok-f">log</span>(<span class="tok-f">format</span>(today, <span class="tok-s">'dddd, MMMM D'</span>));
+&lt;/script&gt;</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="api">
+    <div class="container">
+      <h2>API reference</h2>
+      <p class="sub">A complete list of the functions in tinydate. Each one is pure and returns a new value.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Function</th>
+              <th scope="col">Signature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>parse</code></td>
+              <td><code>parse(input: string | number | Date): Date</code></td>
+              <td>Converts an ISO string, timestamp, or Date into a Date object.</td>
+            </tr>
+            <tr>
+              <td><code>format</code></td>
+              <td><code>format(date: Date, pattern: string): string</code></td>
+              <td>Formats a date using tokens such as <code>YYYY</code>, <code>MM</code>, <code>DD</code>, <code>HH</code>, and <code>mm</code>.</td>
+            </tr>
+            <tr>
+              <td><code>add</code></td>
+              <td><code>add(date: Date, amount: number, unit: Unit): Date</code></td>
+              <td>Adds time in <code>minute</code>, <code>hour</code>, <code>day</code>, <code>month</code>, or <code>year</code> units.</td>
+            </tr>
+            <tr>
+              <td><code>diff</code></td>
+              <td><code>diff(a: Date, b: Date, unit: Unit): number</code></td>
+              <td>Returns the whole-unit difference from <code>b</code> to <code>a</code>.</td>
+            </tr>
+            <tr>
+              <td><code>startOf</code></td>
+              <td><code>startOf(date: Date, unit: Unit): Date</code></td>
+              <td>Snaps a date to the beginning of its hour, day, month, or year.</td>
+            </tr>
+            <tr>
+              <td><code>isBefore</code></td>
+              <td><code>isBefore(a: Date, b: Date): boolean</code></td>
+              <td>True when <code>a</code> is strictly earlier than <code>b</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="playground">
+    <div class="container">
+      <h2>Try it live</h2>
+      <p class="sub">Pick a date, change the arithmetic, and see the results update instantly.</p>
+
+      <div class="playground">
+        <div class="field-row">
+          <label class="field">
+            Base date
+            <input type="datetime-local" id="baseDate" value="2026-03-15T09:30">
+          </label>
+          <label class="field">
+            Amount
+            <input type="number" id="amount" value="1" step="1">
+          </label>
+          <label class="field">
+            Unit
+            <select id="unit">
+              <option value="minute">minute</option>
+              <option value="hour">hour</option>
+              <option value="day" selected>day</option>
+              <option value="month">month</option>
+              <option value="year">year</option>
+            </select>
+          </label>
+          <label class="field">
+            Format pattern
+            <input type="text" id="pattern" value="DD MMM YYYY, HH:mm">
+          </label>
+        </div>
+
+        <p class="error" id="error" role="alert"></p>
+
+        <div class="results" aria-live="polite">
+          <div class="result">
+            <span class="label">Base, formatted</span>
+            <span class="value" id="outBase"></span>
+          </div>
+          <div class="result">
+            <span class="label">After add()</span>
+            <span class="value" id="outAdded"></span>
+          </div>
+          <div class="result">
+            <span class="label">diff() in <span id="outUnitLabel">day</span>s</span>
+            <span class="value" id="outDiff"></span>
+          </div>
+          <div class="result">
+            <span class="label">startOf(date, 'day')</span>
+            <span class="value" id="outStart"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="container footer-inner">
+    <div>&copy; 2026 tinydate contributors. Released under the MIT license.</div>
+    <div class="footer-links">
+      <a href="#api">Docs</a>
+      <a href="https://github.com/example/tinydate/releases">Changelog</a>
+      <a href="https://github.com/example/tinydate">GitHub</a>
+      <a href="https://www.npmjs.com/package/tinydate">npm</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Copy install command
+  document.getElementById('copyBtn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText('npm install tinydate');
+      btn.textContent = 'Copied!';
+    } catch (err) {
+      btn.textContent = 'Failed';
+    }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+  });
+
+  // Minimal tinydate-style implementation used by the playground
+  const UNIT_MS = { second: 1000, minute: 60000, hour: 3600000, day: 86400000 };
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  const pad = (n) => String(n).padStart(2, '0');
+
+  function parse(input) {
+    const d = input instanceof Date ? new Date(input.getTime()) : new Date(input);
+    if (Number.isNaN(d.getTime())) throw new Error('Invalid date: ' + input);
+    return d;
+  }
+
+  function format(date, pattern) {
+    const map = {
+      YYYY: date.getFullYear(),
+      MMMM: MONTH_NAMES[date.getMonth()],
+      MMM: MONTHS[date.getMonth()],
+      MM: pad(date.getMonth() + 1),
+      dddd: DAYS[date.getDay()],
+      DD: pad(date.getDate()),
+      HH: pad(date.getHours()),
+      mm: pad(date.getMinutes()),
+      ss: pad(date.getSeconds())
+    };
+    return pattern.replace(/YYYY|MMMM|MMM|MM|dddd|DD|HH|mm|ss/g, (t) => map[t]);
+  }
+
+  function add(date, amount, unit) {
+    const d = new Date(date.getTime());
+    switch (unit) {
+      case 'year':   d.setFullYear(d.getFullYear() + amount); break;
+      case 'month':  d.setMonth(d.getMonth() + amount); break;
+      case 'day':    d.setDate(d.getDate() + amount); break;
+      case 'hour':   d.setHours(d.getHours() + amount); break;
+      case 'minute': d.setMinutes(d.getMinutes() + amount); break;
+      default: throw new Error('Unknown unit: ' + unit);
+    }
+    return d;
+  }
+
+  function diff(a, b, unit) {
+    if (unit === 'month' || unit === 'year') {
+      const months = (a.getFullYear() - b.getFullYear()) * 12 + (a.getMonth() - b.getMonth());
+      return unit === 'year' ? Math.trunc(months / 12) : months;
+    }
+    const ms = UNIT_MS[unit];
+    if (!ms) throw new Error('Unknown unit: ' + unit);
+    return Math.trunc((a - b) / ms);
+  }
+
+  function startOf(date, unit) {
+    const d = new Date(date.getTime());
+    switch (unit) {
+      case 'year':  d.setMonth(0, 1); d.setHours(0, 0, 0, 0); break;
+      case 'month': d.setDate(1); d.setHours(0, 0, 0, 0); break;
+      case 'day':   d.setHours(0, 0, 0, 0); break;
+      case 'hour':  d.setMinutes(0, 0, 0); break;
+      default: throw new Error('Unknown unit: ' + unit);
+    }
+    return d;
+  }
+
+  // Playground wiring
+  const el = (id) => document.getElementById(id);
+  const fmt = (d) => format(d, el('pattern').value || 'YYYY-MM-DD HH:mm');
+
+  function renderPlayground() {
+    const errorEl = el('error');
+    errorEl.textContent = '';
+    try {
+      const base = parse(el('baseDate').value);
+      const amount = Number(el('amount').value);
+      const unit = el('unit').value;
+      if (!Number.isFinite(amount)) throw new Error('Amount must be a number.');
+
+      const added = add(base, amount, unit);
+      const diffUnit = unit === 'year' ? 'month' : unit;
+
+      el('outBase').textContent = fmt(base);
+      el('outAdded').textContent = fmt(added);
+      el('outUnitLabel').textContent = unit;
+      el('outDiff').textContent = diff(added, base, diffUnit) + ' ' + diffUnit + (Math.abs(diff(added, base, diffUnit)) === 1 ? '' : 's');
+      el('outStart').textContent = fmt(startOf(added, 'day'));
+    } catch (err) {
+      errorEl.textContent = err.message;
+    }
+  }
+
+  ['baseDate', 'amount', 'unit', 'pattern'].forEach((id) => {
+    el(id).addEventListener('input', renderPlayground);
+    el(id).addEventListener('change', renderPlayground);
+  });
+
+  renderPlayground();
+</script>
+
+</body>
+</html>

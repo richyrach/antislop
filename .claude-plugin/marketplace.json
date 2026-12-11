@@ -1,0 +1,28 @@
+{
+  "name": "antislop",
+  "owner": {
+    "name": "richyrach",
+    "url": "https://github.com/richyrach"
+  },
+  "metadata": {
+    "description": "A guide your AI reads before it designs or writes a UI, so the result is not one everybody has already seen."
+  },
+  "plugins": [
+    {
+      "name": "antislop",
+      "source": "./skills",
+      "strict": false,
+      "skills": ["./antislop"],
+      "description": "Design and writing guide for AI agents: take the design from the subject, meet a visual standard, never invent content, cut AI writing patterns.",
+      "version": "0.2.0",
+      "author": {
+        "name": "richyrach",
+        "url": "https://github.com/richyrach"
+      },
+      "homepage": "https://richyrach.github.io/antislop/",
+      "repository": "https://github.com/richyrach/antislop",
+      "license": "MIT",
+      "category": "design"
+    }
+  ]
+}

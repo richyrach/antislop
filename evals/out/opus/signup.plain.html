@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up · Parla</title>
+<style>
+  :root {
+    --bg: #fdf8f1;
+    --ink: #1d1b2f;
+    --muted: #6b6880;
+    --line: #e6e0d6;
+    --brand: #ff6b4a;
+    --brand-dark: #e8502f;
+    --accent: #2f6f5e;
+    --accent-soft: #e3f1ec;
+    --error: #c62f3d;
+    --card: #ffffff;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+  }
+
+  /* ---------- Left: brand panel ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, #2f6f5e 0%, #1f4d42 100%);
+    color: #fff;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.4rem; letter-spacing: -0.02em; }
+  .logo-mark {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: var(--brand);
+    display: grid; place-items: center;
+    font-size: 1.1rem;
+    box-shadow: 0 6px 18px rgba(0,0,0,.2);
+  }
+  .hero h1 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.03em; }
+  .hero p { margin: 0; color: #cfe6de; font-size: 1.05rem; max-width: 34ch; line-height: 1.5; }
+  .bubbles { position: absolute; inset: 0; pointer-events: none; }
+  .bubble {
+    position: absolute;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.18);
+    backdrop-filter: blur(4px);
+    padding: 10px 16px;
+    border-radius: 18px 18px 18px 4px;
+    font-weight: 600;
+    font-size: .95rem;
+    animation: float 7s ease-in-out infinite;
+  }
+  .bubble:nth-child(1) { top: 24%; right: 10%; }
+  .bubble:nth-child(2) { top: 38%; right: 32%; animation-delay: -2s; }
+  .bubble:nth-child(3) { top: 52%; right: 8%;  animation-delay: -4s; }
+  .bubble:nth-child(4) { top: 30%; left: 48%; animation-delay: -1s; opacity: .8; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @media (prefers-reduced-motion: reduce) { .bubble { animation: none; } }
+  .stats { display: flex; gap: 32px; position: relative; }
+  .stats strong { display: block; font-size: 1.5rem; }
+  .stats span { color: #a9cfc3; font-size: .85rem; }
+
+  /* ---------- Right: form ---------- */
+  main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+  .card { width: 100%; max-width: 440px; }
+  .card h2 { font-size: 1.75rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .sub { margin: 0 0 28px; color: var(--muted); }
+  .sub a, .legal a, .switch a { color: var(--brand-dark); font-weight: 600; text-decoration: none; }
+  .sub a:hover, .legal a:hover, .switch a:hover { text-decoration: underline; }
+
+  fieldset { border: 0; padding: 0; margin: 0 0 22px; }
+  legend, label { font-weight: 600; font-size: .9rem; margin-bottom: 8px; display: block; }
+
+  .langs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .lang input { position: absolute; opacity: 0; pointer-events: none; }
+  .lang span {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 12px 6px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    cursor: pointer;
+    font-size: .85rem; font-weight: 600;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .lang .flag { font-size: 1.5rem; line-height: 1; }
+  .lang span:hover { border-color: #cfc6b8; }
+  .lang input:checked + span { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .lang input:focus-visible + span { outline: 3px solid rgba(47,111,94,.35); outline-offset: 2px; }
+  .lang span:active { transform: scale(.97); }
+
+  .field { margin-bottom: 18px; }
+  .input-wrap { position: relative; }
+  input[type="text"], input[type="email"], input[type="password"], select {
+    width: 100%;
+    font: inherit;
+    padding: 13px 14px;
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--ink);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(47,111,94,.15); }
+  .field.invalid input { border-color: var(--error); }
+  .field.invalid input:focus { box-shadow: 0 0 0 4px rgba(198,47,61,.15); }
+  .err { color: var(--error); font-size: .82rem; margin-top: 6px; min-height: 0; display: none; }
+  .field.invalid .err { display: block; }
+
+  .toggle-pw {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    border: 0; background: transparent; color: var(--muted);
+    font: inherit; font-size: .82rem; font-weight: 600;
+    padding: 6px 8px; border-radius: 8px; cursor: pointer;
+  }
+  .toggle-pw:hover { background: #f3eee6; color: var(--ink); }
+  .has-toggle input { padding-right: 64px; }
+
+  .meter { display: flex; gap: 4px; margin-top: 8px; }
+  .meter i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); transition: background .2s; }
+  .meter-label { font-size: .78rem; color: var(--muted); margin-top: 6px; }
+
+  .row { display: grid; grid-template-columns: 1fr; gap: 0; }
+
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: .88rem; color: var(--muted); margin: 4px 0 22px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--accent); margin-top: 1px; flex-shrink: 0; }
+
+  .btn {
+    width: 100%;
+    font: inherit; font-weight: 700; font-size: 1rem;
+    padding: 15px;
+    border-radius: var(--radius);
+    border: 0;
+    cursor: pointer;
+    transition: transform .1s, background .15s, box-shadow .15s;
+  }
+  .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 4px 0 var(--brand-dark); }
+  .btn-primary:hover { background: #ff7c5e; }
+  .btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brand-dark); }
+  .btn-primary:disabled { opacity: .7; cursor: progress; }
+  .btn:focus-visible { outline: 3px solid rgba(255,107,74,.4); outline-offset: 2px; }
+
+  .divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .82rem; margin: 22px 0; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .social { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-social {
+    background: var(--card); color: var(--ink);
+    border: 2px solid var(--line);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px; font-size: .92rem;
+  }
+  .btn-social:hover { border-color: #cfc6b8; }
+  .btn-social svg { width: 18px; height: 18px; }
+
+  .legal { font-size: .78rem; color: var(--muted); text-align: center; margin-top: 22px; line-height: 1.5; }
+
+  .success { text-align: center; display: none; }
+  .success .big { font-size: 3.5rem; margin-bottom: 8px; }
+  .success h2 { margin-bottom: 8px; }
+  .success p { color: var(--muted); margin: 0 0 24px; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 880px) {
+    body { grid-template-columns: 1fr; }
+    .hero { padding: 28px 24px; min-height: auto; }
+    .hero .bubbles, .stats { display: none; }
+    .hero h1 { font-size: 1.6rem; margin-top: 18px; }
+    .hero p { font-size: .95rem; }
+  }
+</style>
+</head>
+<body>
+
+<aside class="hero" aria-hidden="false">
+  <div class="logo"><div class="logo-mark" aria-hidden="true">💬</div>Parla</div>
+  <div class="bubbles" aria-hidden="true">
+    <div class="bubble">¡Hola!</div>
+    <div class="bubble">Bonjour 👋</div>
+    <div class="bubble">こんにちは</div>
+    <div class="bubble">Ciao!</div>
+  </div>
+  <div>
+    <h1>Speak a new language in 10 minutes a day.</h1>
+    <p>Bite-sized lessons, real conversations, and a streak you'll actually want to keep.</p>
+  </div>
+  <div class="stats">
+    <div><strong>30+</strong><span>languages</span></div>
+    <div><strong>12M</strong><span>learners</span></div>
+    <div><strong>4.8★</strong><span>app rating</span></div>
+  </div>
+</aside>
+
+<main>
+  <div class="card">
+    <form id="signup" novalidate>
+      <h2>Create your account</h2>
+      <p class="sub">Already learning with us? <a href="#">Log in</a></p>
+
+      <fieldset>
+        <legend>I want to learn…</legend>
+        <div class="langs">
+          <label class="lang"><input type="radio" name="lang" value="es" checked><span><span class="flag">🇪🇸</span>Spanish</span></label>
+          <label class="lang"><input type="radio" name="lang" value="fr"><span><span class="flag">🇫🇷</span>French</span></label>
+          <label class="lang"><input type="radio" name="lang" value="ja"><span><span class="flag">🇯🇵</span>Japanese</span></label>
+          <label class="lang"><input type="radio" name="lang" value="de"><span><span class="flag">🇩🇪</span>German</span></label>
+          <label class="lang"><input type="radio" name="lang" value="it"><span><span class="flag">🇮🇹</span>Italian</span></label>
+          <label class="lang"><input type="radio" name="lang" value="ko"><span><span class="flag">🇰🇷</span>Korean</span></label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="level">My level</label>
+        <select id="level" name="level">
+          <option value="new">I'm brand new</option>
+          <option value="some">I know a few words</option>
+          <option value="basic">I can hold a basic conversation</option>
+          <option value="mid">I'm intermediate or above</option>
+        </select>
+      </div>
+
+      <div class="field" id="f-name">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" autocomplete="given-name" placeholder="What should we call you?" aria-describedby="name-err">
+        <div class="err" id="name-err" role="alert">Please enter your name.</div>
+      </div>
+
+      <div class="field" id="f-email">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-err">
+        <div class="err" id="email-err" role="alert">Please enter a valid email address.</div>
+      </div>
+
+      <div class="field" id="f-pw">
+        <label for="password">Password</label>
+        <div class="input-wrap has-toggle">
+          <input type="password" id="password" name="password" autocomplete="new-password" placeholder="At least 8 characters" aria-describedby="pw-err pw-strength">
+          <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password" aria-pressed="false">Show</button>
+        </div>
+        <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="meter-label" id="pw-strength">Use 8+ characters with a mix of letters, numbers & symbols.</div>
+        <div class="err" id="pw-err" role="alert">Password must be at least 8 characters.</div>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" name="reminders" checked>
+        <span>Send me daily practice reminders and learning tips.</span>
+      </label>
+
+      <button class="btn btn-primary" type="submit" id="submitBtn">Start learning Spanish</button>
+
+      <div class="divider">or sign up with</div>
+      <div class="social">
+        <button type="button" class="btn btn-social">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>
+          Google
+        </button>
+        <button type="button" class="btn btn-social">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9a4.8 4.8 0 0 0-3.8-2c-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9a5 5 0 0 0-4.2 2.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8s2.3-1.3 3.1-2.5c1-1.4 1.4-2.8 1.4-2.9 0 0-2.6-1-2.6-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>
+          Apple
+        </button>
+      </div>
+
+      <p class="legal">By creating an account, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+    </form>
+
+    <div class="success" id="success" role="status" aria-live="polite">
+      <div class="big" id="successFlag">🎉</div>
+      <h2 id="successTitle">You're in!</h2>
+      <p id="successText">Your first lesson is ready.</p>
+      <button class="btn btn-primary" type="button" id="restart">Begin lesson 1</button>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  const form = document.getElementById('signup');
+  const submitBtn = document.getElementById('submitBtn');
+  const names = { es: 'Spanish', fr: 'French', ja: 'Japanese', de: 'German', it: 'Italian', ko: 'Korean' };
+  const flags = { es: '🇪🇸', fr: '🇫🇷', ja: '🇯🇵', de: '🇩🇪', it: '🇮🇹', ko: '🇰🇷' };
+  const greetings = { es: '¡Bienvenido!', fr: 'Bienvenue !', ja: 'ようこそ！', de: 'Willkommen!', it: 'Benvenuto!', ko: '환영합니다!' };
+
+  const currentLang = () => form.querySelector('input[name="lang"]:checked').value;
+
+  form.querySelectorAll('input[name="lang"]').forEach(r =>
+    r.addEventListener('change', () => { submitBtn.textContent = 'Start learning ' + names[currentLang()]; })
+  );
+
+  // Password visibility
+  const pw = document.getElementById('password');
+  const toggle = document.getElementById('togglePw');
+  toggle.addEventListener('click', () => {
+    const show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-pressed', String(show));
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
+  // Strength meter
+  const bars = document.querySelectorAll('.meter i');
+  const label = document.getElementById('pw-strength');
+  const levels = [
+    { c: '#e6e0d6', t: 'Use 8+ characters with a mix of letters, numbers & symbols.' },
+    { c: '#c62f3d', t: 'Weak' },
+    { c: '#e89a2f', t: 'Okay' },
+    { c: '#7bb35b', t: 'Good' },
+    { c: '#2f6f5e', t: 'Strong' }
+  ];
+  function score(v) {
+    if (!v) return 0;
+    let s = 0;
+    if (v.length >= 8) s++;
+    if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++;
+    if (/\d/.test(v)) s++;
+    if (/[^A-Za-z0-9]/.test(v) || v.length >= 14) s++;
+    return Math.max(1, s);
+  }
+  pw.addEventListener('input', () => {
+    const s = score(pw.value);
+    bars.forEach((b, i) => b.style.background = i < s ? levels[s].c : levels[0].c);
+    label.textContent = levels[s].t;
+    if (document.getElementById('f-pw').classList.contains('invalid')) validate('pw');
+  });
+
+  // Validation
+  const rules = {
+    name:  () => document.getElementById('name').value.trim().length > 0,
+    email: () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(document.getElementById('email').value.trim()),
+    pw:    () => pw.value.length >= 8
+  };
+  function validate(key) {
+    const ok = rules[key]();
+    const field = document.getElementById('f-' + key);
+    field.classList.toggle('invalid', !ok);
+    field.querySelector('input').setAttribute('aria-invalid', String(!ok));
+    return ok;
+  }
+  ['name', 'email'].forEach(k => {
+    const input = document.getElementById(k);
+    input.addEventListener('blur', () => { if (input.value) validate(k); });
+    input.addEventListener('input', () => { if (document.getElementById('f-' + k).classList.contains('invalid')) validate(k); });
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const results = ['name', 'email', 'pw'].map(validate);
+    if (results.includes(false)) {
+      const first = form.querySelector('.field.invalid input');
+      if (first) first.focus();
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Creating your account…';
+    setTimeout(() => {
+      const lang = currentLang();
+      const name = document.getElementById('name').value.trim();
+      document.getElementById('successFlag').textContent = flags[lang];
+      document.getElementById('successTitle').textContent = greetings[lang] + ' ' + name;
+      document.getElementById('successText').textContent = 'Your first ' + names[lang] + ' lesson is ready. Let\u2019s start a streak!';
+      form.style.display = 'none';
+      document.getElementById('success').style.display = 'block';
+      document.getElementById('restart').focus();
+    }, 900);
+  });
+
+  document.getElementById('restart').addEventListener('click', () => {
+    form.reset();
+    pw.dispatchEvent(new Event('input'));
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Start learning ' + names[currentLang()];
+    document.getElementById('success').style.display = 'none';
+    form.style.display = 'block';
+  });
+})();
+</script>
+</body>
+</html>

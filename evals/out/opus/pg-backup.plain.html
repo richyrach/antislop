@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pgferry: Postgres backups to S3, from one CLI</title>
+<meta name="description" content="pgferry is an open-source CLI that backs up PostgreSQL databases to S3 and S3-compatible storage. It streams, compresses, encrypts, and handles retention. Restores take one command.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1624'/%3E%3Cpath d='M6 19h20l-3 5H9z' fill='%232dd4bf'/%3E%3Crect x='11' y='12' width='10' height='6' rx='1' fill='%23e6edf3'/%3E%3Cpath d='M4 27c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1 2 1 4 1' stroke='%2338bdf8' stroke-width='1.5' fill='none'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #07111c;
+    --bg-2: #0b1624;
+    --panel: #0f1d2e;
+    --panel-2: #13243a;
+    --border: #1e3350;
+    --text: #e6edf3;
+    --muted: #8ea3bb;
+    --dim: #5d7490;
+    --teal: #2dd4bf;
+    --sky: #38bdf8;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --green: #4ade80;
+    --radius: 14px;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--teal); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre, kbd { font-family: var(--mono); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px);
+    background: rgba(7, 17, 28, 0.78);
+    border-bottom: 1px solid rgba(30, 51, 80, 0.6);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; color: var(--text); letter-spacing: -0.01em; }
+  .logo:hover { text-decoration: none; }
+  .logo svg { width: 30px; height: 30px; }
+  .nav-links { display: flex; gap: 28px; align-items: center; }
+  .nav-links a { color: var(--muted); font-size: 0.94rem; }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
+    border: 1px solid var(--border); color: var(--text); background: var(--panel);
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    cursor: pointer;
+  }
+  .btn:hover { text-decoration: none; border-color: var(--teal); transform: translateY(-1px); }
+  .btn-primary { background: var(--teal); color: #042f2a; border-color: var(--teal); }
+  .btn-primary:hover { background: #5eead4; border-color: #5eead4; }
+  .btn svg { width: 18px; height: 18px; }
+  @media (max-width: 760px) { .nav-links a:not(.btn) { display: none; } }
+
+  /* Hero */
+  .hero { position: relative; padding: 88px 0 64px; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: -200px -100px auto -100px; height: 600px;
+    background:
+      radial-gradient(600px 300px at 20% 30%, rgba(45, 212, 191, 0.16), transparent 70%),
+      radial-gradient(500px 300px at 85% 20%, rgba(56, 189, 248, 0.14), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+  @media (max-width: 940px) { .hero-grid { grid-template-columns: 1fr; } }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px; font-size: 0.82rem;
+    background: rgba(45, 212, 191, 0.08); border: 1px solid rgba(45, 212, 191, 0.3); color: var(--teal);
+  }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+  h1 {
+    font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.08; letter-spacing: -0.03em;
+    margin: 20px 0 18px; font-weight: 800;
+  }
+  h1 .grad {
+    background: linear-gradient(90deg, var(--teal), var(--sky));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede { font-size: 1.15rem; color: var(--muted); max-width: 540px; margin: 0 0 28px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+
+  .install {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; max-width: 540px; font-family: var(--mono); font-size: 0.9rem;
+  }
+  .install code { color: var(--text); overflow-x: auto; white-space: nowrap; }
+  .install .prompt { color: var(--teal); user-select: none; margin-right: 8px; }
+  .copy {
+    flex-shrink: 0; background: transparent; border: 1px solid var(--border); color: var(--muted);
+    border-radius: 7px; padding: 5px 10px; font-size: 0.78rem; cursor: pointer; font-family: var(--sans);
+  }
+  .copy:hover { color: var(--text); border-color: var(--teal); }
+  .copy.done { color: var(--green); border-color: var(--green); }
+
+  /* Terminal */
+  .term {
+    background: #050c15; border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(45,212,191,.05);
+    overflow: hidden;
+  }
+  .term-bar { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: var(--bg-2); border-bottom: 1px solid var(--border); }
+  .term-bar span { width: 12px; height: 12px; border-radius: 50%; }
+  .term-bar span:nth-child(1) { background: #ff5f57; }
+  .term-bar span:nth-child(2) { background: #febc2e; }
+  .term-bar span:nth-child(3) { background: #28c840; }
+  .term-bar em { margin-left: 10px; color: var(--dim); font-style: normal; font-size: 0.8rem; font-family: var(--mono); }
+  .term pre {
+    margin: 0; padding: 20px 20px 24px; font-size: 0.85rem; line-height: 1.75;
+    min-height: 330px; white-space: pre-wrap; word-break: break-word; color: var(--text);
+  }
+  .t-p { color: var(--teal); }
+  .t-d { color: var(--dim); }
+  .t-g { color: var(--green); }
+  .t-s { color: var(--sky); }
+  .t-a { color: var(--amber); }
+  .cursor { display: inline-block; width: 8px; height: 1.05em; background: var(--teal); vertical-align: text-bottom; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Strip */
+  .strip { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg-2); }
+  .strip .wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 40px; padding: 22px 24px; color: var(--muted); font-size: 0.9rem; }
+  .strip b { color: var(--text); font-weight: 600; }
+
+  /* Sections */
+  section { padding: 96px 0; }
+  .eyebrow { color: var(--teal); font-family: var(--mono); font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); letter-spacing: -0.02em; line-height: 1.15; margin: 10px 0 14px; }
+  .sub { color: var(--muted); max-width: 640px; font-size: 1.06rem; margin: 0 0 48px; }
+  .center { text-align: center; }
+  .center .sub { margin-left: auto; margin-right: auto; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 900px) { .features { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .features { grid-template-columns: 1fr; } }
+  .card {
+    background: linear-gradient(180deg, var(--panel), var(--bg-2));
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 26px;
+    transition: border-color .2s ease, transform .2s ease;
+  }
+  .card:hover { border-color: rgba(45, 212, 191, 0.45); transform: translateY(-2px); }
+  .icon {
+    width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center;
+    background: rgba(45, 212, 191, 0.1); border: 1px solid rgba(45, 212, 191, 0.25); margin-bottom: 16px;
+  }
+  .icon svg { width: 22px; height: 22px; stroke: var(--teal); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { margin: 0 0 8px; font-size: 1.08rem; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .card code { font-size: 0.85em; background: var(--panel-2); padding: 1px 6px; border-radius: 5px; color: var(--text); }
+
+  /* How it works */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
+  @media (max-width: 860px) { .flow { grid-template-columns: 1fr 1fr; gap: 24px; } }
+  @media (max-width: 520px) { .flow { grid-template-columns: 1fr; } }
+  .step { padding: 0 18px; position: relative; }
+  .step .num {
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--teal);
+    background: var(--bg); border: 1.5px solid var(--teal); margin-bottom: 16px; position: relative; z-index: 1;
+  }
+  @media (min-width: 861px) {
+    .step:not(:last-child)::after {
+      content: ""; position: absolute; top: 22px; left: 62px; right: -18px; height: 0;
+      border-top: 1.5px dashed var(--border);
+    }
+  }
+  .step h4 { margin: 0 0 6px; font-size: 1.02rem; }
+  .step p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+  /* Tabs / code */
+  .alt { background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .split { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 48px; align-items: start; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+  .split ul { list-style: none; padding: 0; margin: 24px 0 0; }
+  .split li { display: flex; gap: 12px; margin-bottom: 14px; color: var(--muted); }
+  .split li svg { flex-shrink: 0; width: 20px; height: 20px; margin-top: 3px; stroke: var(--teal); fill: none; stroke-width: 2.2; }
+  .split li b { color: var(--text); font-weight: 600; }
+
+  .tabs { background: #050c15; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .tab-list { display: flex; gap: 2px; padding: 8px 8px 0; background: var(--bg); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab-list button {
+    background: transparent; border: 0; color: var(--muted); font: 500 0.86rem var(--mono);
+    padding: 10px 14px; border-radius: 8px 8px 0 0; cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+  }
+  .tab-list button:hover { color: var(--text); }
+  .tab-list button[aria-selected="true"] { color: var(--teal); border-bottom-color: var(--teal); background: #050c15; }
+  .tab-panel { position: relative; }
+  .tab-panel[hidden] { display: none; }
+  .tab-panel pre { margin: 0; padding: 22px; font-size: 0.85rem; line-height: 1.7; overflow-x: auto; }
+  .tab-panel .copy { position: absolute; top: 12px; right: 12px; background: var(--bg-2); }
+  .c { color: var(--dim); }
+  .k { color: var(--sky); }
+  .s { color: var(--amber); }
+  .v { color: var(--teal); }
+
+  /* Install grid */
+  .install-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  @media (max-width: 760px) { .install-grid { grid-template-columns: 1fr; } }
+  .install-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; }
+  .install-card h4 { margin: 0 0 12px; font-size: 0.98rem; display: flex; align-items: center; gap: 8px; }
+  .install-card .install { max-width: none; background: #050c15; }
+
+  /* Compare */
+  table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+  th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: var(--panel); color: var(--muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { color: var(--text); }
+  td { color: var(--muted); }
+  .yes { color: var(--green); font-weight: 600; }
+  .no { color: var(--dim); }
+  .hl { background: rgba(45, 212, 191, 0.05); color: var(--text); }
+  th.hl { color: var(--teal); }
+
+  /* FAQ */
+  .faq { max-width: 780px; margin: 0 auto; }
+  details { border-bottom: 1px solid var(--border); padding: 4px 0; }
+  summary {
+    cursor: pointer; list-style: none; padding: 18px 0; font-weight: 600; font-size: 1.04rem;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--teal); font-size: 1.4rem; font-weight: 400; transition: transform .2s ease; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 0 0 18px; color: var(--muted); }
+  details code { background: var(--panel-2); padding: 1px 6px; border-radius: 5px; font-size: 0.88em; color: var(--text); }
+
+  /* Final CTA */
+  .final {
+    text-align: center; border: 1px solid var(--border); border-radius: 22px; padding: 64px 28px;
+    background:
+      radial-gradient(500px 200px at 50% 0%, rgba(45, 212, 191, 0.14), transparent 70%),
+      var(--panel);
+  }
+  .final .cta { justify-content: center; margin: 28px 0 0; }
+
+  footer { border-top: 1px solid var(--border); padding: 40px 0; color: var(--dim); font-size: 0.9rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: center; }
+  footer nav { position: static; background: none; border: 0; backdrop-filter: none; display: flex; gap: 22px; }
+  footer a { color: var(--muted); }
+
+  .waves { display: block; width: 100%; height: 40px; opacity: 0.5; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<nav aria-label="Primary">
+  <div class="wrap">
+    <a href="#" class="logo" aria-label="pgferry home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="#0f1d2e" stroke="#1e3350"/>
+        <path d="M6 18h20l-3 5H9z" fill="#2dd4bf"/>
+        <rect x="11" y="11" width="10" height="6" rx="1" fill="#e6edf3"/>
+        <rect x="13" y="13" width="2" height="2" fill="#0f1d2e"/>
+        <rect x="17" y="13" width="2" height="2" fill="#0f1d2e"/>
+        <path d="M4 26.5c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1 2 1 4 1" stroke="#38bdf8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      pgferry
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#usage">Usage</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn" href="https://github.com/pgferry/pgferry" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="pill"><span class="dot"></span>Open source · MIT licensed · Single binary</span>
+      <h1>Ferry your Postgres<br>backups to <span class="grad">S3</span>.</h1>
+      <p class="lede">pgferry is a small CLI that streams compressed, encrypted Postgres backups to S3 or any S3-compatible bucket. It also handles retention, verification and restores, so you don't need a pile of shell scripts around <code>pg_dump</code>.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#install">Get started →</a>
+        <a class="btn" href="https://github.com/pgferry/pgferry" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Star on GitHub
+        </a>
+      </div>
+      <div class="install">
+        <code><span class="prompt">$</span>curl -fsSL https://pgferry.dev/install.sh | sh</code>
+        <button class="copy" data-copy="curl -fsSL https://pgferry.dev/install.sh | sh">Copy</button>
+      </div>
+    </div>
+
+    <div class="term" role="img" aria-label="Terminal showing pgferry backing up a database to S3">
+      <div class="term-bar"><span></span><span></span><span></span><em>~/infra — zsh</em></div>
+      <pre id="term-out"></pre>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap">
+    <span>Works with <b>Postgres 12 to 17</b></span>
+    <span><b>AWS S3</b> · <b>Cloudflare R2</b> · <b>MinIO</b> · <b>Backblaze B2</b> · <b>Wasabi</b></span>
+    <span>Runs on <b>Linux</b>, <b>macOS</b>, <b>Docker</b>, <b>Kubernetes</b></span>
+  </div>
+</div>
+
+<main>
+  <section id="features">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">Features</div>
+        <h2>Everything a backup tool should do.<br>Nothing it shouldn't.</h2>
+        <p class="sub">pgferry covers the jobs you would otherwise script by hand: dumping, compressing, encrypting, uploading, pruning and restoring. It follows the same defaults every time.</p>
+      </div>
+      <div class="features">
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 4v16"/></svg></div>
+          <h3>Streaming uploads</h3>
+          <p>Data goes from <code>pg_dump</code> through compression and encryption and straight into an S3 multipart upload. It never touches local disk, so a backup can be larger than the free space on your server.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <h3>Encryption built in</h3>
+          <p>Encrypts on the client with <code>age</code> before upload. Each backup gets its own data key. SSE-S3 and SSE-KMS work too if you want encryption on the bucket side as well.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></div>
+          <h3>Fast compression</h3>
+          <p>Uses multi-threaded <code>zstd</code> by default, with <code>gzip</code> and <code>lz4</code> available. You can tune the level for each job to trade CPU time against storage cost.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>Smart retention</h3>
+          <p>Grandfather-father-son policies such as "keep 7 daily, 4 weekly, 12 monthly". <code>pgferry prune</code> deletes only what the policy says to delete. Nothing else is touched.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
+          <h3>Verified restores</h3>
+          <p>Every object carries a SHA-256 checksum and a manifest. <code>pgferry verify</code> can restore into a scratch database on a schedule, so you find broken backups before you need them.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          <h3>Observable</h3>
+          <p>Logs in structured JSON and can push to a Prometheus Pushgateway. It also sends webhooks for Slack, Discord or PagerDuty when a job fails or a backup is overdue.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">How it works</div>
+        <h2>One pipe, start to finish.</h2>
+        <p class="sub">Every stage is a stream. Memory stays flat and nothing touches the disk, whether the database is 50&nbsp;MB or 5&nbsp;TB.</p>
+      </div>
+      <div class="flow">
+        <div class="step">
+          <div class="num">01</div>
+          <h4>Dump</h4>
+          <p>Runs <code>pg_dump</code> in parallel directory or custom format, with a consistent snapshot.</p>
+        </div>
+        <div class="step">
+          <div class="num">02</div>
+          <h4>Compress</h4>
+          <p>Multi-threaded zstd cuts most dumps to a fraction of their raw size.</p>
+        </div>
+        <div class="step">
+          <div class="num">03</div>
+          <h4>Encrypt</h4>
+          <p>Encrypts with an age public key. The private key never has to be on the database host.</p>
+        </div>
+        <div class="step">
+          <div class="num">04</div>
+          <h4>Upload</h4>
+          <p>Multipart upload with retries, plus a manifest recording checksums and metadata.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="usage">
+    <div class="wrap split">
+      <div>
+        <div class="eyebrow">Usage</div>
+        <h2>Learn it in a few minutes.</h2>
+        <p class="sub" style="margin-bottom:0">There are only a handful of commands. Each one prints readable output in a terminal and JSON when you pass <code>--json</code>.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span><b>Config file or flags.</b> Pass flags for one-off jobs, or check a YAML file into git for repeatable ones.</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span><b>Standard credentials.</b> Reads <code>PG*</code> env vars, <code>.pgpass</code>, and the usual AWS credential chain, including IRSA and instance roles.</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span><b>Cron-friendly.</b> Exits non-zero on failure, holds a lock so runs never overlap, and has a built-in <code>--schedule</code> daemon mode.</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span><b>Point-in-time naming.</b> Backups are keyed by database and UTC timestamp, so they sort correctly in any bucket browser.</span></li>
+        </ul>
+      </div>
+
+      <div class="tabs" data-tabs>
+        <div class="tab-list" role="tablist" aria-label="Usage examples">
+          <button role="tab" aria-selected="true" aria-controls="p-backup" id="t-backup">backup</button>
+          <button role="tab" aria-selected="false" aria-controls="p-restore" id="t-restore" tabindex="-1">restore</button>
+          <button role="tab" aria-selected="false" aria-controls="p-config" id="t-config" tabindex="-1">pgferry.yaml</button>
+          <button role="tab" aria-selected="false" aria-controls="p-docker" id="t-docker" tabindex="-1">docker</button>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="p-backup" aria-labelledby="t-backup">
+          <button class="copy" data-copy-target="code-backup">Copy</button>
+<pre id="code-backup"><span class="c"># One-off backup straight to S3</span>
+<span class="v">pgferry</span> backup \
+  --db <span class="s">"postgres://app@db.internal:5432/production"</span> \
+  --to <span class="s">s3://acme-backups/pg/</span> \
+  --compress zstd:6 \
+  --encrypt age1qz7...x4ry
+
+<span class="c"># List what's in the bucket</span>
+<span class="v">pgferry</span> list --to <span class="s">s3://acme-backups/pg/</span>
+
+<span class="c"># Apply retention (dry run first)</span>
+<span class="v">pgferry</span> prune --keep-daily 7 --keep-weekly 4 \
+  --keep-monthly 12 --dry-run</pre>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="p-restore" aria-labelledby="t-restore" hidden>
+          <button class="copy" data-copy-target="code-restore">Copy</button>
+<pre id="code-restore"><span class="c"># Restore the latest backup into a new database</span>
+<span class="v">pgferry</span> restore latest \
+  --from <span class="s">s3://acme-backups/pg/production/</span> \
+  --into <span class="s">"postgres://admin@localhost/production_restore"</span> \
+  --identity ~/.config/pgferry/key.txt \
+  --jobs 8
+
+<span class="c"># Restore a specific point in time</span>
+<span class="v">pgferry</span> restore 2026-12-10T03:00:00Z --into ...
+
+<span class="c"># Prove a backup is restorable, then throw it away</span>
+<span class="v">pgferry</span> verify latest --scratch <span class="s">"postgres://localhost/scratch"</span></pre>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="p-config" aria-labelledby="t-config" hidden>
+          <button class="copy" data-copy-target="code-config">Copy</button>
+<pre id="code-config"><span class="c"># pgferry.yaml</span>
+<span class="k">destination</span>:
+  <span class="k">url</span>: <span class="s">s3://acme-backups/pg/</span>
+  <span class="k">region</span>: <span class="s">eu-west-1</span>
+  <span class="k">storage_class</span>: <span class="s">STANDARD_IA</span>
+
+<span class="k">databases</span>:
+  - <span class="k">name</span>: <span class="s">production</span>
+    <span class="k">dsn</span>: <span class="s">${PROD_DATABASE_URL}</span>
+    <span class="k">exclude_tables</span>: [<span class="s">"audit_log_*"</span>]
+  - <span class="k">name</span>: <span class="s">analytics</span>
+    <span class="k">dsn</span>: <span class="s">${ANALYTICS_DATABASE_URL}</span>
+
+<span class="k">compression</span>: { <span class="k">algo</span>: <span class="s">zstd</span>, <span class="k">level</span>: <span class="v">6</span> }
+<span class="k">encryption</span>:  { <span class="k">recipients</span>: [<span class="s">age1qz7...x4ry</span>] }
+
+<span class="k">schedule</span>: <span class="s">"0 3 * * *"</span>
+<span class="k">retention</span>:   { <span class="k">daily</span>: <span class="v">7</span>, <span class="k">weekly</span>: <span class="v">4</span>, <span class="k">monthly</span>: <span class="v">12</span> }
+<span class="k">notify</span>:
+  <span class="k">on_failure</span>: <span class="s">${SLACK_WEBHOOK_URL}</span></pre>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="p-docker" aria-labelledby="t-docker" hidden>
+          <button class="copy" data-copy-target="code-docker">Copy</button>
+<pre id="code-docker"><span class="c"># Run as a long-lived scheduler next to your database</span>
+docker run -d --name pgferry \
+  -e PROD_DATABASE_URL \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+  -v $PWD/pgferry.yaml:/etc/pgferry.yaml:ro \
+  ghcr.io/pgferry/pgferry:latest \
+  daemon --config /etc/pgferry.yaml
+
+<span class="c"># Or as a Kubernetes CronJob: see deploy/k8s/ in the repo</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="alt">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">Install</div>
+        <h2>One static binary.</h2>
+        <p class="sub">pgferry is written in Go and has no runtime dependencies besides <code>pg_dump</code> / <code>pg_restore</code>. The Docker image includes those.</p>
+      </div>
+      <div class="install-grid">
+        <div class="install-card">
+          <h4>🐚 Install script (Linux / macOS)</h4>
+          <div class="install"><code><span class="prompt">$</span>curl -fsSL https://pgferry.dev/install.sh | sh</code><button class="copy" data-copy="curl -fsSL https://pgferry.dev/install.sh | sh">Copy</button></div>
+        </div>
+        <div class="install-card">
+          <h4>🍺 Homebrew</h4>
+          <div class="install"><code><span class="prompt">$</span>brew install pgferry/tap/pgferry</code><button class="copy" data-copy="brew install pgferry/tap/pgferry">Copy</button></div>
+        </div>
+        <div class="install-card">
+          <h4>🐳 Docker</h4>
+          <div class="install"><code><span class="prompt">$</span>docker pull ghcr.io/pgferry/pgferry:latest</code><button class="copy" data-copy="docker pull ghcr.io/pgferry/pgferry:latest">Copy</button></div>
+        </div>
+        <div class="install-card">
+          <h4>🐹 Go</h4>
+          <div class="install"><code><span class="prompt">$</span>go install github.com/pgferry/pgferry@latest</code><button class="copy" data-copy="go install github.com/pgferry/pgferry@latest">Copy</button></div>
+        </div>
+      </div>
+      <p class="center" style="color:var(--muted);margin-top:28px;font-size:.93rem">Prebuilt binaries for amd64 and arm64, with checksums and signatures, are on the <a href="https://github.com/pgferry/pgferry/releases" target="_blank" rel="noopener">releases page</a>.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">Why pgferry</div>
+        <h2>Compared with the usual options</h2>
+        <p class="sub">Tools like pgBackRest and WAL-G are excellent at continuous archiving. pgferry fills a different gap: simple, reliable logical backups to object storage.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th></th><th class="hl">pgferry</th><th>pg_dump + cron script</th><th>Managed snapshots</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Streams to S3, no local disk</td><td class="hl yes">✓</td><td class="no">Usually not</td><td class="yes">✓</td></tr>
+            <tr><td>Client-side encryption</td><td class="hl yes">✓ age</td><td class="no">DIY</td><td class="no">Provider keys</td></tr>
+            <tr><td>Retention policies</td><td class="hl yes">✓ GFS</td><td class="no">DIY</td><td class="yes">✓</td></tr>
+            <tr><td>Automated restore verification</td><td class="hl yes">✓</td><td class="no">✗</td><td class="no">✗</td></tr>
+            <tr><td>Portable across clouds</td><td class="hl yes">✓</td><td class="yes">✓</td><td class="no">✗</td></tr>
+            <tr><td>Restore a single database</td><td class="hl yes">✓</td><td class="yes">✓</td><td class="no">Whole instance</td></tr>
+            <tr><td>Cost</td><td class="hl yes">Free, MIT</td><td class="yes">Free</td><td class="no">Varies</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="alt">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">FAQ</div>
+        <h2>Questions, answered</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Does pgferry do point-in-time recovery with WAL archiving?</summary>
+          <p>No. pgferry makes logical backups with <code>pg_dump</code>, and it's meant for scheduled, portable, self-contained snapshots. If you need continuous WAL archiving and second-level recovery, use pgBackRest or WAL-G. Many teams run both.</p>
+        </details>
+        <details>
+          <summary>Which storage providers are supported?</summary>
+          <p>AWS S3 and any S3-compatible API, including Cloudflare R2, MinIO, Backblaze B2, Wasabi, DigitalOcean Spaces and Google Cloud Storage in interoperability mode. For anything that isn't AWS, set <code>endpoint</code> in the config.</p>
+        </details>
+        <details>
+          <summary>Can I back up managed databases like RDS, Cloud SQL or Supabase?</summary>
+          <p>Yes. pgferry only needs a connection string and a user who can read the data, so any Postgres you can reach with <code>pg_dump</code> works.</p>
+        </details>
+        <details>
+          <summary>What happens if the upload fails halfway?</summary>
+          <p>Each part is retried with backoff. If the job still fails, pgferry aborts the multipart upload so no partial objects are left behind. The manifest is written last, so an incomplete backup is never listed or restored.</p>
+        </details>
+        <details>
+          <summary>How do I keep the encryption key safe?</summary>
+          <p>Encryption uses an age <em>public</em> key, so the database host never needs the private key. Keep the private identity somewhere separate, such as a password manager or secrets vault, and supply it only when you restore.</p>
+        </details>
+        <details>
+          <summary>How can I contribute?</summary>
+          <p>Issues, docs fixes and pull requests are all welcome. Look for the <code>good first issue</code> label on GitHub, and read <code>CONTRIBUTING.md</code> for how to set up the dev environment and run the integration tests against a local MinIO.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="final">
+        <div class="eyebrow">Get started</div>
+        <h2>Set up your first backup now.</h2>
+        <p class="sub" style="margin:0 auto">Install it, point it at a bucket, and run <code>pgferry backup</code>. You'll have an off-site, encrypted backup in a few minutes.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#install">Install pgferry</a>
+          <a class="btn" href="https://github.com/pgferry/pgferry#readme" target="_blank" rel="noopener">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<svg class="waves" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 20 Q 50 5 100 20 T 200 20 T 300 20 T 400 20 T 500 20 T 600 20 T 700 20 T 800 20 T 900 20 T 1000 20 T 1100 20 T 1200 20" stroke="#1e3350" stroke-width="2" fill="none"/>
+</svg>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a href="#" class="logo" style="font-size:1rem">pgferry</a>
+      <div style="margin-top:6px">Open source under the MIT License. Not affiliated with the PostgreSQL Global Development Group or Amazon Web Services.</div>
+    </div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/pgferry/pgferry" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/pgferry/pgferry/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/pgferry/pgferry/issues" target="_blank" rel="noopener">Issues</a>
+      <a href="https://github.com/pgferry/pgferry/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // Copy buttons
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.dataset.copy;
+      if (!text && btn.dataset.copyTarget) {
+        var el = document.getElementById(btn.dataset.copyTarget);
+        text = el ? el.innerText : '';
+      }
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('done');
+        setTimeout(function () { btn.textContent = old; btn.classList.remove('done'); }, 1400);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else { fallback(); }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  // Tabs
+  document.querySelectorAll('[data-tabs]').forEach(function (root) {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function select(tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      tab.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(t); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length]);
+        if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length]);
+      });
+    });
+  });
+
+  // Animated terminal
+  (function () {
+    var out = document.getElementById('term-out');
+    var script = [
+      { cmd: 'pgferry backup --db $PROD_DATABASE_URL --to s3://acme-backups/pg/' },
+      { out: '<span class="t-d">→</span> connecting to <span class="t-s">db.internal:5432/production</span> (PostgreSQL 16.4)' },
+      { out: '<span class="t-d">→</span> snapshot acquired, dumping 142 tables with 4 jobs' },
+      { out: '<span class="t-d">→</span> pipeline: pg_dump <span class="t-d">|</span> zstd:6 <span class="t-d">|</span> age <span class="t-d">|</span> s3 multipart' },
+      { progress: true },
+      { out: '<span class="t-g">✓</span> uploaded <span class="t-a">production/2026-12-11T03-00-00Z.dump.zst.age</span>' },
+      { out: '  raw <span class="t-s">18.4 GB</span> → stored <span class="t-s">3.1 GB</span> <span class="t-d">(5.9×)</span> in <span class="t-s">2m 41s</span>' },
+      { out: '<span class="t-g">✓</span> manifest written · sha256 <span class="t-d">9f2c…e71a</span>' },
+      { cmd: 'pgferry prune --keep-daily 7 --keep-weekly 4' },
+      { out: '<span class="t-g">✓</span> kept 11 backups, removed 2 <span class="t-d">(freed 6.0 GB)</span>' },
+      { cmd: '' }
+    ];
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var html = '';
+    var cursor = '<span class="cursor"></span>';
+    function render(extra) { out.innerHTML = html + (extra || ''); }
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, reduce ? 0 : ms); }); }
+
+    async function typeCmd(text) {
+      var prefix = '<span class="t-p">$</span> ';
+      if (reduce) { html += prefix + text + '\n'; return; }
+      for (var i = 0; i <= text.length; i++) {
+        render(prefix + text.slice(0, i) + cursor);
+        await wait(18 + Math.random() * 30);
+      }
+      html += prefix + text + '\n';
+      await wait(350);
+    }
+    async function progress() {
+      var width = 24;
+      for (var p = 0; p <= 100; p += reduce ? 100 : 4) {
+        var filled = Math.round(width * p / 100);
+        var bar = '<span class="t-p">' + '█'.repeat(filled) + '</span><span class="t-d">' + '░'.repeat(width - filled) + '</span>';
+        render('  ' + bar + ' ' + String(p).padStart(3) + '%\n');
+        await wait(55);
+      }
+      var full = '<span class="t-p">' + '█'.repeat(width) + '</span>';
+      html += '  ' + full + ' 100%\n';
+    }
+    async function run() {
+      while (true) {
+        html = '';
+        for (var i = 0; i < script.length; i++) {
+          var s = script[i];
+          if (s.cmd !== undefined) {
+            if (s.cmd === '') { render('<span class="t-p">$</span> ' + cursor); }
+            else { await typeCmd(s.cmd); }
+          } else if (s.progress) {
+            await progress();
+          } else {
+            html += s.out + '\n';
+            render(cursor);
+            await wait(260);
+          }
+        }
+        if (reduce) return;
+        await wait(5000);
+      }
+    }
+    run();
+  })();
+</script>
+</body>
+</html>

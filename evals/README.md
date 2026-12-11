@@ -20,7 +20,7 @@ The detector was corrected once after the first run, before either set was score
 ## Run it yourself
 
 ```bash
-evals/run.sh sonnet        # needs the Claude Code CLI, signed in
+evals/run.sh sonnet        # or haiku, opus. Needs the Claude Code CLI, signed in
 node evals/score.mjs sonnet
 ```
 
@@ -34,6 +34,6 @@ node evals/detect.mjs path/to/page.html
 
 - **It does not show the pages are good.** The detector counts marks. A page can have none and still be poor, or have several for a good reason.
 - **The detector and the guide have the same author.** The detector checks for the marks the guide names, so a guided page scoring lower is partly the guide teaching to its own test.
-- **It is small.** Ten briefs, one page each way, one model. Run it twice and the numbers will move.
+- **It is small.** Ten briefs, one page each way, three Claude models. Run it twice and the numbers will move.
 - **It reads source text only.** It does not render the page, so it cannot see layout, contrast or how the page behaves on a phone.
 - **Single prompt.** The guide tells the model to ask for real material. Here it cannot ask, so that part is untested.

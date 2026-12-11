@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop Orders Dashboard</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #1f2933;
+    --muted: #6b7785;
+    --border: #e1e6eb;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --danger: #dc2626;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 20px; }
+  main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn.secondary { background: #e5e7eb; color: var(--text); }
+  .btn.secondary:hover { background: #d1d5db; }
+  .btn.danger { background: var(--danger); }
+  .btn.small { padding: 4px 8px; font-size: 12px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .stat .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .stat .value { font-size: 24px; font-weight: 600; margin-top: 6px; }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+  .panel h2 { margin: 0 0 12px; font-size: 15px; }
+  .chart { width: 100%; height: 200px; }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  input, select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+    color: var(--text);
+  }
+  input[type="search"] { flex: 1; min-width: 200px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  td.num, th.num { text-align: right; }
+  tr:hover td { background: #fafbfc; }
+  .empty { text-align: center; color: var(--muted); padding: 32px; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .status-pending   { background: #fef3c7; color: #92400e; }
+  .status-paid      { background: #dbeafe; color: #1e40af; }
+  .status-shipped   { background: #ede9fe; color: #5b21b6; }
+  .status-delivered { background: #dcfce7; color: #166534; }
+  .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+  dialog {
+    border: none;
+    border-radius: var(--radius);
+    padding: 0;
+    width: min(520px, 92vw);
+    box-shadow: 0 20px 50px rgba(0,0,0,.2);
+  }
+  dialog::backdrop { background: rgba(15,23,42,.45); }
+  .dialog-body { padding: 20px; }
+  .dialog-body h2 { margin: 0 0 14px; font-size: 17px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .field label { font-size: 12px; color: var(--muted); }
+  .field input, .field select { width: 100%; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .dialog-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .detail-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .detail-row:last-child { border-bottom: none; }
+  .muted { color: var(--muted); }
+  .error { color: var(--danger); font-size: 12px; min-height: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Orders Dashboard</h1>
+  <div class="header-actions">
+    <button class="btn" id="addBtn">+ New Order</button>
+    <button class="btn secondary" id="exportBtn">Export CSV</button>
+    <button class="btn secondary" id="resetBtn">Reset Sample Data</button>
+  </div>
+</header>
+
+<main>
+  <section class="stats">
+    <div class="stat"><div class="label">Total Orders</div><div class="value" id="statOrders">0</div></div>
+    <div class="stat"><div class="label">Revenue</div><div class="value" id="statRevenue">$0.00</div></div>
+    <div class="stat"><div class="label">Avg. Order Value</div><div class="value" id="statAvg">$0.00</div></div>
+    <div class="stat"><div class="label">Needs Action</div><div class="value" id="statPending">0</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Revenue – Last 7 Days</h2>
+    <svg class="chart" id="chart" viewBox="0 0 700 200" preserveAspectRatio="none"></svg>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search by order ID, customer, email or product…">
+      <select id="statusFilter">
+        <option value="all">All statuses</option>
+        <option value="pending">Pending</option>
+        <option value="paid">Paid</option>
+        <option value="shipped">Shipped</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th class="num">Total</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="orderRows"></tbody>
+      </table>
+      <div class="empty" id="emptyMsg" hidden>No orders match your filters.</div>
+    </div>
+  </section>
+</main>
+
+<!-- Order details dialog -->
+<dialog id="detailDialog">
+  <div class="dialog-body" id="detailContent"></div>
+</dialog>
+
+<!-- New order dialog -->
+<dialog id="addDialog">
+  <form class="dialog-body" id="addForm" novalidate>
+    <h2>New Order</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="fCustomer">Customer name</label>
+        <input id="fCustomer" name="customer" required>
+      </div>
+      <div class="field">
+        <label for="fEmail">Email</label>
+        <input id="fEmail" name="email" type="email">
+      </div>
+    </div>
+    <div class="field">
+      <label for="fProduct">Product</label>
+      <input id="fProduct" name="product" required>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="fQty">Quantity</label>
+        <input id="fQty" name="qty" type="number" min="1" step="1" value="1" required>
+      </div>
+      <div class="field">
+        <label for="fPrice">Unit price</label>
+        <input id="fPrice" name="price" type="number" min="0" step="0.01" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fStatus">Status</label>
+      <select id="fStatus" name="status">
+        <option value="pending">Pending</option>
+        <option value="paid">Paid</option>
+        <option value="shipped">Shipped</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div class="error" id="formError"></div>
+    <div class="dialog-footer">
+      <button type="button" class="btn secondary" id="cancelAdd">Cancel</button>
+      <button type="submit" class="btn">Create Order</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'shop-orders-v1';
+  const STATUSES = ['pending', 'paid', 'shipped', 'delivered', 'cancelled'];
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+  // ---------- Data ----------
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function orderTotal(o) {
+    return o.items.reduce((sum, it) => sum + it.qty * it.price, 0);
+  }
+
+  function seedOrders() {
+    const products = [
+      { name: 'Ceramic Mug', price: 14.5 },
+      { name: 'Linen Tote Bag', price: 32 },
+      { name: 'Candle Set', price: 24.99 },
+      { name: 'Wool Socks', price: 11 },
+      { name: 'Notebook A5', price: 9.75 },
+      { name: 'Desk Plant', price: 18 }
+    ];
+    const customers = [
+      ['Ava Thompson', 'ava@example.com'],
+      ['Liam Chen', 'liam@example.com'],
+      ['Mia Garcia', 'mia@example.com'],
+      ['Noah Patel', 'noah@example.com'],
+      ['Emma Johnson', 'emma@example.com']
+    ];
+    const statusPool = ['pending', 'paid', 'shipped', 'delivered', 'delivered', 'cancelled'];
+    const orders = [];
+    const now = Date.now();
+    for (let i = 0; i < 18; i++) {
+      const [name, email] = customers[i % customers.length];
+      const p = products[(i * 3) % products.length];
+      const qty = (i % 3) + 1;
+      const daysAgo = Math.floor(Math.random() * 10);
+      orders.push({
+        id: 1001 + i,
+        date: new Date(now - daysAgo * 86400000 - Math.random() * 43200000).toISOString(),
+        customer: name,
+        email,
+        items: [{ name: p.name, qty, price: p.price }],
+        status: statusPool[i % statusPool.length]
+      });
+    }
+    return orders;
+  }
+
+  function loadOrders() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { /* ignore corrupt data */ }
+    const seeded = seedOrders();
+    saveOrders(seeded);
+    return seeded;
+  }
+
+  function saveOrders(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  let orders = loadOrders();
+
+  // ---------- Stats ----------
+  function renderStats() {
+    const active = orders.filter(o => o.status !== 'cancelled');
+    const revenue = active.reduce((s, o) => s + orderTotal(o), 0);
+    const avg = active.length ? revenue / active.length : 0;
+    const pending = orders.filter(o => o.status === 'pending' || o.status === 'paid').length;
+
+    document.getElementById('statOrders').textContent = orders.length;
+    document.getElementById('statRevenue').textContent = money.format(revenue);
+    document.getElementById('statAvg').textContent = money.format(avg);
+    document.getElementById('statPending').textContent = pending;
+  }
+
+  // ---------- Chart ----------
+  function renderChart() {
+    const svg = document.getElementById('chart');
+    const W = 700, H = 200, padTop = 16, padBottom = 28;
+    const days = [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      days.push({ label: d.toLocaleDateString('en-US', { weekday: 'short' }), start: d.getTime(), total: 0 });
+    }
+    orders.forEach(o => {
+      if (o.status === 'cancelled') return;
+      const t = new Date(o.date).getTime();
+      const day = days.find((d, idx) => t >= d.start && t < (days[idx + 1]?.start ?? Infinity));
+      if (day) day.total += orderTotal(o);
+    });
+
+    const max = Math.max(1, ...days.map(d => d.total));
+    const slot = W / days.length;
+    const barW = slot * 0.55;
+    const chartH = H - padTop - padBottom;
+
+    let html = '';
+    // baseline
+    html += `<line x1="0" y1="${H - padBottom}" x2="${W}" y2="${H - padBottom}" stroke="#e1e6eb" />`;
+    days.forEach((d, i) => {
+      const h = (d.total / max) * chartH;
+      const x = i * slot + (slot - barW) / 2;
+      const y = H - padBottom - h;
+      html += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="#2563eb" opacity="0.85">
+                 <title>${esc(d.label)}: ${esc(money.format(d.total))}</title></rect>`;
+      html += `<text x="${i * slot + slot / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#6b7785">${esc(d.label)}</text>`;
+    });
+    svg.innerHTML = html;
+  }
+
+  // ---------- Table ----------
+  function filteredOrders() {
+    const q = document.getElementById('search').value.trim().toLowerCase();
+    const status = document.getElementById('statusFilter').value;
+    return orders
+      .filter(o => status === 'all' || o.status === status)
+      .filter(o => {
+        if (!q) return true;
+        const hay = [
+          'ORD-' + o.id, o.customer, o.email, ...o.items.map(i => i.name)
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      })
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+  }
+
+  function renderTable() {
+    const list = filteredOrders();
+    const tbody = document.getElementById('orderRows');
+    document.getElementById('emptyMsg').hidden = list.length > 0;
+
+    tbody.innerHTML = list.map(o => {
+      const itemsText = o.items.map(i => `${i.qty} × ${i.name}`).join(', ');
+      const date = new Date(o.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      return `
+        <tr>
+          <td><strong>ORD-${o.id}</strong></td>
+          <td>${esc(date)}</td>
+          <td>${esc(o.customer)}<div class="muted">${esc(o.email)}</div></td>
+          <td>${esc(itemsText)}</td>
+          <td class="num">${esc(money.format(orderTotal(o)))}</td>
+          <td>
+            <select data-action="status" data-id="${o.id}" class="status-select">
+              ${STATUSES.map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}
+            </select>
+          </td>
+          <td>
+            <button class="btn small secondary" data-action="view" data-id="${o.id}">View</button>
+            <button class="btn small danger" data-action="delete" data-id="${o.id}">Delete</button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function render() {
+    renderStats();
+    renderChart();
+    renderTable();
+  }
+
+  // ---------- Events ----------
+  document.getElementById('search').addEventListener('input', renderTable);
+  document.getElementById('statusFilter').addEventListener('change', renderTable);
+
+  document.getElementById('orderRows').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const id = Number(btn.dataset.id);
+    const order = orders.find(o => o.id === id);
+    if (!order) return;
+
+    if (btn.dataset.action === 'view') showDetails(order);
+    if (btn.dataset.action === 'delete') {
+      if (confirm(`Delete ORD-${id}? This cannot be undone.`)) {
+        orders = orders.filter(o => o.id !== id);
+        saveOrders(orders);
+        render();
+      }
+    }
+  });
+
+  document.getElementById('orderRows').addEventListener('change', e => {
+    const sel = e.target.closest('select[data-action="status"]');
+    if (!sel) return;
+    const order = orders.find(o => o.id === Number(sel.dataset.id));
+    if (!order) return;
+    order.status = sel.value;
+    saveOrders(orders);
+    render();
+  });
+
+  // Details dialog
+  function showDetails(o) {
+    const itemsHtml = o.items.map(i => `
+      <div class="detail-row">
+        <span>${esc(i.qty)} × ${esc(i.name)} @ ${esc(money.format(i.price))}</span>
+        <span>${esc(money.format(i.qty * i.price))}</span>
+      </div>`).join('');
+    document.getElementById('detailContent').innerHTML = `
+      <h2>ORD-${esc(o.id)}</h2>
+      <div class="detail-row"><span class="muted">Customer</span><span>${esc(o.customer)}</span></div>
+      <div class="detail-row"><span class="muted">Email</span><span>${esc(o.email)}</span></div>
+      <div class="detail-row"><span class="muted">Date</span><span>${esc(new Date(o.date).toLocaleString('en-US'))}</span></div>
+      <div class="detail-row"><span class="muted">Status</span><span><span class="badge status-${esc(o.status)}">${esc(o.status)}</span></span></div>
+      <h2 style="margin-top:18px">Items</h2>
+      ${itemsHtml}
+      <div class="detail-row" style="font-weight:600"><span>Total</span><span>${esc(money.format(orderTotal(o)))}</span></div>
+      <div class="dialog-footer"><button class="btn secondary" id="closeDetail">Close</button></div>`;
+    document.getElementById('detailDialog').showModal();
+    document.getElementById('closeDetail').onclick = () => document.getElementById('detailDialog').close();
+  }
+
+  // Add order dialog
+  const addDialog = document.getElementById('addDialog');
+  const addForm = document.getElementById('addForm');
+  document.getElementById('addBtn').addEventListener('click', () => {
+    addForm.reset();
+    document.getElementById('formError').textContent = '';
+    addDialog.showModal();
+  });
+  document.getElementById('cancelAdd').addEventListener('click', () => addDialog.close());
+
+  addForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(addForm);
+    const customer = String(f.get('customer') || '').trim();
+    const email = String(f.get('email') || '').trim();
+    const product = String(f.get('product') || '').trim();
+    const qty = parseInt(f.get('qty'), 10);
+    const price = parseFloat(f.get('price'));
+    const status = String(f.get('status'));
+    const err = document.getElementById('formError');
+
+    if (!customer) return err.textContent = 'Customer name is required.';
+    if (!product) return err.textContent = 'Product is required.';
+    if (!Number.isInteger(qty) || qty < 1) return err.textContent = 'Quantity must be at least 1.';
+    if (isNaN(price) || price < 0) return err.textContent = 'Price must be a valid amount.';
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) return err.textContent = 'Email looks invalid.';
+
+    const nextId = orders.length ? Math.max(...orders.map(o => o.id)) + 1 : 1001;
+    orders.push({
+      id: nextId,
+      date: new Date().toISOString(),
+      customer,
+      email,
+      items: [{ name: product, qty, price }],
+      status
+    });
+    saveOrders(orders);
+    addDialog.close();
+    render();
+  });
+
+  // CSV export
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const rows = [['Order', 'Date', 'Customer', 'Email', 'Items', 'Total', 'Status']];
+    filteredOrders().forEach(o => {
+      rows.push([
+        'ORD-' + o.id,
+        new Date(o.date).toISOString(),
+        o.customer,
+        o.email,
+        o.items.map(i => `${i.qty} x ${i.name}`).join('; '),
+        orderTotal(o).toFixed(2),
+        o.status
+      ]);
+    });
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Reset
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (confirm('Replace all current orders with fresh sample data?')) {
+      orders = seedOrders();
+      saveOrders(orders);
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ferncliff Cycle Works | Neighbourhood Bike Repair</title>
+  <meta name="description" content="Friendly, honest bike repairs in the heart of the neighbourhood. Puncture fixes, servicing, gears, brakes and more. Walk-ins welcome.">
+  <style>
+    :root {
+      --green: #1f5c4a;
+      --green-dark: #163f33;
+      --orange: #e8742c;
+      --orange-dark: #c95f1d;
+      --cream: #fbf7f0;
+      --white: #ffffff;
+      --ink: #1d2320;
+      --muted: #5d6662;
+      --line: #e6e0d4;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(20, 30, 25, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img, svg { display: block; max-width: 100%; }
+
+    a { color: var(--green); }
+
+    .container {
+      width: min(1100px, 92%);
+      margin: 0 auto;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    h2 {
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-intro {
+      color: var(--muted);
+      max-width: 620px;
+      margin-bottom: 2.5rem;
+    }
+
+    section { padding: 5rem 0; }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--orange-dark);
+      margin-bottom: 0.6rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.85rem 1.6rem;
+      border-radius: 999px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 2px solid transparent;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: var(--orange);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: var(--orange-dark); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--white);
+      border-color: var(--white);
+    }
+    .btn-ghost:hover { background: var(--white); color: var(--green); }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(251, 247, 240, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--green-dark);
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--green);
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.8rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover { color: var(--orange-dark); }
+
+    .nav-cta {
+      background: var(--green);
+      color: var(--white) !important;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+    }
+
+    .nav-cta:hover { background: var(--green-dark); }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.4rem;
+    }
+
+    .menu-toggle span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--ink);
+      margin: 5px 0;
+      transition: 0.2s;
+    }
+
+    /* Hero */
+    .hero {
+      background:
+        linear-gradient(135deg, rgba(31, 92, 74, 0.96), rgba(22, 63, 51, 0.92)),
+        var(--green);
+      color: var(--white);
+      padding: 6rem 0 5.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -120px;
+      bottom: -120px;
+      width: 420px;
+      height: 420px;
+      border: 26px solid rgba(232, 116, 44, 0.25);
+      border-radius: 50%;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 3rem;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 span { color: #ffb37a; }
+
+    .hero p.lead {
+      font-size: 1.15rem;
+      opacity: 0.92;
+      max-width: 520px;
+      margin-bottom: 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-card {
+      background: var(--white);
+      color: var(--ink);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      color: var(--green-dark);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22a06b;
+      box-shadow: 0 0 0 4px rgba(34, 160, 107, 0.2);
+    }
+
+    .dot.closed {
+      background: #c0392b;
+      box-shadow: 0 0 0 4px rgba(192, 57, 43, 0.15);
+    }
+
+    .hero-card ul {
+      list-style: none;
+      font-size: 0.95rem;
+    }
+
+    .hero-card li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-card li:last-child { border-bottom: none; }
+
+    .hero-card li strong { color: var(--muted); font-weight: 600; }
+
+    /* Services */
+    .services { background: var(--white); }
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .service-card {
+      background: var(--cream);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.8rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--green);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      margin-bottom: 1.1rem;
+      font-size: 1.4rem;
+    }
+
+    .service-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .service-card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+    }
+
+    .price {
+      font-weight: 800;
+      color: var(--orange-dark);
+      font-size: 1.05rem;
+    }
+
+    /* Pricing table */
+    .prices { background: var(--cream); }
+
+    .price-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .price-table th,
+    .price-table td {
+      text-align: left;
+      padding: 1rem 1.4rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .price-table th {
+      background: var(--green);
+      color: var(--white);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .price-table td:last-child,
+    .price-table th:last-child {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .price-table tr:last-child td { border-bottom: none; }
+
+    .price-table td small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .price-note {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* About */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .about-visual {
+      background: linear-gradient(160deg, var(--orange), var(--orange-dark));
+      border-radius: 24px;
+      aspect-ratio: 4 / 3;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .about-visual .big {
+      font-size: 4.5rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .about-visual .caption {
+      font-weight: 600;
+      margin-top: 0.5rem;
+      opacity: 0.95;
+    }
+
+    .about-text p {
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.8rem;
+    }
+
+    .stat {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.6rem;
+      color: var(--green);
+    }
+
+    .stat span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Reviews */
+    .reviews { background: var(--white); }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .review {
+      background: var(--cream);
+      border-radius: var(--radius);
+      padding: 1.8rem;
+      border-left: 4px solid var(--orange);
+    }
+
+    .stars {
+      color: var(--orange);
+      letter-spacing: 2px;
+      margin-bottom: 0.7rem;
+      font-size: 1.05rem;
+    }
+
+    .review p {
+      font-style: italic;
+      margin-bottom: 1rem;
+      color: var(--ink);
+    }
+
+    .review cite {
+      font-style: normal;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Booking */
+    .booking { background: var(--green-dark); color: var(--white); }
+
+    .booking .section-intro { color: rgba(255, 255, 255, 0.78); }
+
+    .booking-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .booking-info p {
+      opacity: 0.85;
+      margin-bottom: 1rem;
+    }
+
+    .booking-info ul {
+      list-style: none;
+      margin-top: 1.5rem;
+    }
+
+    .booking-info li {
+      padding-left: 1.6rem;
+      position: relative;
+      margin-bottom: 0.7rem;
+      opacity: 0.9;
+    }
+
+    .booking-info li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #ffb37a;
+      font-weight: 800;
+    }
+
+    form.booking-form {
+      background: var(--white);
+      color: var(--ink);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 0.35rem;
+      color: var(--green-dark);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      font: inherit;
+      padding: 0.75rem 0.9rem;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--cream);
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(31, 92, 74, 0.18);
+      background: var(--white);
+    }
+
+    .field textarea { min-height: 90px; resize: vertical; }
+
+    form.booking-form .btn-primary {
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+
+    .form-message {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      background: #e3f5ec;
+      color: #145c3c;
+      font-weight: 600;
+      display: none;
+    }
+
+    .form-message.show { display: block; }
+
+    .form-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.8rem;
+      text-align: center;
+    }
+
+    /* Visit */
+    .visit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: stretch;
+    }
+
+    .hours-card,
+    .address-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 2rem;
+    }
+
+    .hours-card h3,
+    .address-card h3 {
+      margin-bottom: 1rem;
+      color: var(--green-dark);
+    }
+
+    .hours-card table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .hours-card td {
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hours-card td:last-child {
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .hours-card tr:last-child td { border-bottom: none; }
+
+    .hours-card tr.today td {
+      color: var(--orange-dark);
+      font-weight: 800;
+    }
+
+    .address-card p { margin-bottom: 0.7rem; color: var(--muted); }
+
+    .address-card .contact-line {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .map-placeholder {
+      margin-top: 1.2rem;
+      height: 160px;
+      border-radius: 12px;
+      background:
+        repeating-linear-gradient(45deg, #ece6d9 0 12px, #e2dbca 12px 24px);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px dashed #cfc6b0;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--ink);
+      color: rgba(255, 255, 255, 0.75);
+      padding: 3rem 0 2rem;
+      font-size: 0.92rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    footer h4 {
+      color: var(--white);
+      margin-bottom: 0.8rem;
+      font-size: 1rem;
+    }
+
+    footer ul { list-style: none; }
+    footer li { margin-bottom: 0.4rem; }
+
+    footer a {
+      color: rgba(255, 255, 255, 0.75);
+      text-decoration: none;
+    }
+
+    footer a:hover { color: var(--white); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 1.5rem;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .about-grid,
+      .booking-grid,
+      .visit-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      section { padding: 3.8rem 0; }
+
+      .menu-toggle { display: block; }
+
+      .nav-links {
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        background: var(--cream);
+        flex-direction: column;
+        padding: 1.2rem 0 1.6rem;
+        border-bottom: 1px solid var(--line);
+        display: none;
+      }
+
+      .nav-links.open { display: flex; }
+
+      .form-row { grid-template-columns: 1fr; }
+
+      .stats { grid-template-columns: 1fr; }
+
+      .footer-grid { grid-template-columns: 1fr; }
+
+      .hero { padding: 4rem 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="#top" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+            <circle cx="6" cy="16" r="4"/>
+            <circle cx="18" cy="16" r="4"/>
+            <path d="M6 16l4-8h6l2 8M10 8l2 8h6"/>
+          </svg>
+        </span>
+        Ferncliff Cycle Works
+      </a>
+
+      <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false" id="menuToggle">
+        <span></span><span></span><span></span>
+      </button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#prices">Prices</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#visit">Visit</a></li>
+        <li><a href="#booking" class="nav-cta">Book a repair</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow" style="color:#ffb37a">Local. Honest. Fast.</span>
+          <h1>Your neighbourhood bike shop, <span>back on the road</span>.</h1>
+          <p class="lead">Puncture fixes while you wait, full servicing, gear and brake tune-ups, and wheel truing from people who ride the same streets you do. Walk-ins welcome.</p>
+          <div class="hero-actions">
+            <a href="#booking" class="btn btn-primary">Book a repair</a>
+            <a href="#prices" class="btn btn-ghost">See prices</a>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Opening status">
+          <h3>Visit us today</h3>
+          <div class="status">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">Checking hours…</span>
+          </div>
+          <ul>
+            <li><strong>Mon – Fri</strong> 8:00 – 18:30</li>
+            <li><strong>Saturday</strong> 9:00 – 17:00</li>
+            <li><strong>Sunday</strong> 10:00 – 14:00</li>
+          </ul>
+          <p style="margin-top:1rem;font-size:0.88rem;color:var(--muted)">Walk-ins welcome. Booking recommended for servicing.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section class="services" id="services">
+      <div class="container">
+        <span class="eyebrow">What we do</span>
+        <h2>Repairs for every kind of ride</h2>
+        <p class="section-intro">Whether it's a city commuter, a battered hand-me-down, or a race bike that needs to be perfect, we'll look after it properly.</p>
+
+        <div class="service-grid">
+          <article class="service-card">
+            <div class="icon" aria-hidden="true">🛞</div>
+            <h3>Puncture repair</h3>
+            <p>Quick, clean patches or tube replacement. Usually done in under 15 minutes.</p>
+            <span class="price">from £8</span>
+          </article>
+
+          <article class="service-card">
+            <div class="icon" aria-hidden="true">🔧</div>
+            <h3>Full service</h3>
+            <p>Strip, clean, lube and adjust every part. Your bike will feel brand new.</p>
+            <span class="price">from £65</span>
+          </article>
+
+          <article class="service-card">
+            <div class="icon" aria-hidden="true">⚙️</div>
+            <h3>Gears &amp; brakes</h3>
+            <p>Precise indexing, cable replacement, hydraulic bleeds and pad swaps.</p>
+            <span class="price">from £18</span>
+          </article>
+
+          <article class="service-card">
+            <div class="icon" aria-hidden="true">◎</div>
+            <h3>Wheel truing</h3>
+            <p>Wobbles and rim rub fixed by hand. Spoke replacement and rebuilds available.</p>
+            <span class="price">from £20</span>
+          </article>
+
+          <article class="service-card">
+            <div class="icon" aria-hidden="true">🔗</div>
+            <h3>Chain &amp; cassette</h3>
+            <p>Chain replacement, drivetrain cleaning and cassette swaps to stop skipping.</p>
+            <span class="price">from £15</span>
+          </article>
+
+          <article class="service-card">
+            <div class="icon" aria-hidden="true">🚲</div>
+            <h3>Second-hand checks</h3>
+            <p>Thinking of buying used? We'll inspect it top to bottom before you hand over the cash.</p>
+            <span class="price">£25</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prices -->
+    <section class="prices" id="prices">
+      <div class="container">
+        <span class="eyebrow">Transparent pricing</span>
+        <h2>Know what you'll pay</h2>
+        <p class="section-intro">No surprises. We'll always tell you the cost before any work begins, and you're never charged for work you didn't approve.</p>
+
+        <table class="price-table">
+          <thead>
+            <tr>
+              <th scope="col">Job</th>
+              <th scope="col">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Puncture repair<small>Patch or tube swap, labour included</small></td>
+              <td>£8 – £12</td>
+            </tr>
+            <tr>
+              <td>Basic tune-up<small>Brakes, gears, tyre pressure and safety check</small></td>
+              <td>£45</td>
+            </tr>
+            <tr>
+              <td>Full service<small>Complete strip, clean, lube and adjust</small></td>
+              <td>£65 – £90</td>
+            </tr>
+            <tr>
+              <td>Brake pad replacement<small>Per wheel, parts extra</small></td>
+              <td>£12</td>
+            </tr>
+            <tr>
+              <td>Gear cable and housing<small>Per cable, parts extra</small></td>
+              <td>£18</td>
+            </tr>
+            <tr>
+              <td>Wheel true<small>Per wheel</small></td>
+              <td>£20</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="price-note">Parts are charged at cost plus nothing extra. Ask us for a written quote before any job.</p>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="about" id="about">
+      <div class="container about-grid">
+        <div class="about-visual" aria-hidden="true">
+          <div>
+            <div class="big">12+</div>
+            <div class="caption">Years fixing bikes on this street</div>
+          </div>
+        </div>
+
+        <div class="about-text">
+          <span class="eyebrow">About us</span>
+          <h2>Built by riders, for riders</h2>
+          <p>Ferncliff Cycle Works started in a single rented garage with two workstands and a borrowed compressor. Today we're still the same kind of shop: a small team that actually rides, commutes and races, and treats every bike like it's our own.</p>
+          <p>We'd rather fix the thing that's actually broken than sell you something you don't need. If your bike is fine, we'll tell you so.</p>
+
+          <div class="stats">
+            <div class="stat"><strong>6,000+</strong><span>Bikes serviced</span></div>
+            <div class="stat"><strong>4.9★</strong><span>Average rating</span></div>
+            <div class="stat"><strong>90 days</strong><span>Warranty on labour</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reviews -->
+    <section class="reviews" id="reviews">
+      <div class="container">
+        <span class="eyebrow">Happy riders</span>
+        <h2>What the neighbourhood says</h2>
+        <p class="section-intro">We're proud of the reviews, but the real proof is the riders who keep coming back.</p>
+
+        <div class="review-grid">
+          <figure class="review">
+            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <p>"Dropped my commuter off with a squeaky chain and a dodgy front brake. Picked it up an hour later and it rides like a dream. Fair price, too."</p>
+            <cite>— Priya, Canal Street</cite>
+          </figure>
+
+          <figure class="review">
+            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <p>"They talked me out of an expensive upgrade I didn't need. That's rare. I'll be bringing every bike I own here from now on."</p>
+            <cite>— Tom, Bramley Road</cite>
+          </figure>
+
+          <figure class="review">
+            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <p>"Fixed a buckled wheel on my kid's bike same day, no fuss. Lovely people and they let the kids sit on the stools and watch."</p>
+            <cite>— Amara, Ferncliff Park</cite>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Booking -->
+    <section class="booking" id="booking">
+      <div class="container booking-grid">
+        <div class="booking-info">
+          <span class="eyebrow" style="color:#ffb37a">Book online</span>
+          <h2>Book your repair</h2>
+          <p class="section-intro" style="margin-bottom:1.2rem">Pick a time that suits you. Puncture fixes and small jobs can always be done as walk-ins.</p>
+          <p>Booking ahead means we can have your parts ready and your bike waiting when you arrive.</p>
+          <ul>
+            <li>Free bike check with every booking</li>
+            <li>Written quote before work starts</li>
+            <li>Collect the same day for most jobs</li>
+            <li>Loan bike available for full services</li>
+          </ul>
+        </div>
+
+        <form class="booking-form" id="bookingForm" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="name">Your name</label>
+              <input type="text" id="name" name="name" placeholder="Jamie Smith" required>
+            </div>
+            <div class="field">
+              <label for="phone">Phone number</label>
+              <input type="tel" id="phone" name="phone" placeholder="07700 900000" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="service">Service needed</label>
+              <select id="service" name="service" required>
+                <option value="">Choose a service…</option>
+                <option>Puncture repair</option>
+                <option>Basic tune-up</option>
+                <option>Full service</option>
+                <option>Gears &amp; brakes</option>
+                <option>Wheel truing</option>
+                <option>Chain &amp; cassette</option>
+                <option>Second-hand check</option>
+                <option>Something else</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="date">Preferred date</label>
+              <input type="date" id="date" name="date" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="notes">Anything we should know? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+            <textarea id="notes" name="notes" placeholder="e.g. Brakes squeal when wet, gears skip on the big sprocket…"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Request booking</button>
+
+          <div class="form-message" id="formMessage" role="status" aria-live="polite"></div>
+          <p class="form-note">We'll confirm your booking by phone or email within one working day.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Visit -->
+    <section class="visit" id="visit">
+      <div class="container">
+        <span class="eyebrow">Find us</span>
+        <h2>Visit the workshop</h2>
+        <p class="section-intro">Right on the high street, next to the bus stop, with bike racks out front and a kettle always on.</p>
+
+        <div class="visit-grid">
+          <div class="hours-card">
+            <h3>Opening hours</h3>
+            <table>
+              <tbody>
+                <tr data-day="1"><td>Monday</td><td>8:00 – 18:30</td></tr>
+                <tr data-day="2"><td>Tuesday</td><td>8:00 – 18:30</td></tr>
+                <tr data-day="3"><td>Wednesday</td><td>8:00 – 18:30</td></tr>
+                <tr data-day="4"><td>Thursday</td><td>8:00 – 18:30</td></tr>
+                <tr data-day="5"><td>Friday</td><td>8:00 – 18:30</td></tr>
+                <tr data-day="6"><td>Saturday</td><td>9:00 – 17:00</td></tr>
+                <tr data-day="0"><td>Sunday</td><td>10:00 – 14:00</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="address-card">
+            <h3>Address &amp; contact</h3>
+            <p>14 Ferncliff High Street<br>Ferncliff, FC3 8QA</p>
+            <p class="contact-line">📞 <a href="tel:+441onetwothree" style="text-decoration:none">01234 567890</a></p>
+            <p class="contact-line">✉️ <a href="mailto:hello@ferncliffcycles.example" style="text-decoration:none">hello@ferncliffcycles.example</a></p>
+            <p style="margin-top:0.8rem">Step-free access. Bike parking outside. Two minutes from Ferncliff station.</p>
+            <div class="map-placeholder" role="img" aria-label="Map placeholder">Map of 14 Ferncliff High Street</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>Ferncliff Cycle Works</h4>
+          <p>Honest bike repairs for the whole neighbourhood. Walk-ins welcome, booking recommended.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#prices">Prices</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#reviews">Reviews</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Get in touch</h4>
+          <ul>
+            <li><a href="#booking">Book a repair</a></li>
+            <li><a href="#visit">Opening hours</a></li>
+            <li><a href="mailto:hello@ferncliffcycles.example">Email us</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        © <span id="year"></span> Ferncliff Cycle Works. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+
+    menuToggle.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Opening status
+    const schedule = {
+      0: [10, 14],
+      1: [8, 18.5],
+      2: [8, 18.5],
+      3: [8, 18.5],
+      4: [8, 18.5],
+      5: [8, 18.5],
+      6: [9, 17]
+    };
+
+    function updateStatus() {
+      const now = new Date();
+      const day = now.getDay();
+      const hour = now.getHours() + now.getMinutes() / 60;
+      const [open, close] = schedule[day];
+
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+
+      if (hour >= open && hour < close) {
+        const closeLabel = close % 1 === 0.5 ? '6:30pm' : (close > 12 ? (close - 12) + 'pm' : close + 'am');
+        dot.classList.remove('closed');
+        text.textContent = 'Open now · until ' + closeLabel;
+      } else {
+        dot.classList.add('closed');
+        text.textContent = 'Closed right now · check hours below';
+      }
+
+      // Highlight today's row in the hours table
+      document.querySelectorAll('.hours-card tr').forEach(row => {
+        row.classList.toggle('today', Number(row.dataset.day) === day);
+      });
+    }
+
+    updateStatus();
+    setInterval(updateStatus, 60000);
+
+    // Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Booking form (front-end only)
+    const form = document.getElementById('bookingForm');
+    const message = document.getElementById('formMessage');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const required = form.querySelectorAll('[required]');
+      let valid = true;
+
+      required.forEach(field => {
+        const filled = field.value.trim() !== '';
+        field.style.borderColor = filled ? '' : '#c0392b';
+        if (!filled) valid = false;
+      });
+
+      if (!valid) {
+        message.style.background = '#fdecea';
+        message.style.color = '#8a1f14';
+        message.textContent = 'Please fill in the highlighted fields.';
+        message.classList.add('show');
+        return;
+      }
+
+      const name = document.getElementById('name').value.trim().split(' ')[0];
+      message.style.background = '';
+      message.style.color = '';
+      message.textContent = `Thanks, ${name}! Your booking request has been received. We'll be in touch shortly to confirm.`;
+      message.classList.add('show');
+      form.reset();
+    });
+
+    // Clear error highlight on input
+    form.querySelectorAll('[required]').forEach(field => {
+      field.addEventListener('input', () => {
+        field.style.borderColor = '';
+      });
+    });
+
+    // Prevent booking dates in the past
+    document.getElementById('date').min = new Date().toISOString().split('T')[0];
+  </script>
+
+</body>
+</html>

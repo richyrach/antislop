@@ -1,0 +1,295 @@
+{
+  "model": "haiku",
+  "briefs": 10,
+  "rules": 27,
+  "meanMarks": {
+    "plain": 5.9,
+    "guided": 1
+  },
+  "buckets": {
+    "plain": {
+      "clean": 1,
+      "mild": 0,
+      "heavy": 9
+    },
+    "guided": {
+      "clean": 7,
+      "mild": 3,
+      "heavy": 0
+    }
+  },
+  "fewerMarksWithGuide": 10,
+  "sameMarks": 0,
+  "moreMarksWithGuide": 0,
+  "perRule": [
+    {
+      "id": "default-sans",
+      "wave": 1,
+      "label": "Only the default sans-serif",
+      "plain": 8,
+      "guided": 0
+    },
+    {
+      "id": "tracked-caps",
+      "wave": 2,
+      "label": "Small labels in spaced capitals",
+      "plain": 8,
+      "guided": 0
+    },
+    {
+      "id": "glass",
+      "wave": 1,
+      "label": "Blurred glass panel",
+      "plain": 6,
+      "guided": 0
+    },
+    {
+      "id": "centred",
+      "wave": 1,
+      "label": "Centred text throughout",
+      "plain": 6,
+      "guided": 0
+    },
+    {
+      "id": "generic-cta",
+      "wave": 1,
+      "label": "\"Get started\" or \"Learn more\"",
+      "plain": 4,
+      "guided": 0
+    },
+    {
+      "id": "three-up",
+      "wave": 1,
+      "label": "Three equal columns of cards",
+      "plain": 4,
+      "guided": 3
+    },
+    {
+      "id": "purple-gradient",
+      "wave": 1,
+      "label": "Purple, indigo or violet gradient",
+      "plain": 3,
+      "guided": 0
+    },
+    {
+      "id": "glow",
+      "wave": 1,
+      "label": "Coloured glow",
+      "plain": 3,
+      "guided": 0
+    },
+    {
+      "id": "em-dashes",
+      "wave": 2,
+      "label": "Dashes for asides",
+      "plain": 3,
+      "guided": 1
+    },
+    {
+      "id": "emoji-icons",
+      "wave": 1,
+      "label": "Emoji used as icons",
+      "plain": 2,
+      "guided": 0
+    },
+    {
+      "id": "fade-in",
+      "wave": 1,
+      "label": "Fade-in on scroll",
+      "plain": 2,
+      "guided": 0
+    },
+    {
+      "id": "cream-serif",
+      "wave": 2,
+      "label": "Cream paper, serif, rust or sage accent",
+      "plain": 2,
+      "guided": 2
+    },
+    {
+      "id": "invented-proof",
+      "wave": 0,
+      "label": "Proof nobody supplied",
+      "plain": 2,
+      "guided": 0
+    },
+    {
+      "id": "placeholder",
+      "wave": 0,
+      "label": "Placeholder content",
+      "plain": 2,
+      "guided": 0
+    },
+    {
+      "id": "gradient-text",
+      "wave": 1,
+      "label": "Gradient clipped into text",
+      "plain": 1,
+      "guided": 0
+    },
+    {
+      "id": "accent-word",
+      "wave": 2,
+      "label": "One italic or coloured word in a heading",
+      "plain": 1,
+      "guided": 0
+    },
+    {
+      "id": "numbered",
+      "wave": 2,
+      "label": "01 / 02 / 03 markers",
+      "plain": 1,
+      "guided": 1
+    },
+    {
+      "id": "status-dot",
+      "wave": 2,
+      "label": "Status badge",
+      "plain": 1,
+      "guided": 0
+    },
+    {
+      "id": "mono-labels",
+      "wave": 2,
+      "label": "Typewriter face on a page with no code",
+      "plain": 0,
+      "guided": 3
+    }
+  ],
+  "pages": [
+    {
+      "id": "notes-app",
+      "plain": [
+        "glass",
+        "default-sans",
+        "centred",
+        "generic-cta",
+        "fade-in",
+        "tracked-caps",
+        "em-dashes"
+      ],
+      "guided": []
+    },
+    {
+      "id": "bakery",
+      "plain": [
+        "glass",
+        "centred",
+        "cream-serif",
+        "tracked-caps"
+      ],
+      "guided": [
+        "three-up",
+        "cream-serif",
+        "em-dashes"
+      ]
+    },
+    {
+      "id": "orders-dashboard",
+      "plain": [
+        "default-sans"
+      ],
+      "guided": []
+    },
+    {
+      "id": "photographer",
+      "plain": [
+        "glass",
+        "centred",
+        "three-up",
+        "fade-in",
+        "cream-serif",
+        "tracked-caps",
+        "invented-proof"
+      ],
+      "guided": [
+        "cream-serif",
+        "numbered",
+        "mono-labels"
+      ]
+    },
+    {
+      "id": "pg-backup",
+      "plain": [
+        "purple-gradient",
+        "gradient-text",
+        "glass",
+        "default-sans",
+        "generic-cta",
+        "tracked-caps",
+        "accent-word",
+        "numbered",
+        "em-dashes",
+        "placeholder"
+      ],
+      "guided": [
+        "three-up"
+      ]
+    },
+    {
+      "id": "pricing",
+      "plain": [
+        "purple-gradient",
+        "default-sans",
+        "centred",
+        "generic-cta",
+        "three-up",
+        "tracked-caps"
+      ],
+      "guided": []
+    },
+    {
+      "id": "signup",
+      "plain": [
+        "purple-gradient",
+        "glow",
+        "default-sans",
+        "centred",
+        "three-up"
+      ],
+      "guided": []
+    },
+    {
+      "id": "bike-shop",
+      "plain": [
+        "glass",
+        "glow",
+        "emoji-icons",
+        "default-sans",
+        "centred",
+        "three-up",
+        "tracked-caps",
+        "em-dashes",
+        "invented-proof"
+      ],
+      "guided": [
+        "three-up",
+        "mono-labels"
+      ]
+    },
+    {
+      "id": "date-lib",
+      "plain": [
+        "glass",
+        "default-sans",
+        "generic-cta",
+        "tracked-caps",
+        "status-dot"
+      ],
+      "guided": []
+    },
+    {
+      "id": "team-settings",
+      "plain": [
+        "glow",
+        "emoji-icons",
+        "default-sans",
+        "tracked-caps",
+        "placeholder"
+      ],
+      "guided": [
+        "mono-labels"
+      ]
+    }
+  ]
+}

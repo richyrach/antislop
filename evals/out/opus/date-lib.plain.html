@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo: a tiny, immutable date library for JavaScript</title>
+<meta name="description" content="Tempo is a tiny, immutable, tree-shakeable date library for JavaScript. Format, parse, add, diff and humanize dates in about 2 kB.">
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --bg-alt: #f2efe8;
+    --surface: #ffffff;
+    --text: #1d1b18;
+    --muted: #5f5a52;
+    --border: #e3ded4;
+    --accent: #d9480f;
+    --accent-soft: #fff0e6;
+    --code-bg: #1e1d1b;
+    --code-text: #f1ece3;
+    --code-kw: #ff9f6e;
+    --code-str: #a8d99c;
+    --code-cm: #8a857c;
+    --code-fn: #8ec7ff;
+    --radius: 10px;
+    --sidebar: 250px;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #141311;
+    --bg-alt: #1c1a17;
+    --surface: #1f1d1a;
+    --text: #ece7de;
+    --muted: #a39d92;
+    --border: #34312c;
+    --accent: #ff7a3d;
+    --accent-soft: #2e1f16;
+    --code-bg: #0d0c0b;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body {
+    margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: #fff; padding: 8px 12px; border-radius: 6px; z-index: 100; }
+  .skip:focus { left: 8px; }
+
+  /* Header */
+  header.top {
+    position: sticky; top: 0; z-index: 50; height: 60px;
+    display: flex; align-items: center; gap: 16px; padding: 0 20px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; color: var(--text); }
+  .logo:hover { text-decoration: none; }
+  .logo svg { flex: none; }
+  .version { font: 500 .75rem var(--mono); color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 99px; }
+  .top nav { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .top nav a { color: var(--muted); padding: 6px 10px; border-radius: 6px; font-size: .92rem; }
+  .top nav a:hover { color: var(--text); background: var(--bg-alt); text-decoration: none; }
+  .icon-btn {
+    background: none; border: 1px solid var(--border); color: var(--text); cursor: pointer;
+    width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center;
+  }
+  .icon-btn:hover { background: var(--bg-alt); }
+  #menuBtn { display: none; }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+  aside.sidebar {
+    position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto;
+    padding: 28px 18px 40px 22px; border-right: 1px solid var(--border);
+  }
+  .sidebar h4 { margin: 20px 0 6px; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .sidebar h4:first-child { margin-top: 0; }
+  .sidebar ul { list-style: none; margin: 0; padding: 0; }
+  .sidebar a { display: block; padding: 5px 10px; border-radius: 6px; color: var(--text); font-size: .92rem; }
+  .sidebar a:hover { background: var(--bg-alt); text-decoration: none; }
+  .sidebar a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .sidebar code { font-size: .85rem; }
+
+  main { padding: 0 48px 80px; min-width: 0; }
+  section { padding-top: 56px; }
+  h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
+  h2 { font-size: 1.7rem; margin: 0 0 12px; }
+  h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  .lead { color: var(--muted); font-size: 1.05rem; max-width: 62ch; }
+
+  /* Hero */
+  .hero { padding: 64px 0 24px; border-bottom: 1px solid var(--border); padding-bottom: 48px; }
+  .hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin: 0 0 16px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { font-size: 1.15rem; color: var(--muted); max-width: 58ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 22px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: .95rem; border: 1px solid transparent; cursor: pointer; }
+  .btn:hover { text-decoration: none; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost { border-color: var(--border); color: var(--text); background: var(--surface); }
+  .btn.ghost:hover { background: var(--bg-alt); }
+  .badges { display: flex; flex-wrap: wrap; gap: 18px; color: var(--muted); font-size: .88rem; }
+  .badges b { color: var(--text); }
+
+  /* Code */
+  code { font-family: var(--mono); font-size: .9em; background: var(--bg-alt); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); }
+  .code {
+    position: relative; background: var(--code-bg); color: var(--code-text); border-radius: var(--radius);
+    margin: 14px 0 20px; overflow: hidden;
+  }
+  .code .bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; font: 500 .75rem var(--mono); color: var(--code-cm); border-bottom: 1px solid #2c2a27; }
+  .code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font: .88rem/1.65 var(--mono); }
+  .code pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  .copy { background: #2c2a27; color: var(--code-text); border: 0; font: 500 .72rem var(--sans); padding: 4px 10px; border-radius: 5px; cursor: pointer; }
+  .copy:hover { background: #3a3733; }
+  .kw { color: var(--code-kw); } .str { color: var(--code-str); } .cm { color: var(--code-cm); font-style: italic; } .fn { color: var(--code-fn); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; padding: 6px 8px 0; border-bottom: 1px solid #2c2a27; }
+  .tabs button { background: none; border: 0; color: var(--code-cm); font: 500 .8rem var(--mono); padding: 8px 12px; cursor: pointer; border-bottom: 2px solid transparent; }
+  .tabs button[aria-selected="true"] { color: var(--code-text); border-bottom-color: var(--accent); }
+  .tabs .copy { margin: 4px 6px 0 auto; align-self: center; }
+
+  /* Features */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 22px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .card .ic { width: 36px; height: 36px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin-bottom: 12px; font-size: 1.1rem; }
+  .card h3 { margin: 0 0 6px; font-size: 1rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .92rem; }
+
+  /* Playground */
+  .playground { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-top: 18px; }
+  .pg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  label { display: block; font-size: .82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  input, select {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text); font: .92rem var(--mono);
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .presets button { font: .75rem var(--mono); background: var(--bg-alt); border: 1px solid var(--border); color: var(--text); padding: 4px 9px; border-radius: 99px; cursor: pointer; }
+  .presets button:hover { border-color: var(--accent); color: var(--accent); }
+  .results { margin-top: 20px; display: grid; gap: 8px; }
+  .result { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 8px; background: var(--bg-alt); font-family: var(--mono); font-size: .86rem; }
+  .result .call { color: var(--muted); overflow-x: auto; white-space: nowrap; }
+  .result .out { color: var(--accent); font-weight: 600; text-align: right; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); margin: 14px 0 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; background: var(--surface); }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--bg-alt); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  td code { white-space: nowrap; }
+
+  .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: .94rem; }
+
+  .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 16px; }
+  .bar-item { font-size: .88rem; }
+  .bar-item .track { height: 10px; background: var(--bg-alt); border-radius: 99px; overflow: hidden; margin-top: 6px; border: 1px solid var(--border); }
+  .bar-item .fill { height: 100%; background: var(--muted); border-radius: 99px; }
+  .bar-item.us .fill { background: var(--accent); }
+  .bar-item.us b { color: var(--accent); }
+
+  footer { border-top: 1px solid var(--border); margin-top: 72px; padding-top: 24px; color: var(--muted); font-size: .88rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 20px); opacity: 0; background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 8px; font-size: .88rem; transition: .2s; pointer-events: none; z-index: 200; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside.sidebar {
+      position: fixed; top: 60px; left: 0; width: 280px; z-index: 40; background: var(--bg);
+      transform: translateX(-100%); transition: transform .2s; box-shadow: 0 10px 30px rgba(0,0,0,.15);
+    }
+    aside.sidebar.open { transform: none; }
+    #menuBtn { display: grid; }
+    main { padding: 0 20px 60px; }
+    .top nav a.hide-sm { display: none; }
+    .pg-row { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="top">
+  <button class="icon-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <a href="#" class="logo" aria-label="Tempo home">
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="3" y="5" width="26" height="24" rx="5" fill="var(--accent)"/>
+      <rect x="3" y="5" width="26" height="7" rx="3" fill="#000" opacity=".18"/>
+      <circle cx="16" cy="20" r="6" fill="none" stroke="#fff" stroke-width="2"/>
+      <path d="M16 17v3l2 1.5" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+    Tempo
+  </a>
+  <span class="version">v2.4.0</span>
+  <nav aria-label="Primary">
+    <a href="#getting-started" class="hide-sm">Guide</a>
+    <a href="#api" class="hide-sm">API</a>
+    <a href="#playground" class="hide-sm">Playground</a>
+    <a href="https://github.com/" target="_blank" rel="noopener" aria-label="GitHub repository">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.4-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.7.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+    </a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">
+      <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation">
+    <h4>Introduction</h4>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#why">Why Tempo?</a></li>
+      <li><a href="#getting-started">Getting started</a></li>
+      <li><a href="#playground">Playground</a></li>
+    </ul>
+    <h4>Guides</h4>
+    <ul>
+      <li><a href="#formatting">Formatting tokens</a></li>
+      <li><a href="#immutability">Immutability</a></li>
+      <li><a href="#timezones">Time zones &amp; locales</a></li>
+    </ul>
+    <h4>Reference</h4>
+    <ul>
+      <li><a href="#api">API overview</a></li>
+      <li><a href="#migrating">Migrating from Moment</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </aside>
+
+  <main id="content">
+    <section class="hero" id="overview">
+      <h1>Dates, <span>without the drama.</span></h1>
+      <p>Tempo is a tiny, immutable, tree-shakeable date library for JavaScript. Format, parse, add, compare and humanize dates using plain functions on native <code>Date</code> objects.</p>
+      <div class="actions">
+        <a class="btn primary" href="#getting-started">Get started →</a>
+        <a class="btn ghost" href="#playground">Try it live</a>
+      </div>
+      <div class="badges">
+        <span><b>~2.1 kB</b> min+gzip</span>
+        <span><b>0</b> dependencies</span>
+        <span><b>100%</b> TypeScript</span>
+        <span><b>ESM</b> &amp; CJS</span>
+        <span>MIT licensed</span>
+      </div>
+    </section>
+
+    <section id="why">
+      <h2>Why Tempo?</h2>
+      <p class="lead">Most apps need about a dozen date operations. Tempo gives you those dozen, done well, and leaves the rest to the platform.</p>
+      <div class="grid">
+        <div class="card"><div class="ic" aria-hidden="true">⚡</div><h3>Tiny by default</h3><p>Every function is a separate export. Import only what you use; your bundler drops the rest.</p></div>
+        <div class="card"><div class="ic" aria-hidden="true">🔒</div><h3>Immutable</h3><p>Functions never mutate their input. They always return a new <code>Date</code>, so there are no surprise side effects.</p></div>
+        <div class="card"><div class="ic" aria-hidden="true">🌍</div><h3>Built on Intl</h3><p>Locale names, relative time and time zones come from the browser's <code>Intl</code> APIs. No locale files to ship.</p></div>
+        <div class="card"><div class="ic" aria-hidden="true">🧩</div><h3>Native Dates</h3><p>No wrapper objects. Tempo takes and returns regular <code>Date</code> instances, so it works with everything else.</p></div>
+      </div>
+      <h3>Bundle size comparison</h3>
+      <p class="lead" style="font-size:.95rem">Approximate min+gzip size when importing <code>format</code>, <code>add</code> and <code>relative</code>.</p>
+      <div class="compare">
+        <div class="bar-item us"><b>Tempo</b> · 2.1 kB<div class="track"><div class="fill" style="width:3%"></div></div></div>
+        <div class="bar-item">Day.js + plugins · 4.6 kB<div class="track"><div class="fill" style="width:7%"></div></div></div>
+        <div class="bar-item">date-fns (3 fns) · 6.8 kB<div class="track"><div class="fill" style="width:10%"></div></div></div>
+        <div class="bar-item">Moment · 72 kB<div class="track"><div class="fill" style="width:100%"></div></div></div>
+      </div>
+    </section>
+
+    <section id="getting-started">
+      <h2>Getting started</h2>
+      <p>Install Tempo with your package manager of choice:</p>
+      <div class="code" data-tabs>
+        <div class="tabs" role="tablist" aria-label="Package manager">
+          <button role="tab" aria-selected="true" data-cmd="npm install @tempo/date">npm</button>
+          <button role="tab" aria-selected="false" data-cmd="pnpm add @tempo/date">pnpm</button>
+          <button role="tab" aria-selected="false" data-cmd="yarn add @tempo/date">yarn</button>
+          <button role="tab" aria-selected="false" data-cmd="bun add @tempo/date">bun</button>
+          <button class="copy" data-copy-tab>Copy</button>
+        </div>
+        <pre><code id="installCmd">npm install @tempo/date</code></pre>
+      </div>
+
+      <p>Then import the functions you need:</p>
+      <div class="code">
+        <div class="bar"><span>app.js</span><button class="copy">Copy</button></div>
+<pre><code><span class="kw">import</span> { format, add, relative, isBefore } <span class="kw">from</span> <span class="str">'@tempo/date'</span>;
+
+<span class="kw">const</span> launch = <span class="kw">new</span> <span class="fn">Date</span>(<span class="str">'2027-03-14T09:30:00'</span>);
+
+<span class="fn">format</span>(launch, <span class="str">'dddd, MMMM D, YYYY'</span>);   <span class="cm">// "Sunday, March 14, 2027"</span>
+<span class="fn">format</span>(launch, <span class="str">'HH:mm'</span>);                <span class="cm">// "09:30"</span>
+
+<span class="kw">const</span> deadline = <span class="fn">add</span>(launch, { weeks: <span class="str">2</span>, days: <span class="str">1</span> });
+<span class="fn">isBefore</span>(launch, deadline);              <span class="cm">// true</span>
+
+<span class="fn">relative</span>(deadline);                       <span class="cm">// "in 3 months"</span></code></pre>
+      </div>
+      <div class="callout"><strong>Using a CDN?</strong> Tempo ships an ES module build: <code>import { format } from 'https://esm.sh/@tempo/date'</code>.</div>
+    </section>
+
+    <section id="playground">
+      <h2>Playground</h2>
+      <p class="lead">This page runs a mini build of Tempo. Change the inputs and see the results update.</p>
+      <div class="playground">
+        <div class="pg-row">
+          <div>
+            <label for="pgDate">Date</label>
+            <input type="datetime-local" id="pgDate">
+          </div>
+          <div>
+            <label for="pgPattern">Format pattern</label>
+            <input type="text" id="pgPattern" value="dddd, MMMM D, YYYY [at] h:mm A" spellcheck="false">
+            <div class="presets" aria-label="Pattern presets">
+              <button data-p="YYYY-MM-DD">YYYY-MM-DD</button>
+              <button data-p="DD/MM/YYYY HH:mm">DD/MM/YYYY HH:mm</button>
+              <button data-p="ddd, MMM D">ddd, MMM D</button>
+              <button data-p="[Q]Q YYYY">[Q]Q YYYY</button>
+            </div>
+          </div>
+        </div>
+        <div class="pg-row" style="margin-top:16px">
+          <div>
+            <label for="pgAmount">Add amount</label>
+            <input type="number" id="pgAmount" value="10">
+          </div>
+          <div>
+            <label for="pgUnit">Unit</label>
+            <select id="pgUnit">
+              <option>minutes</option><option>hours</option><option selected>days</option>
+              <option>weeks</option><option>months</option><option>years</option>
+            </select>
+          </div>
+        </div>
+        <div class="results" id="pgResults" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="formatting">
+      <h2>Formatting tokens</h2>
+      <p>Patterns passed to <code>format()</code> use these tokens. Wrap literal text in square brackets, for example <code>[Today is] dddd</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Token</th><th>Output</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>YYYY</code> / <code>YY</code></td><td>2027 / 27</td><td>Year</td></tr>
+            <tr><td><code>Q</code></td><td>1–4</td><td>Quarter</td></tr>
+            <tr><td><code>MMMM</code> / <code>MMM</code></td><td>March / Mar</td><td>Month name (locale-aware)</td></tr>
+            <tr><td><code>MM</code> / <code>M</code></td><td>03 / 3</td><td>Month number</td></tr>
+            <tr><td><code>DD</code> / <code>D</code></td><td>09 / 9</td><td>Day of month</td></tr>
+            <tr><td><code>dddd</code> / <code>ddd</code></td><td>Sunday / Sun</td><td>Weekday name (locale-aware)</td></tr>
+            <tr><td><code>HH</code> / <code>H</code></td><td>09 / 9</td><td>Hour, 24-hour clock</td></tr>
+            <tr><td><code>hh</code> / <code>h</code></td><td>09 / 9</td><td>Hour, 12-hour clock</td></tr>
+            <tr><td><code>mm</code> / <code>ss</code></td><td>05 / 07</td><td>Minutes / seconds</td></tr>
+            <tr><td><code>A</code> / <code>a</code></td><td>PM / pm</td><td>Meridiem</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="immutability">
+      <h2>Immutability</h2>
+      <p>The native <code>Date</code> API mutates in place, which causes subtle bugs. Tempo never touches its arguments:</p>
+      <div class="code">
+        <div class="bar"><span>immutability.js</span><button class="copy">Copy</button></div>
+<pre><code><span class="kw">const</span> today = <span class="kw">new</span> <span class="fn">Date</span>();
+<span class="kw">const</span> nextWeek = <span class="fn">add</span>(today, { days: <span class="str">7</span> });
+
+today === nextWeek;  <span class="cm">// false: a brand new Date</span>
+<span class="cm">// `today` is unchanged</span></code></pre>
+      </div>
+    </section>
+
+    <section id="timezones">
+      <h2>Time zones &amp; locales</h2>
+      <p>Pass an options object as the last argument to choose a locale or an IANA time zone. Tempo delegates to <code>Intl.DateTimeFormat</code>, so every zone your runtime knows about is supported.</p>
+      <div class="code">
+        <div class="bar"><span>intl.js</span><button class="copy">Copy</button></div>
+<pre><code><span class="fn">format</span>(date, <span class="str">'dddd D MMMM'</span>, { locale: <span class="str">'fr-FR'</span> });      <span class="cm">// "dimanche 14 mars"</span>
+<span class="fn">format</span>(date, <span class="str">'HH:mm'</span>, { timeZone: <span class="str">'Asia/Tokyo'</span> });    <span class="cm">// "22:30"</span>
+<span class="fn">relative</span>(date, { locale: <span class="str">'es'</span> });                       <span class="cm">// "dentro de 3 meses"</span></code></pre>
+      </div>
+    </section>
+
+    <section id="api">
+      <h2>API overview</h2>
+      <p>Every function is a named export. All of them accept a <code>Date</code>, a timestamp, or an ISO 8601 string.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Function</th><th>Returns</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>format(date, pattern, opts?)</code></td><td>string</td><td>Format a date using tokens.</td></tr>
+            <tr><td><code>parse(str, pattern)</code></td><td>Date</td><td>Parse a string that matches a pattern.</td></tr>
+            <tr><td><code>add(date, duration)</code></td><td>Date</td><td>Add a duration such as <code>{ months: 1, days: 2 }</code>.</td></tr>
+            <tr><td><code>subtract(date, duration)</code></td><td>Date</td><td>Subtract a duration.</td></tr>
+            <tr><td><code>diff(a, b, unit)</code></td><td>number</td><td>Difference between two dates in a given unit.</td></tr>
+            <tr><td><code>startOf(date, unit)</code></td><td>Date</td><td>Start of the day, week, month or year.</td></tr>
+            <tr><td><code>endOf(date, unit)</code></td><td>Date</td><td>End of the day, week, month or year.</td></tr>
+            <tr><td><code>relative(date, opts?)</code></td><td>string</td><td>Human-readable relative time, such as "3 days ago".</td></tr>
+            <tr><td><code>isBefore(a, b)</code> / <code>isAfter</code></td><td>boolean</td><td>Compare two dates.</td></tr>
+            <tr><td><code>isSame(a, b, unit)</code></td><td>boolean</td><td>Check whether two dates match at a given granularity.</td></tr>
+            <tr><td><code>isValid(date)</code></td><td>boolean</td><td>Check whether a value is a valid date.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="migrating">
+      <h2>Migrating from Moment</h2>
+      <p>Most Moment calls translate directly. The main difference is that functions take the date as their first argument instead of being chained.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Moment</th><th>Tempo</th></tr></thead>
+          <tbody>
+            <tr><td><code>moment().format('LL')</code></td><td><code>format(new Date(), 'MMMM D, YYYY')</code></td></tr>
+            <tr><td><code>moment(d).add(1, 'week')</code></td><td><code>add(d, { weeks: 1 })</code></td></tr>
+            <tr><td><code>moment(d).fromNow()</code></td><td><code>relative(d)</code></td></tr>
+            <tr><td><code>moment(a).diff(b, 'days')</code></td><td><code>diff(a, b, 'days')</code></td></tr>
+            <tr><td><code>moment(d).startOf('month')</code></td><td><code>startOf(d, 'month')</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <h3>Does Tempo support the Temporal API?</h3>
+      <p>Yes. Since v2.3, functions also accept <code>Temporal.PlainDate</code> and <code>Temporal.ZonedDateTime</code> where the runtime provides them.</p>
+      <h3>Which environments are supported?</h3>
+      <p>Tempo supports all evergreen browsers, Node.js 18+, Deno and Bun. It needs a runtime with full <code>Intl</code> support.</p>
+      <h3>How do I add a custom locale?</h3>
+      <p>You don't need to. Tempo uses the locale data that is already built into your runtime.</p>
+    </section>
+
+    <footer>
+      <span>Released under the MIT License.</span>
+      <span>Tempo v2.4.0 · <a href="#overview">Back to top ↑</a></span>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- Mini Tempo implementation (powers the playground) ---------- */
+const Tempo = (() => {
+  const pad = (n, l = 2) => String(Math.abs(n)).padStart(l, '0');
+  const name = (d, opt, locale) => new Intl.DateTimeFormat(locale, opt).format(d);
+
+  function format(date, pattern, { locale = 'en-US' } = {}) {
+    const d = new Date(date);
+    if (isNaN(d)) return 'Invalid Date';
+    const h = d.getHours(), h12 = h % 12 || 12;
+    const map = {
+      YYYY: d.getFullYear(), YY: pad(d.getFullYear() % 100),
+      Q: Math.floor(d.getMonth() / 3) + 1,
+      MMMM: name(d, { month: 'long' }, locale), MMM: name(d, { month: 'short' }, locale),
+      MM: pad(d.getMonth() + 1), M: d.getMonth() + 1,
+      DD: pad(d.getDate()), D: d.getDate(),
+      dddd: name(d, { weekday: 'long' }, locale), ddd: name(d, { weekday: 'short' }, locale),
+      HH: pad(h), H: h, hh: pad(h12), h: h12,
+      mm: pad(d.getMinutes()), ss: pad(d.getSeconds()),
+      A: h < 12 ? 'AM' : 'PM', a: h < 12 ? 'am' : 'pm'
+    };
+    return pattern.replace(/\[([^\]]*)]|YYYY|YY|Q|MMMM|MMM|MM|M|DD|D|dddd|ddd|HH|H|hh|h|mm|ss|A|a/g,
+      (m, lit) => lit !== undefined ? lit : String(map[m]));
+  }
+
+  function add(date, dur = {}) {
+    const d = new Date(date);
+    if (dur.years) d.setFullYear(d.getFullYear() + dur.years);
+    if (dur.months) {
+      const day = d.getDate();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + dur.months);
+      const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      d.setDate(Math.min(day, last));
+    }
+    if (dur.weeks) d.setDate(d.getDate() + dur.weeks * 7);
+    if (dur.days) d.setDate(d.getDate() + dur.days);
+    if (dur.hours) d.setTime(d.getTime() + dur.hours * 3600e3);
+    if (dur.minutes) d.setTime(d.getTime() + dur.minutes * 60e3);
+    return d;
+  }
+
+  const MS = { seconds: 1e3, minutes: 6e4, hours: 36e5, days: 864e5, weeks: 6048e5 };
+  function diff(a, b, unit = 'days') {
+    a = new Date(a); b = new Date(b);
+    if (unit === 'months' || unit === 'years') {
+      let m = (a.getFullYear() - b.getFullYear()) * 12 + (a.getMonth() - b.getMonth());
+      return unit === 'years' ? Math.trunc(m / 12) : m;
+    }
+    return Math.trunc((a - b) / MS[unit]);
+  }
+
+  function relative(date, { base = new Date(), locale = 'en' } = {}) {
+    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+    const sec = (new Date(date) - new Date(base)) / 1000;
+    const steps = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60], ['second', 1]];
+    for (const [unit, s] of steps) {
+      if (Math.abs(sec) >= s || unit === 'second') return rtf.format(Math.round(sec / s), unit);
+    }
+  }
+
+  const isBefore = (a, b) => new Date(a) < new Date(b);
+  return { format, add, diff, relative, isBefore };
+})();
+
+/* ---------- Playground ---------- */
+(() => {
+  const $ = id => document.getElementById(id);
+  const dateEl = $('pgDate'), patEl = $('pgPattern'), amtEl = $('pgAmount'), unitEl = $('pgUnit'), out = $('pgResults');
+  const now = new Date();
+  now.setSeconds(0, 0);
+  dateEl.value = Tempo.format(now, 'YYYY-MM-DD[T]HH:mm');
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function render() {
+    const d = dateEl.value ? new Date(dateEl.value) : new Date();
+    const amt = parseInt(amtEl.value, 10) || 0;
+    const unit = unitEl.value;
+    const added = Tempo.add(d, { [unit]: amt });
+    const rows = [
+      [`format(date, '${patEl.value}')`, Tempo.format(d, patEl.value)],
+      [`add(date, { ${unit}: ${amt} })`, Tempo.format(added, 'ddd, MMM D YYYY, HH:mm')],
+      [`relative(date)`, Tempo.relative(d)],
+      [`relative(add(date, { ${unit}: ${amt} }))`, Tempo.relative(added)],
+      [`diff(added, date, '${unit}')`, Tempo.diff(added, d, unit)],
+      [`isBefore(date, new Date())`, Tempo.isBefore(d, new Date())]
+    ];
+    out.innerHTML = rows.map(([c, r]) =>
+      `<div class="result"><span class="call">${esc(c)}</span><span class="out">${esc(r)}</span></div>`).join('');
+  }
+  [dateEl, patEl, amtEl, unitEl].forEach(el => el.addEventListener('input', render));
+  document.querySelectorAll('.presets button').forEach(b =>
+    b.addEventListener('click', () => { patEl.value = b.dataset.p; render(); }));
+  render();
+  setInterval(render, 30000);
+})();
+
+/* ---------- Theme ---------- */
+(() => {
+  const root = document.documentElement, btn = document.getElementById('themeBtn'), icon = document.getElementById('themeIcon');
+  const moon = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  let stored = null;
+  try { stored = localStorage.getItem('tempo-theme'); } catch (e) {}
+  const set = t => {
+    root.dataset.theme = t;
+    icon.innerHTML = t === 'dark' ? sun : moon;
+    btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  };
+  set(stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  btn.addEventListener('click', () => {
+    const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    set(t);
+    try { localStorage.setItem('tempo-theme', t); } catch (e) {}
+  });
+})();
+
+/* ---------- Copy buttons & toast ---------- */
+const toast = msg => {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1600);
+};
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+  }
+  const old = btn.textContent; btn.textContent = 'Copied!';
+  setTimeout(() => btn.textContent = old, 1400);
+  toast('Copied to clipboard');
+}
+document.querySelectorAll('.code .bar .copy').forEach(btn =>
+  btn.addEventListener('click', () => copyText(btn.closest('.code').querySelector('pre').innerText.trim(), btn)));
+
+/* ---------- Install tabs ---------- */
+(() => {
+  const tabs = [...document.querySelectorAll('.tabs [role="tab"]')], cmd = document.getElementById('installCmd');
+  const select = tab => {
+    tabs.forEach(t => { t.setAttribute('aria-selected', t === tab); t.tabIndex = t === tab ? 0 : -1; });
+    cmd.textContent = tab.dataset.cmd;
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+        select(n); n.focus();
+      }
+    });
+  });
+  select(tabs[0]);
+  document.querySelector('[data-copy-tab]').addEventListener('click', e => copyText(cmd.textContent, e.currentTarget));
+})();
+
+/* ---------- Mobile menu & active section ---------- */
+(() => {
+  const btn = document.getElementById('menuBtn'), side = document.getElementById('sidebar');
+  btn.addEventListener('click', () => {
+    const open = side.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+  });
+  side.addEventListener('click', e => {
+    if (e.target.closest('a')) { side.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+  });
+
+  const links = [...side.querySelectorAll('a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting && map.has(en.target.id)) {
+        links.forEach(l => { l.classList.remove('active'); l.removeAttribute('aria-current'); });
+        const a = map.get(en.target.id);
+        a.classList.add('active'); a.setAttribute('aria-current', 'location');
+      }
+    });
+  }, { rootMargin: '-70px 0px -65% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+})();
+</script>
+</body>
+</html>

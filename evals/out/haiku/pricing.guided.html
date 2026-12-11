@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loadsheet pricing: Carton, Pallet and Container</title>
+<meta name="description" content="Loadsheet charges per editor. Viewers are free. Three plans, billed monthly or yearly.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' fill='%23a63d0c'/%3E%3C/svg%3E">
+<!--
+  Placeholder decisions to replace before launch:
+  - Product name "Loadsheet", plan names, prices, limits, trial length and billing terms.
+  - Sign-up buttons only show a status message in this build. Connect them to a real sign-up flow.
+  - Fonts use system stacks. No external hosts are requested.
+-->
+<style>
+:root {
+  --paper: #f2ead8;
+  --paper-deep: #ebdfc4;
+  --ink: #1d1b17;
+  --ink-2: #55503f;
+  --rule: #c9bb98;
+  --stencil: #a63d0c;
+  --stencil-deep: #8a3209;
+  --display: "Bahnschrift", "DIN Alternate", "DIN Condensed", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+  --text: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--text);
+}
+
+.wrap { max-width: 1120px; margin-inline: auto; padding-inline: 24px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip { position: absolute; left: -9999px; }
+.skip:focus {
+  left: 16px;
+  top: 16px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px 12px;
+  z-index: 9;
+}
+
+header.site { padding-block: 24px; border-bottom: 1px solid var(--rule); }
+header.site .wrap { display: flex; align-items: center; justify-content: space-between; }
+.mark {
+  font: 700 1.5rem/1 var(--display);
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+.mark:focus-visible { outline: 3px solid var(--stencil); outline-offset: 4px; }
+
+/* Hero */
+.hero { padding-block: 72px 56px; }
+.hero .wrap { display: grid; gap: 48px; align-items: center; }
+@media (min-width: 900px) {
+  .hero .wrap { grid-template-columns: 1.1fr 0.9fr; }
+}
+
+h1 {
+  font: 700 clamp(2.75rem, 7vw, 5.25rem)/0.95 var(--display);
+  margin: 0 0 24px;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.lede {
+  font-size: 1.2rem;
+  max-width: 36ch;
+  color: var(--ink-2);
+  margin: 0 0 32px;
+  text-wrap: pretty;
+}
+
+/* Billing switch */
+.billing {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  position: relative;
+}
+.billing legend { position: absolute; left: -9999px; }
+.billing input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.billing label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid var(--ink);
+  margin-left: -2px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.billing label span { font-weight: 400; margin-left: 8px; }
+.billing input:checked + label { background: var(--ink); color: var(--paper); }
+.billing input:focus-visible + label { outline: 3px solid var(--stencil); outline-offset: 3px; }
+
+.hero-art {
+  margin: 0;
+  justify-self: end;
+  width: 100%;
+  max-width: 440px;
+}
+.hero-art svg { display: block; width: 100%; height: auto; }
+.hero-art text { font: 700 15px var(--display); fill: var(--ink); }
+
+/* Rate card */
+.plans { border-top: 1px dashed var(--ink); padding-block: 56px 0; }
+.plans h2, .terms h2 {
+  font: 700 2rem/1.1 var(--display);
+  margin: 0;
+}
+
+.rate {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 24px;
+}
+.rate th, .rate td {
+  text-align: left;
+  vertical-align: top;
+  padding: 16px;
+  border-top: 1px solid var(--rule);
+}
+.rate thead th {
+  border-top: 0;
+  vertical-align: bottom;
+  padding-bottom: 16px;
+}
+.rate thead th.plan { font: 700 2rem/1 var(--display); }
+.rate tbody th[scope="row"] {
+  font-weight: 600;
+  color: var(--ink);
+  width: 22%;
+}
+.rate .col-featured { background: var(--paper-deep); }
+.rate thead .col-featured { box-shadow: inset 0 6px 0 var(--stencil); }
+.rate .amount {
+  display: block;
+  font: 700 2.5rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+}
+.rate .unit { display: block; color: var(--ink-2); font-size: 0.9rem; }
+.rate tfoot td, .rate tfoot th {
+  border-top: 2px solid var(--ink);
+  padding-top: 24px;
+}
+.rate tfoot td { padding-right: 16px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 18px;
+  border: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: 700 1rem/1.2 var(--text);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 3px solid var(--stencil); outline-offset: 3px; }
+.btn.primary { background: var(--stencil); border-color: var(--stencil); color: #fff; }
+.btn.primary:hover { background: var(--stencil-deep); border-color: var(--stencil-deep); color: #fff; }
+.btn:disabled { cursor: not-allowed; background: transparent; border-color: var(--rule); color: var(--ink-2); }
+
+.status {
+  min-height: 1.5em;
+  margin: 16px 0 0;
+  font-weight: 600;
+}
+
+/* Billing terms */
+.terms { padding-block: 56px 88px; border-top: 1px dashed var(--ink); }
+.terms dl { margin: 24px 0 0; }
+.terms dl > div {
+  display: grid;
+  gap: 8px;
+  padding-block: 20px;
+  border-top: 1px solid var(--rule);
+}
+@media (min-width: 760px) {
+  .terms dl > div { grid-template-columns: 240px 1fr; gap: 32px; }
+}
+.terms dt { font: 700 1.25rem/1.2 var(--display); }
+.terms dd { margin: 0; max-width: 60ch; }
+
+/* Small screens: each feature becomes a block, each plan a labelled line */
+@media (max-width: 760px) {
+  .rate thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .rate,
+  .rate tbody,
+  .rate tfoot,
+  .rate tr,
+  .rate th,
+  .rate td { display: block; width: 100%; }
+
+  .rate tbody tr { border-top: 1px solid var(--rule); padding-block: 12px; }
+  .rate tbody th[scope="row"] {
+    font: 700 1.2rem/1.2 var(--display);
+    padding: 8px 0 4px;
+    width: 100%;
+  }
+  .rate td {
+    display: flex;
+    gap: 16px;
+    padding: 6px 0;
+    border: 0;
+  }
+  .rate td::before {
+    content: attr(data-plan);
+    flex: 0 0 7rem;
+    font-weight: 700;
+  }
+  .rate .col-featured { background: none; }
+  .rate td.col-featured {
+    background: var(--paper-deep);
+    padding-inline: 8px;
+  }
+  .rate tfoot tr { border-top: 2px solid var(--ink); padding-top: 16px; }
+  .rate tfoot th { display: none; }
+  .rate tfoot td { display: block; padding: 6px 0; }
+  .rate tfoot td::before { display: none; }
+  .rate .amount { font-size: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .billing label { transition: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#plans">Skip to plans</a>
+
+<header class="site">
+  <div class="wrap">
+    <a class="mark" href="#top">Loadsheet</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <h1>Pay for editors. Viewers are free.</h1>
+        <p class="lede">Three plans, priced per editor. Start on Carton with up to five editors. Move to Pallet for timelines and automation, or to Container for guest access and single sign-on.</p>
+
+        <fieldset class="billing">
+          <legend>Billing period</legend>
+          <input type="radio" name="billing" id="bill-m" value="monthly" checked>
+          <label for="bill-m">Monthly</label>
+          <input type="radio" name="billing" id="bill-y" value="yearly">
+          <label for="bill-y">Yearly <span>pay 10 months, get 12</span></label>
+        </fieldset>
+      </div>
+
+      <figure class="hero-art">
+        <svg viewBox="0 0 400 300" aria-hidden="true" focusable="false">
+          <line x1="16" y1="240" x2="384" y2="240" stroke="#1d1b17" stroke-width="2"/>
+
+          <!-- Carton: one box with tape -->
+          <rect x="40" y="184" width="80" height="56" fill="#d8b87e" stroke="#1d1b17" stroke-width="2"/>
+          <rect x="74" y="184" width="12" height="56" fill="#c9a66b"/>
+
+          <!-- Pallet: pallet base with four boxes -->
+          <rect x="130" y="228" width="120" height="12" fill="#b89a64" stroke="#1d1b17" stroke-width="2"/>
+          <rect x="136" y="168" width="52" height="60" fill="#d8b87e" stroke="#1d1b17" stroke-width="2"/>
+          <rect x="192" y="168" width="52" height="60" fill="#d8b87e" stroke="#1d1b17" stroke-width="2"/>
+          <rect x="136" y="108" width="52" height="60" fill="#d8b87e" stroke="#1d1b17" stroke-width="2"/>
+          <rect x="192" y="108" width="52" height="60" fill="#d8b87e" stroke="#1d1b17" stroke-width="2"/>
+
+          <!-- Container: tall corrugated unit -->
+          <rect x="270" y="64" width="108" height="176" fill="#c9a66b" stroke="#1d1b17" stroke-width="2"/>
+          <path d="M282 64V240M294 64V240M306 64V240M318 64V240M330 64V240M342 64V240M354 64V240M366 64V240" stroke="#8c6a36" stroke-width="1.5" fill="none"/>
+
+          <text x="80" y="268" text-anchor="middle">Carton</text>
+          <text x="190" y="268" text-anchor="middle">Pallet</text>
+          <text x="324" y="268" text-anchor="middle">Container</text>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <section class="plans" id="plans" aria-labelledby="compare-h">
+    <div class="wrap">
+      <h2 id="compare-h">What each plan includes</h2>
+
+      <table class="rate">
+        <caption class="sr-only">Loadsheet plans compared. Prices are per editor.</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Feature</span></th>
+            <th scope="col" class="plan">Carton</th>
+            <th scope="col" class="plan col-featured">Pallet</th>
+            <th scope="col" class="plan">Container</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Best for</th>
+            <td data-plan="Carton">One team of up to five editors trying the tool out</td>
+            <td data-plan="Pallet" class="col-featured">Teams that plan in timelines and automate routine changes</td>
+            <td data-plan="Container">Organizations that need guests, audit trails or single sign-on</td>
+          </tr>
+          <tr>
+            <th scope="row">Price</th>
+            <td data-plan="Carton">
+              <span class="amount">Free</span>
+              <span class="unit">up to 5 editors</span>
+            </td>
+            <td data-plan="Pallet" class="col-featured">
+              <span class="amount" data-monthly="$10" data-yearly="$100">$10</span>
+              <span class="unit" data-monthly="per editor, per month" data-yearly="per editor, per year">per editor, per month</span>
+            </td>
+            <td data-plan="Container">
+              <span class="amount" data-monthly="$24" data-yearly="$240">$24</span>
+              <span class="unit" data-monthly="per editor, per month" data-yearly="per editor, per year">per editor, per month</span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Projects</th>
+            <td data-plan="Carton">3</td>
+            <td data-plan="Pallet" class="col-featured">Unlimited</td>
+            <td data-plan="Container">Unlimited</td>
+          </tr>
+          <tr>
+            <th scope="row">Views</th>
+            <td data-plan="Carton">Board, list</td>
+            <td data-plan="Pallet" class="col-featured">Board, list, timeline</td>
+            <td data-plan="Container">Board, list, timeline, workload</td>
+          </tr>
+          <tr>
+            <th scope="row">Attachment storage</th>
+            <td data-plan="Carton">1 GB</td>
+            <td data-plan="Pallet" class="col-featured">25 GB</td>
+            <td data-plan="Container">500 GB</td>
+          </tr>
+          <tr>
+            <th scope="row">Automation rules</th>
+            <td data-plan="Carton">None</td>
+            <td data-plan="Pallet" class="col-featured">20 per workspace</td>
+            <td data-plan="Container">Unlimited</td>
+          </tr>
+          <tr>
+            <th scope="row">Guest access</th>
+            <td data-plan="Carton">Not included</td>
+            <td data-plan="Pallet" class="col-featured">Read only</td>
+            <td data-plan="Container">Read and edit</td>
+          </tr>
+          <tr>
+            <th scope="row">Audit log</th>
+            <td data-plan="Carton">Not included</td>
+            <td data-plan="Pallet" class="col-featured">90 days</td>
+            <td data-plan="Container">Full history</td>
+          </tr>
+          <tr>
+            <th scope="row">Single sign-on</th>
+            <td data-plan="Carton">Not included</td>
+            <td data-plan="Pallet" class="col-featured">Not included</td>
+            <td data-plan="Container">Included</td>
+          </tr>
+          <tr>
+            <th scope="row">Support</th>
+            <td data-plan="Carton">Community forum</td>
+            <td data-plan="Pallet" class="col-featured">Email, next business day</td>
+            <td data-plan="Container">Email, within 4 hours on weekdays</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row"><span class="sr-only">Choose a plan</span></th>
+            <td data-plan="Carton">
+              <button type="button" class="btn" data-start="Carton">Start on Carton</button>
+            </td>
+            <td data-plan="Pallet" class="col-featured">
+              <button type="button" class="btn primary" data-start="Pallet">Try Pallet free for 14 days</button>
+            </td>
+            <td data-plan="Container">
+              <button type="button" class="btn" data-start="Container">Try Container free for 14 days</button>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="terms" aria-labelledby="terms-h">
+    <div class="wrap">
+      <h2 id="terms-h">How billing works</h2>
+      <dl>
+        <div>
+          <dt>Editors and viewers</dt>
+          <dd>An editor can create, change and assign work. A viewer can read and comment. Viewers are free on every plan and do not count toward your editor total.</dd>
+        </div>
+        <div>
+          <dt>Yearly billing</dt>
+          <dd>Pay for 10 months and get 12. The yearly price applies from your next renewal.</dd>
+        </div>
+        <div>
+          <dt>Changing plans</dt>
+          <dd>Upgrade at any time and pay the difference for the rest of the period. Downgrades apply at the next renewal.</dd>
+        </div>
+        <div>
+          <dt>Cancelling</dt>
+          <dd>Cancel in settings at any time. Your projects stay available for 60 days, then are deleted unless you export them first.</dd>
+        </div>
+        <div>
+          <dt>Prices</dt>
+          <dd>In US dollars, before sales tax. VAT and GST are added at checkout where they apply.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var status = document.getElementById('status');
+
+  function showPrices(mode) {
+    document.querySelectorAll('[data-monthly][data-yearly]').forEach(function (el) {
+      el.textContent = el.dataset[mode];
+    });
+  }
+
+  document.querySelectorAll('input[name="billing"]').forEach(function (radio) {
+    radio.addEventListener('change', function (e) {
+      showPrices(e.target.value);
+    });
+  });
+
+  document.querySelectorAll('[data-start]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      status.textContent = 'Sign-up for ' + btn.dataset.start + ' is not connected in this build.';
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up | LinguaLeap</title>
+<style>
+  :root {
+    --primary: #6c5ce7;
+    --primary-dark: #5a4bd1;
+    --accent: #00b894;
+    --danger: #d63031;
+    --text: #2d3436;
+    --muted: #636e72;
+    --border: #dfe6e9;
+    --bg: #f5f6fa;
+    --card: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 50%, #00cec9 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    color: var(--text);
+  }
+
+  .card {
+    background: var(--card);
+    width: 100%;
+    max-width: 460px;
+    border-radius: 20px;
+    padding: 40px 36px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 8px;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--primary);
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 26px;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 28px;
+  }
+
+  .social-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .btn-social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .btn-social:hover { background: var(--bg); border-color: #b2bec3; }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  .divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .form-group { margin-bottom: 18px; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.15);
+  }
+
+  input.invalid, select.invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 4px rgba(214, 48, 49, 0.12);
+  }
+
+  .password-wrapper { position: relative; }
+
+  .password-wrapper input { padding-right: 60px; }
+
+  .toggle-pw {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 6px;
+  }
+
+  .toggle-pw:hover { background: rgba(108, 92, 231, 0.08); }
+
+  .strength {
+    margin-top: 8px;
+  }
+
+  .strength-bars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .strength-bars span {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+
+  .strength-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .hint, .error {
+    font-size: 12.5px;
+    margin-top: 6px;
+    min-height: 16px;
+  }
+
+  .hint { color: var(--muted); }
+  .error { color: var(--danger); }
+
+  .lang-picker {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .lang-option input { position: absolute; opacity: 0; pointer-events: none; }
+
+  .lang-option label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .lang-option .flag { font-size: 22px; }
+
+  .lang-option input:focus-visible + label {
+    box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.2);
+  }
+
+  .lang-option input:checked + label {
+    border-color: var(--primary);
+    background: rgba(108, 92, 231, 0.07);
+    color: var(--primary-dark);
+  }
+
+  .lang-option label:hover { border-color: #b2bec3; }
+
+  .checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+
+  .checkbox-row input {
+    margin-top: 3px;
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .checkbox-row a { color: var(--primary); text-decoration: none; font-weight: 600; }
+  .checkbox-row a:hover { text-decoration: underline; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+  .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+  }
+
+  .loading .spinner { display: inline-block; }
+  .loading .btn-label { opacity: 0.8; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .login-link {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .login-link a { color: var(--primary); font-weight: 700; text-decoration: none; }
+  .login-link a:hover { text-decoration: underline; }
+
+  .success {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .success .check {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    margin: 0 auto 16px;
+  }
+
+  .success h2 { font-size: 22px; margin-bottom: 8px; }
+  .success p { color: var(--muted); font-size: 15px; }
+
+  .form-alert {
+    display: none;
+    background: #ffeaa7;
+    color: #6d4c00;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  .form-alert.show { display: block; }
+
+  @media (max-width: 480px) {
+    .card { padding: 30px 22px; }
+    .form-row { grid-template-columns: 1fr; }
+    .social-buttons { grid-template-columns: 1fr; }
+    .lang-picker { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<main class="card">
+  <div class="logo">
+    <div class="logo-icon">🌍</div>
+    LinguaLeap
+  </div>
+
+  <div id="form-view">
+    <h1>Create your account</h1>
+    <p class="subtitle">Start learning a new language in just 5 minutes a day.</p>
+
+    <div class="social-buttons">
+      <button type="button" class="btn-social">
+        <span>G</span> Google
+      </button>
+      <button type="button" class="btn-social">
+        <span>🍎</span> Apple
+      </button>
+    </div>
+
+    <div class="divider">or sign up with email</div>
+
+    <div id="form-alert" class="form-alert" role="alert"></div>
+
+    <form id="signup-form" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName">First name</label>
+          <input type="text" id="firstName" name="firstName" autocomplete="given-name" placeholder="Maria">
+          <div class="error" id="firstName-error"></div>
+        </div>
+        <div class="form-group">
+          <label for="lastName">Last name</label>
+          <input type="text" id="lastName" name="lastName" autocomplete="family-name" placeholder="Garcia">
+          <div class="error" id="lastName-error"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com">
+        <div class="error" id="email-error"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="password" name="password" autocomplete="new-password" placeholder="At least 8 characters">
+          <button type="button" class="toggle-pw" id="toggle-pw" aria-label="Show password">Show</button>
+        </div>
+        <div class="strength">
+          <div class="strength-bars">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="strength-label" id="strength-label">&nbsp;</div>
+        </div>
+        <div class="error" id="password-error"></div>
+      </div>
+
+      <div class="form-group">
+        <label>I want to learn</label>
+        <div class="lang-picker" id="lang-picker">
+          <div class="lang-option" style="position:relative">
+            <input type="radio" id="lang-es" name="language" value="es">
+            <label for="lang-es"><span class="flag">🇪🇸</span>Spanish</label>
+          </div>
+          <div class="lang-option" style="position:relative">
+            <input type="radio" id="lang-fr" name="language" value="fr">
+            <label for="lang-fr"><span class="flag">🇫🇷</span>French</label>
+          </div>
+          <div class="lang-option" style="position:relative">
+            <input type="radio" id="lang-ja" name="language" value="ja">
+            <label for="lang-ja"><span class="flag">🇯🇵</span>Japanese</label>
+          </div>
+          <div class="lang-option" style="position:relative">
+            <input type="radio" id="lang-de" name="language" value="de">
+            <label for="lang-de"><span class="flag">🇩🇪</span>German</label>
+          </div>
+          <div class="lang-option" style="position:relative">
+            <input type="radio" id="lang-it" name="language" value="it">
+            <label for="lang-it"><span class="flag">🇮🇹</span>Italian</label>
+          </div>
+          <div class="lang-option" style="position:relative">
+            <input type="radio" id="lang-ko" name="language" value="ko">
+            <label for="lang-ko"><span class="flag">🇰🇷</span>Korean</label>
+          </div>
+        </div>
+        <div class="error" id="language-error"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="level">My current level</label>
+        <select id="level" name="level">
+          <option value="" disabled selected>Select your level</option>
+          <option value="beginner">Complete beginner</option>
+          <option value="elementary">Some basics (A1–A2)</option>
+          <option value="intermediate">Intermediate (B1–B2)</option>
+          <option value="advanced">Advanced (C1+)</option>
+        </select>
+        <div class="error" id="level-error"></div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="terms" name="terms">
+        <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>, and I'd like to receive occasional learning tips.</span>
+      </label>
+      <div class="error" id="terms-error" style="margin-top:-14px; margin-bottom:12px;"></div>
+
+      <button type="submit" class="btn-primary" id="submit-btn">
+        <span class="spinner"></span>
+        <span class="btn-label">Create account</span>
+      </button>
+    </form>
+
+    <p class="login-link">Already have an account? <a href="#">Log in</a></p>
+  </div>
+
+  <div id="success-view" class="success">
+    <div class="check">✓</div>
+    <h2>Welcome aboard!</h2>
+    <p id="success-msg">Your account is ready. Let's start your first lesson.</p>
+  </div>
+</main>
+
+<script>
+  const form = document.getElementById('signup-form');
+  const submitBtn = document.getElementById('submit-btn');
+  const alertBox = document.getElementById('form-alert');
+  const passwordInput = document.getElementById('password');
+  const togglePw = document.getElementById('toggle-pw');
+  const strengthBars = document.querySelectorAll('.strength-bars span');
+  const strengthLabel = document.getElementById('strength-label');
+
+  const LANG_NAMES = { es: 'Spanish', fr: 'French', ja: 'Japanese', de: 'German', it: 'Italian', ko: 'Korean' };
+
+  // Show / hide password
+  togglePw.addEventListener('click', () => {
+    const isHidden = passwordInput.type === 'password';
+    passwordInput.type = isHidden ? 'text' : 'password';
+    togglePw.textContent = isHidden ? 'Hide' : 'Show';
+    togglePw.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+  });
+
+  // Password strength meter
+  function scorePassword(pw) {
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (pw.length >= 12) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) score++;
+    return Math.min(score, 4);
+  }
+
+  const strengthLevels = [
+    { label: 'Too weak', color: '#d63031' },
+    { label: 'Weak', color: '#e17055' },
+    { label: 'Fair', color: '#fdcb6e' },
+    { label: 'Good', color: '#00b894' },
+    { label: 'Strong', color: '#00b894' }
+  ];
+
+  passwordInput.addEventListener('input', () => {
+    const pw = passwordInput.value;
+    const score = pw.length ? scorePassword(pw) : 0;
+    strengthBars.forEach((bar, i) => {
+      bar.style.background = i < score ? strengthLevels[score].color : '';
+    });
+    strengthLabel.textContent = pw.length ? strengthLevels[score].label : '\u00A0';
+    if (pw.length) clearError('password');
+  });
+
+  // Validation helpers
+  function setError(field, message) {
+    const errEl = document.getElementById(field + '-error');
+    if (errEl) errEl.textContent = message;
+    const input = document.getElementById(field) || document.querySelector(`[name="${field}"]`);
+    if (input && input.classList) input.classList.add('invalid');
+  }
+
+  function clearError(field) {
+    const errEl = document.getElementById(field + '-error');
+    if (errEl) errEl.textContent = '';
+    const input = document.getElementById(field) || document.querySelector(`[name="${field}"]`);
+    if (input && input.classList) input.classList.remove('invalid');
+  }
+
+  function clearAllErrors() {
+    ['firstName', 'lastName', 'email', 'password', 'language', 'level', 'terms'].forEach(clearError);
+    alertBox.classList.remove('show');
+  }
+
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  }
+
+  function validate(data) {
+    let valid = true;
+    let firstInvalid = null;
+    const fail = (field, msg) => {
+      setError(field, msg);
+      valid = false;
+      if (!firstInvalid) firstInvalid = field;
+    };
+
+    if (!data.firstName.trim()) fail('firstName', 'Please enter your first name.');
+    if (!data.lastName.trim()) fail('lastName', 'Please enter your last name.');
+
+    if (!data.email.trim()) fail('email', 'Please enter your email address.');
+    else if (!isValidEmail(data.email.trim())) fail('email', 'That email doesn\'t look right.');
+
+    if (!data.password) fail('password', 'Please create a password.');
+    else if (data.password.length < 8) fail('password', 'Password must be at least 8 characters.');
+
+    if (!data.language) fail('language', 'Choose a language to start with.');
+    if (!data.level) fail('level', 'Please select your current level.');
+    if (!data.terms) fail('terms', 'You need to accept the terms to continue.');
+
+    if (firstInvalid) {
+      const el = document.getElementById(firstInvalid) || document.querySelector(`[name="${firstInvalid}"]`);
+      if (el && el.focus) el.focus();
+    }
+    return valid;
+  }
+
+  // Clear field errors as the user edits
+  ['firstName', 'lastName', 'email'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => clearError(id));
+  });
+  document.getElementById('level').addEventListener('change', () => clearError('level'));
+  document.querySelectorAll('input[name="language"]').forEach(r =>
+    r.addEventListener('change', () => clearError('language'))
+  );
+  document.getElementById('terms').addEventListener('change', () => clearError('terms'));
+
+  // Submit
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearAllErrors();
+
+    const data = {
+      firstName: form.firstName.value,
+      lastName: form.lastName.value,
+      email: form.email.value,
+      password: form.password.value,
+      language: form.querySelector('input[name="language"]:checked')?.value || '',
+      level: form.level.value,
+      terms: form.terms.checked
+    };
+
+    if (!validate(data)) return;
+
+    submitBtn.disabled = true;
+    submitBtn.classList.add('loading');
+
+    try {
+      // Simulated network request. Replace with a real API call.
+      await new Promise((resolve, reject) => {
+        setTimeout(() => {
+          // Simulate a taken email for demonstration when using a specific address
+          if (data.email.trim().toLowerCase() === 'taken@example.com') {
+            reject(new Error('An account with this email already exists.'));
+          } else {
+            resolve();
+          }
+        }, 1200);
+      });
+
+      document.getElementById('form-view').style.display = 'none';
+      const successView = document.getElementById('success-view');
+      successView.style.display = 'block';
+      document.getElementById('success-msg').textContent =
+        `Hi ${data.firstName}! Your ${LANG_NAMES[data.language]} journey starts now.`;
+    } catch (err) {
+      alertBox.textContent = err.message || 'Something went wrong. Please try again.';
+      alertBox.classList.add('show');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('loading');
+    }
+  });
+</script>
+
+</body>
+</html>

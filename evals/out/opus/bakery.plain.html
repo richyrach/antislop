@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forno da Graça · Padaria & Pastelaria em Lisboa</title>
+<meta name="description" content="Forno da Graça — a family bakery in the Graça neighbourhood of Lisbon. Pastéis de nata, fresh bread and Portuguese pastries baked every morning since 1978.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fbf5ea;
+    --paper:#f4ead6;
+    --crust:#b5652b;
+    --crust-dark:#8a4519;
+    --azul:#1f4e8c;
+    --azul-light:#dfe8f5;
+    --ink:#2b2118;
+    --muted:#6e5f50;
+    --radius:14px;
+    --shadow:0 10px 30px rgba(60,35,10,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Inter",system-ui,-apple-system,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6}
+  h1,h2,h3{font-family:"Fraunces",Georgia,serif;line-height:1.15}
+  a{color:inherit}
+  img,svg{display:block}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 1.25rem}
+  .btn{display:inline-block;padding:.85rem 1.5rem;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid transparent;cursor:pointer;font-size:1rem;transition:transform .15s,background .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--crust);color:#fff}
+  .btn-primary:hover{background:var(--crust-dark)}
+  .btn-ghost{border-color:currentColor;color:var(--ink);background:transparent}
+  .eyebrow{text-transform:uppercase;letter-spacing:.15em;font-size:.78rem;font-weight:600;color:var(--crust)}
+  section{padding:5.5rem 0}
+
+  /* Azulejo pattern */
+  .azulejo{
+    background-color:var(--azul-light);
+    background-image:
+      radial-gradient(circle at 50% 50%, var(--azul) 0 9%, transparent 10%),
+      radial-gradient(circle at 0 0, var(--azul) 0 14%, transparent 15%),
+      radial-gradient(circle at 100% 0, var(--azul) 0 14%, transparent 15%),
+      radial-gradient(circle at 0 100%, var(--azul) 0 14%, transparent 15%),
+      radial-gradient(circle at 100% 100%, var(--azul) 0 14%, transparent 15%),
+      linear-gradient(45deg, transparent 46%, rgba(31,78,140,.45) 47% 53%, transparent 54%),
+      linear-gradient(-45deg, transparent 46%, rgba(31,78,140,.45) 47% 53%, transparent 54%);
+    background-size:56px 56px;
+  }
+  .tile-strip{height:22px}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:50;background:rgba(251,245,234,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(0,0,0,.06)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:70px}
+  .logo{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-family:"Fraunces",serif;font-weight:800;font-size:1.35rem}
+  .logo svg{width:36px;height:36px}
+  .nav ul{display:flex;gap:1.8rem;list-style:none;align-items:center}
+  .nav ul a{text-decoration:none;font-weight:500;font-size:.95rem}
+  .nav ul a:hover{color:var(--crust)}
+  .lang{display:flex;border:1px solid rgba(0,0,0,.15);border-radius:999px;overflow:hidden}
+  .lang button{background:none;border:0;padding:.3rem .7rem;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;color:var(--muted)}
+  .lang button.active{background:var(--ink);color:#fff}
+  .menu-toggle{display:none;background:none;border:0;font-size:1.6rem;cursor:pointer}
+
+  /* Hero */
+  .hero{padding:4.5rem 0 5rem;position:relative;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center}
+  .hero h1{font-size:clamp(2.6rem,5.5vw,4.4rem);font-weight:800;margin:.8rem 0 1.2rem}
+  .hero h1 em{font-style:italic;color:var(--crust);font-weight:600}
+  .hero p.lead{font-size:1.15rem;color:var(--muted);max-width:34rem;margin-bottom:2rem}
+  .hero .ctas{display:flex;gap:1rem;flex-wrap:wrap}
+  .status{display:inline-flex;align-items:center;gap:.5rem;background:#fff;padding:.4rem .9rem;border-radius:999px;font-size:.85rem;font-weight:600;box-shadow:var(--shadow)}
+  .dot{width:9px;height:9px;border-radius:50%;background:#aaa}
+  .dot.open{background:#2e9e4f;box-shadow:0 0 0 4px rgba(46,158,79,.2)}
+  .dot.closed{background:#c0392b}
+  .hero-art{position:relative;aspect-ratio:1;border-radius:50%;padding:18px}
+  .hero-art .plate{background:var(--paper);border-radius:50%;width:100%;height:100%;display:grid;place-items:center;box-shadow:inset 0 0 0 10px #fff, var(--shadow)}
+  .hero-art svg{width:72%}
+  .badge{position:absolute;bottom:6%;left:-4%;background:var(--azul);color:#fff;border-radius:50%;width:120px;height:120px;display:grid;place-items:center;text-align:center;font-family:"Fraunces",serif;font-size:.95rem;line-height:1.2;transform:rotate(-10deg);box-shadow:var(--shadow)}
+  .badge strong{font-size:1.8rem;display:block}
+
+  /* Story */
+  .story{background:#fff}
+  .story-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+  .story h2{font-size:clamp(2rem,4vw,2.8rem);margin:.6rem 0 1.2rem}
+  .story p{color:var(--muted);margin-bottom:1rem}
+  .timeline{list-style:none;border-left:3px solid var(--paper);padding-left:1.5rem}
+  .timeline li{position:relative;margin-bottom:1.6rem}
+  .timeline li::before{content:"";position:absolute;left:-1.5rem;top:.45rem;width:13px;height:13px;border-radius:50%;background:var(--crust);transform:translateX(-58%)}
+  .timeline strong{font-family:"Fraunces",serif;font-size:1.3rem;color:var(--crust-dark);display:block}
+
+  /* Menu */
+  .section-head{text-align:center;max-width:640px;margin:0 auto 2.5rem}
+  .section-head h2{font-size:clamp(2rem,4vw,2.8rem);margin:.6rem 0 .8rem}
+  .section-head p{color:var(--muted)}
+  .tabs{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-bottom:2.5rem}
+  .tabs button{background:#fff;border:1px solid rgba(0,0,0,.1);padding:.6rem 1.2rem;border-radius:999px;font:inherit;font-weight:500;cursor:pointer}
+  .tabs button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.4rem}
+  .item{background:#fff;border-radius:var(--radius);padding:1.5rem;box-shadow:0 2px 8px rgba(60,35,10,.06);transition:transform .2s, box-shadow .2s;display:flex;flex-direction:column}
+  .item:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .item .emoji{font-size:2.2rem;margin-bottom:.6rem}
+  .item h3{font-size:1.25rem;display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+  .item h3 span{font-family:"Inter",sans-serif;font-size:1rem;color:var(--crust);font-weight:600;white-space:nowrap}
+  .item .pt{font-style:italic;color:var(--muted);font-size:.88rem;margin-bottom:.5rem}
+  .item p.desc{font-size:.93rem;color:var(--muted);flex:1}
+  .tag{display:inline-block;margin-top:.8rem;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;background:var(--azul-light);color:var(--azul);padding:.2rem .6rem;border-radius:6px;align-self:flex-start}
+  .tag.warm{background:#fbe6d4;color:var(--crust-dark)}
+
+  /* Feature band */
+  .band{background:var(--azul);color:#fff;padding:4rem 0}
+  .band-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;text-align:center}
+  .band h3{font-size:1.35rem;margin:.6rem 0 .4rem}
+  .band p{opacity:.85;font-size:.95rem}
+  .band .icon{font-size:2rem}
+
+  /* Order */
+  .order-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:3.5rem;align-items:start}
+  .order h2{font-size:clamp(2rem,4vw,2.6rem);margin:.6rem 0 1rem}
+  .order p{color:var(--muted);margin-bottom:1rem}
+  .order ul{list-style:none;margin-top:1.4rem}
+  .order ul li{padding:.5rem 0;border-bottom:1px dashed rgba(0,0,0,.12);color:var(--muted)}
+  .order ul li::before{content:"✦ ";color:var(--crust)}
+  form{background:#fff;border-radius:var(--radius);padding:2rem;box-shadow:var(--shadow)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  label{display:block;font-size:.85rem;font-weight:600;margin-bottom:.35rem}
+  input,select,textarea{width:100%;padding:.75rem .9rem;border:1px solid rgba(0,0,0,.15);border-radius:10px;font:inherit;background:var(--cream);margin-bottom:1rem}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--crust);outline-offset:1px;border-color:transparent}
+  textarea{min-height:110px;resize:vertical}
+  .form-msg{display:none;margin-top:1rem;padding:1rem;border-radius:10px;background:#e7f5eb;color:#1f6b36;font-weight:500}
+
+  /* Visit */
+  .visit{background:#fff}
+  .visit-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+  .card{background:var(--cream);border-radius:var(--radius);padding:2rem}
+  .card h3{font-size:1.5rem;margin-bottom:1rem}
+  table{width:100%;border-collapse:collapse}
+  td{padding:.6rem 0;border-bottom:1px solid rgba(0,0,0,.07)}
+  td:last-child{text-align:right;font-weight:500}
+  tr.today td{color:var(--crust-dark);font-weight:700}
+  .map{border-radius:var(--radius);overflow:hidden;min-height:300px;position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+  .map svg{position:absolute;inset:0;width:100%;height:100%}
+  .map-info{position:relative;background:rgba(255,255,255,.95);margin:1rem;padding:1.2rem;border-radius:12px}
+  .map-info p{color:var(--muted);font-size:.95rem;margin-bottom:.6rem}
+
+  /* Quote */
+  .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+  blockquote{background:#fff;padding:1.8rem;border-radius:var(--radius);font-family:"Fraunces",serif;font-size:1.1rem;position:relative}
+  blockquote::before{content:"“";font-size:4rem;color:var(--crust);position:absolute;top:-.6rem;left:1rem;opacity:.3}
+  blockquote cite{display:block;margin-top:1rem;font-family:"Inter",sans-serif;font-style:normal;font-size:.85rem;color:var(--muted)}
+
+  footer{background:var(--ink);color:#e9dfcf;padding:3.5rem 0 2rem}
+  .foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:2rem;margin-bottom:2rem}
+  footer h4{font-family:"Fraunces",serif;font-size:1.1rem;margin-bottom:.8rem;color:#fff}
+  footer a{text-decoration:none;opacity:.8}
+  footer a:hover{opacity:1}
+  footer ul{list-style:none}
+  footer li{margin-bottom:.4rem}
+  .copy{border-top:1px solid rgba(255,255,255,.12);padding-top:1.5rem;font-size:.85rem;opacity:.65;text-align:center}
+
+  .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s, transform .7s}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:880px){
+    .hero-grid,.story-grid,.order-grid,.visit-grid{grid-template-columns:1fr}
+    .hero-art{max-width:380px;margin:0 auto}
+    .band-grid,.quotes{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr}
+    .menu-toggle{display:block}
+    .nav ul{position:absolute;top:70px;left:0;right:0;flex-direction:column;background:var(--cream);padding:1.5rem;gap:1.2rem;border-bottom:1px solid rgba(0,0,0,.08);display:none}
+    .nav ul.open{display:flex}
+    .row{grid-template-columns:1fr}
+    section{padding:4rem 0}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#top" class="logo" aria-label="Forno da Graça">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1f4e8c"/><path d="M8 24c0-7 5.5-12 12-12s12 5 12 12z" fill="#e3a25b"/><path d="M13 21c1-2 2-3 3-3M19 19c1-2 2-3 3-3M25 21c.5-1.5 1.2-2.4 2-2.8" stroke="#8a4519" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="7" y="24" width="26" height="3" rx="1.5" fill="#fbf5ea"/></svg>
+      Forno da Graça
+    </a>
+    <button class="menu-toggle" aria-label="Menu" aria-expanded="false">☰</button>
+    <ul id="navlinks">
+      <li><a href="#historia" data-pt="A Nossa História" data-en="Our Story">A Nossa História</a></li>
+      <li><a href="#menu" data-pt="Menu" data-en="Menu">Menu</a></li>
+      <li><a href="#encomendas" data-pt="Encomendas" data-en="Orders">Encomendas</a></li>
+      <li><a href="#visitar" data-pt="Visitar" data-en="Visit">Visitar</a></li>
+      <li class="lang" role="group" aria-label="Language">
+        <button data-lang="pt" class="active">PT</button>
+        <button data-lang="en">EN</button>
+      </li>
+    </ul>
+  </div>
+</header>
+<div class="azulejo tile-strip" aria-hidden="true"></div>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="status"><span class="dot" id="statusDot"></span><span id="statusText">—</span></span>
+        <h1 data-pt="Pão quente e pastéis <em>desde 1978</em>, no coração da Graça." data-en="Warm bread and pastries <em>since 1978</em>, in the heart of Graça.">Pão quente e pastéis <em>desde 1978</em>, no coração da Graça.</h1>
+        <p class="lead" data-pt="Uma padaria de família no bairro mais alto de Lisboa. Todas as manhãs, antes de o elétrico 28 passar, o forno já está aceso." data-en="A family bakery in Lisbon's highest neighbourhood. Every morning, before the 28 tram rattles past, the oven is already lit.">Uma padaria de família no bairro mais alto de Lisboa. Todas as manhãs, antes de o elétrico 28 passar, o forno já está aceso.</p>
+        <div class="ctas">
+          <a href="#menu" class="btn btn-primary" data-pt="Ver o menu" data-en="See the menu">Ver o menu</a>
+          <a href="#encomendas" class="btn btn-ghost" data-pt="Fazer encomenda" data-en="Place an order">Fazer encomenda</a>
+        </div>
+      </div>
+      <div class="hero-art azulejo">
+        <div class="plate">
+          <!-- Pastel de nata illustration -->
+          <svg viewBox="0 0 200 200" role="img" aria-label="Pastel de nata">
+            <ellipse cx="100" cy="150" rx="80" ry="14" fill="rgba(0,0,0,.08)"/>
+            <path d="M25 110 Q30 150 100 152 Q170 150 175 110 Z" fill="#d48a45"/>
+            <path d="M30 118 Q100 140 170 118" stroke="#b5652b" stroke-width="3" fill="none"/>
+            <path d="M34 128 Q100 148 166 128" stroke="#b5652b" stroke-width="3" fill="none"/>
+            <ellipse cx="100" cy="108" rx="76" ry="38" fill="#e3a25b"/>
+            <ellipse cx="100" cy="106" rx="62" ry="29" fill="#f6d77d"/>
+            <ellipse cx="78" cy="100" rx="16" ry="8" fill="#6b3a12" opacity=".85"/>
+            <ellipse cx="118" cy="112" rx="13" ry="6" fill="#7a4216" opacity=".8"/>
+            <ellipse cx="126" cy="96" rx="9" ry="5" fill="#8a4519" opacity=".7"/>
+            <ellipse cx="92" cy="116" rx="7" ry="3.5" fill="#8a4519" opacity=".6"/>
+            <path d="M70 60 q6 -12 0 -24 M100 56 q6 -12 0 -24 M130 60 q6 -12 0 -24" stroke="#c9b9a3" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+          </svg>
+        </div>
+        <div class="badge"><div><strong>48</strong><span data-pt="anos a<br>amassar" data-en="years of<br>baking">anos a<br>amassar</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="story" id="historia">
+    <div class="wrap story-grid">
+      <div class="reveal">
+        <span class="eyebrow" data-pt="A nossa história" data-en="Our story">A nossa história</span>
+        <h2 data-pt="Três gerações, uma receita de família." data-en="Three generations, one family recipe.">Três gerações, uma receita de família.</h2>
+        <p data-pt="O Forno da Graça abriu as portas em 1978, quando a avó Rosa e o avô Manuel trocaram a aldeia na Beira pela colina da Graça. Trouxeram consigo um saco de farinha, uma massa-mãe e a receita de pastéis de nata que ainda hoje usamos." data-en="Forno da Graça opened its doors in 1978, when grandma Rosa and grandpa Manuel left their village in the Beira region for the hill of Graça. They brought a sack of flour, a sourdough starter and the custard tart recipe we still use today.">O Forno da Graça abriu as portas em 1978, quando a avó Rosa e o avô Manuel trocaram a aldeia na Beira pela colina da Graça. Trouxeram consigo um saco de farinha, uma massa-mãe e a receita de pastéis de nata que ainda hoje usamos.</p>
+        <p data-pt="Hoje são os netos que acendem o forno às quatro da manhã. Mudou o balcão, mudaram as caras dos vizinhos — mas o cheiro a pão quente na rua continua o mesmo." data-en="Today it's the grandchildren who light the oven at four in the morning. The counter has changed, so have the neighbours' faces — but the smell of warm bread on the street is just the same.">Hoje são os netos que acendem o forno às quatro da manhã. Mudou o balcão, mudaram as caras dos vizinhos — mas o cheiro a pão quente na rua continua o mesmo.</p>
+      </div>
+      <ul class="timeline reveal">
+        <li><strong>1978</strong><span data-pt="Rosa e Manuel abrem o forno com apenas pão e broa." data-en="Rosa and Manuel open the bakery selling only bread and cornbread.">Rosa e Manuel abrem o forno com apenas pão e broa.</span></li>
+        <li><strong>1986</strong><span data-pt="Chegam os pastéis de nata — e as filas à porta." data-en="The pastéis de nata arrive — and so do the queues.">Chegam os pastéis de nata — e as filas à porta.</span></li>
+        <li><strong>2004</strong><span data-pt="A filha Teresa assume o balcão e cria o bolo de laranja da casa." data-en="Daughter Teresa takes over the counter and creates our house orange cake.">A filha Teresa assume o balcão e cria o bolo de laranja da casa.</span></li>
+        <li><strong data-pt="Hoje" data-en="Today">Hoje</strong><span data-pt="A terceira geração mantém o forno a lenha e a massa-mãe original." data-en="The third generation keeps the wood-fired oven and the original starter alive.">A terceira geração mantém o forno a lenha e a massa-mãe original.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow" data-pt="Feito cá dentro, todos os dias" data-en="Made in-house, every day">Feito cá dentro, todos os dias</span>
+        <h2 data-pt="O nosso balcão" data-en="Our counter">O nosso balcão</h2>
+        <p data-pt="Os preços são por unidade. Quando acaba, acaba — venha cedo!" data-en="Prices are per piece. When it's gone, it's gone — come early!">Os preços são por unidade. Quando acaba, acaba — venha cedo!</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="active" data-filter="all" data-pt="Tudo" data-en="Everything">Tudo</button>
+        <button data-filter="pastelaria" data-pt="Pastelaria" data-en="Pastries">Pastelaria</button>
+        <button data-filter="pao" data-pt="Pão" data-en="Bread">Pão</button>
+        <button data-filter="bolos" data-pt="Bolos" data-en="Cakes">Bolos</button>
+        <button data-filter="cafe" data-pt="Café" data-en="Coffee">Café</button>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </section>
+
+  <!-- BAND -->
+  <div class="band">
+    <div class="wrap band-grid">
+      <div class="reveal"><div class="icon">🔥</div><h3 data-pt="Forno a lenha" data-en="Wood-fired oven">Forno a lenha</h3><p data-pt="O mesmo forno de 1978, aceso todas as madrugadas." data-en="The same oven since 1978, lit every dawn.">O mesmo forno de 1978, aceso todas as madrugadas.</p></div>
+      <div class="reveal"><div class="icon">🌾</div><h3 data-pt="Farinha portuguesa" data-en="Portuguese flour">Farinha portuguesa</h3><p data-pt="Moída no Alentejo e no Ribatejo, de moinhos que conhecemos." data-en="Milled in the Alentejo and Ribatejo by mills we know personally.">Moída no Alentejo e no Ribatejo, de moinhos que conhecemos.</p></div>
+      <div class="reveal"><div class="icon">🥚</div><h3 data-pt="Sem atalhos" data-en="No shortcuts">Sem atalhos</h3><p data-pt="Ovos frescos, manteiga a sério e massa folhada feita à mão." data-en="Fresh eggs, real butter and hand-laminated puff pastry.">Ovos frescos, manteiga a sério e massa folhada feita à mão.</p></div>
+    </div>
+  </div>
+
+  <!-- ORDER -->
+  <section class="order" id="encomendas">
+    <div class="wrap order-grid">
+      <div class="reveal">
+        <span class="eyebrow" data-pt="Encomendas" data-en="Orders">Encomendas</span>
+        <h2 data-pt="Festas, aniversários e pequenos-almoços de escritório." data-en="Parties, birthdays and office breakfasts.">Festas, aniversários e pequenos-almoços de escritório.</h2>
+        <p data-pt="Faça a sua encomenda com pelo menos 48 horas de antecedência. Confirmamos tudo por telefone." data-en="Please order at least 48 hours in advance. We'll confirm everything by phone.">Faça a sua encomenda com pelo menos 48 horas de antecedência. Confirmamos tudo por telefone.</p>
+        <ul>
+          <li data-pt="Caixas de 6, 12 ou 24 pastéis de nata" data-en="Boxes of 6, 12 or 24 pastéis de nata">Caixas de 6, 12 ou 24 pastéis de nata</li>
+          <li data-pt="Bolo-rei e bolo-rainha no Natal" data-en="Bolo-rei and bolo-rainha at Christmas">Bolo-rei e bolo-rainha no Natal</li>
+          <li data-pt="Folar da Páscoa por encomenda" data-en="Easter folar by order">Folar da Páscoa por encomenda</li>
+          <li data-pt="Bolos de aniversário personalizados" data-en="Custom birthday cakes">Bolos de aniversário personalizados</li>
+        </ul>
+      </div>
+      <form id="orderForm" class="reveal" novalidate>
+        <div class="row">
+          <div><label for="name" data-pt="Nome" data-en="Name">Nome</label><input id="name" name="name" required autocomplete="name"></div>
+          <div><label for="phone" data-pt="Telefone" data-en="Phone">Telefone</label><input id="phone" name="phone" type="tel" required autocomplete="tel" placeholder="+351"></div>
+        </div>
+        <div class="row">
+          <div><label for="date" data-pt="Data de recolha" data-en="Pick-up date">Data de recolha</label><input id="date" name="date" type="date" required></div>
+          <div><label for="type" data-pt="Tipo" data-en="Type">Tipo</label>
+            <select id="type" name="type">
+              <option data-pt="Caixa de pastéis de nata" data-en="Box of pastéis de nata">Caixa de pastéis de nata</option>
+              <option data-pt="Bolo de aniversário" data-en="Birthday cake">Bolo de aniversário</option>
+              <option data-pt="Bolo-rei / Bolo-rainha" data-en="Bolo-rei / Bolo-rainha">Bolo-rei / Bolo-rainha</option>
+              <option data-pt="Pequeno-almoço para grupos" data-en="Group breakfast">Pequeno-almoço para grupos</option>
+              <option data-pt="Outro" data-en="Other">Outro</option>
+            </select>
+          </div>
+        </div>
+        <label for="notes" data-pt="Detalhes da encomenda" data-en="Order details">Detalhes da encomenda</label>
+        <textarea id="notes" name="notes" data-ph-pt="Quantidades, sabores, mensagem no bolo…" data-ph-en="Quantities, flavours, message on the cake…" placeholder="Quantidades, sabores, mensagem no bolo…"></textarea>
+        <button class="btn btn-primary" type="submit" data-pt="Enviar pedido" data-en="Send request">Enviar pedido</button>
+        <div class="form-msg" id="formMsg" role="status"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="quotes">
+        <blockquote class="reveal"><span data-pt="Os melhores pastéis de nata de Lisboa — e moro aqui há 40 anos." data-en="The best pastéis de nata in Lisbon — and I've lived here for 40 years.">Os melhores pastéis de nata de Lisboa — e moro aqui há 40 anos.</span><cite>— D. Fernanda, <span data-pt="vizinha" data-en="neighbour">vizinha</span></cite></blockquote>
+        <blockquote class="reveal"><span data-pt="Subimos a colina pelo miradouro e ficámos pelo pão de Deus." data-en="We climbed the hill for the viewpoint and stayed for the pão de Deus.">Subimos a colina pelo miradouro e ficámos pelo pão de Deus.</span><cite>— Sarah & Tom, <span data-pt="Londres" data-en="London">Londres</span></cite></blockquote>
+        <blockquote class="reveal"><span data-pt="Café, bola de Berlim e dois dedos de conversa. Assim começa o meu dia." data-en="Coffee, a bola de Berlim and a bit of chat. That's how my day starts.">Café, bola de Berlim e dois dedos de conversa. Assim começa o meu dia.</span><cite>— Rui, <span data-pt="motorista do 28" data-en="tram 28 driver">motorista do 28</span></cite></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISIT -->
+  <section class="visit" id="visitar">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow" data-pt="Venha visitar-nos" data-en="Come and visit">Venha visitar-nos</span>
+        <h2 data-pt="Ao lado do Miradouro da Graça" data-en="Next to the Graça viewpoint">Ao lado do Miradouro da Graça</h2>
+      </div>
+      <div class="visit-grid">
+        <div class="card reveal">
+          <h3 data-pt="Horário" data-en="Opening hours">Horário</h3>
+          <table id="hours"></table>
+          <p style="margin-top:1rem;color:var(--muted);font-size:.9rem" data-pt="Fechado a 25 de dezembro e 1 de janeiro." data-en="Closed on 25 December and 1 January.">Fechado a 25 de dezembro e 1 de janeiro.</p>
+        </div>
+        <div class="map azulejo reveal">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#efe6d4"/>
+            <path d="M-10 200 C80 170 140 230 220 190 S360 120 420 150" stroke="#fff" stroke-width="18" fill="none"/>
+            <path d="M120 -10 L170 310" stroke="#fff" stroke-width="12"/>
+            <path d="M280 -10 C260 100 300 180 250 310" stroke="#fff" stroke-width="12" fill="none"/>
+            <path d="M-10 200 C80 170 140 230 220 190 S360 120 420 150" stroke="#e3a25b" stroke-width="3" stroke-dasharray="8 6" fill="none"/>
+            <rect x="40" y="40" width="60" height="50" rx="6" fill="#d9e6c9"/>
+            <rect x="310" y="200" width="70" height="60" rx="6" fill="#d9e6c9"/>
+            <circle cx="200" cy="120" r="14" fill="#b5652b"/>
+            <circle cx="200" cy="120" r="5" fill="#fff"/>
+            <path d="M200 134 L200 150" stroke="#b5652b" stroke-width="4"/>
+            <text x="300" y="168" font-size="11" fill="#8a4519" font-family="Inter,sans-serif">Elétrico 28</text>
+          </svg>
+          <div class="map-info">
+            <strong>Forno da Graça</strong>
+            <p>Largo da Graça, 1170-165 Lisboa</p>
+            <p data-pt="Elétrico 28 · Paragem Graça · Autocarro 734" data-en="Tram 28 · Graça stop · Bus 734">Elétrico 28 · Paragem Graça · Autocarro 734</p>
+            <a class="btn btn-primary" style="padding:.6rem 1.1rem;font-size:.9rem" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Largo+da+Gra%C3%A7a+Lisboa" data-pt="Abrir no mapa" data-en="Open in maps">Abrir no mapa</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="azulejo tile-strip" aria-hidden="true"></div>
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>Forno da Graça</h4>
+        <p style="opacity:.8;max-width:26rem" data-pt="Padaria e pastelaria de família na Graça, Lisboa. Pão quente, pastéis e café desde 1978." data-en="Family bakery and pastry shop in Graça, Lisbon. Warm bread, pastries and coffee since 1978.">Padaria e pastelaria de família na Graça, Lisboa. Pão quente, pastéis e café desde 1978.</p>
+      </div>
+      <div>
+        <h4 data-pt="Contacto" data-en="Contact">Contacto</h4>
+        <ul>
+          <li>Largo da Graça, Lisboa</li>
+          <li><a href="tel:+351210000000">+351 21 000 0000</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-pt="Siga-nos" data-en="Follow us">Siga-nos</h4>
+        <ul>
+          <li><a href="#" aria-label="Instagram">Instagram</a></li>
+          <li><a href="#" aria-label="Facebook">Facebook</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="copy">© <span id="year"></span> Forno da Graça · <span data-pt="Feito com farinha e carinho em Lisboa." data-en="Made with flour and love in Lisbon.">Feito com farinha e carinho em Lisboa.</span></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  let lang = 'pt';
+
+  const MENU = [
+    {cat:'pastelaria', e:'🥧', pt:'Pastel de Nata', en:'Custard Tart', price:1.30, dpt:'Massa folhada estaladiça, creme de ovo e canela. A receita da avó Rosa.', den:'Crispy puff pastry, egg custard and cinnamon. Grandma Rosa\'s recipe.', tag:{pt:'O favorito',en:'Bestseller'}, warm:true},
+    {cat:'pastelaria', e:'🍩', pt:'Bola de Berlim', en:'Bola de Berlim', price:1.80, dpt:'Recheada com creme de ovo, polvilhada com açúcar.', den:'Filled with egg cream and dusted with sugar.'},
+    {cat:'pastelaria', e:'🥐', pt:'Pão de Deus', en:'Coconut Brioche', price:1.50, dpt:'Brioche fofo com cobertura de coco tostado.', den:'Soft brioche with a toasted coconut crust.'},
+    {cat:'pastelaria', e:'🧁', pt:'Queijada', en:'Cheese Tartlet', price:1.40, dpt:'Pequena tarte de queijo fresco e canela.', den:'Small tart of fresh cheese and cinnamon.'},
+    {cat:'pastelaria', e:'🥮', pt:'Travesseiro', en:'Almond Pillow', price:1.70, dpt:'Massa folhada com doce de ovo e amêndoa, à moda de Sintra.', den:'Puff pastry with egg and almond cream, Sintra style.'},
+    {cat:'pao', e:'🥖', pt:'Papo-seco', en:'Crusty Roll', price:0.25, dpt:'O pão de todas as manhãs. Saído do forno às 6h30.', den:'The everyday Lisbon roll. Out of the oven at 6:30.', tag:{pt:'Quente às 6h30',en:'Hot at 6:30'}, warm:true},
+    {cat:'pao', e:'🍞', pt:'Pão de Massa-Mãe', en:'Sourdough Loaf', price:4.20, dpt:'Fermentação de 24 horas com a massa-mãe de 1978.', den:'24-hour ferment using our 1978 starter.'},
+    {cat:'pao', e:'🌽', pt:'Broa de Milho', en:'Cornbread', price:3.50, dpt:'Broa rústica de milho e centeio, como na Beira.', den:'Rustic corn and rye bread, Beira style.'},
+    {cat:'pao', e:'🫓', pt:'Bolo do Caco', en:'Madeiran Flatbread', price:2.20, dpt:'Com manteiga de alho, servido quente.', den:'With garlic butter, served warm.'},
+    {cat:'bolos', e:'🍰', pt:'Pão de Ló', en:'Sponge Cake', price:12.00, dpt:'Húmido no centro, ao estilo de Ovar. Inteiro.', den:'Moist-centred, Ovar style. Whole cake.'},
+    {cat:'bolos', e:'🍊', pt:'Bolo de Laranja da Casa', en:'House Orange Cake', price:2.50, dpt:'A criação da Teresa. Por fatia.', den:'Teresa\'s creation. Per slice.'},
+    {cat:'bolos', e:'🧁', pt:'Bolo de Arroz', en:'Rice Flour Muffin', price:1.20, dpt:'Clássico de pastelaria lisboeta, com toque de limão.', den:'A Lisbon café classic with a hint of lemon.'},
+    {cat:'bolos', e:'👑', pt:'Bolo-Rei', en:'King Cake', price:18.00, dpt:'Frutos cristalizados e secos. Só no Natal, por encomenda.', den:'Candied fruit and nuts. Christmas only, by order.', tag:{pt:'Época de Natal',en:'Christmas season'}},
+    {cat:'cafe', e:'☕', pt:'Bica', en:'Espresso', price:0.80, dpt:'Curta, forte e como deve ser.', den:'Short, strong and just right.'},
+    {cat:'cafe', e:'🥛', pt:'Galão', en:'Galão (milky coffee)', price:1.40, dpt:'Café com muito leite, em copo alto.', den:'Coffee with lots of milk, in a tall glass.'},
+    {cat:'cafe', e:'🍋', pt:'Chá de Limão', en:'Lemon Infusion', price:1.00, dpt:'Casca de limão em água quente — o "carioca de limão".', den:'Lemon peel in hot water — the "carioca de limão".'}
+  ];
+
+  const HOURS = [ // index: 0=Sunday
+    {pt:'Domingo', en:'Sunday', o:'07:00', c:'13:00'},
+    {pt:'Segunda', en:'Monday', o:null, c:null},
+    {pt:'Terça', en:'Tuesday', o:'06:30', c:'19:30'},
+    {pt:'Quarta', en:'Wednesday', o:'06:30', c:'19:30'},
+    {pt:'Quinta', en:'Thursday', o:'06:30', c:'19:30'},
+    {pt:'Sexta', en:'Friday', o:'06:30', c:'19:30'},
+    {pt:'Sábado', en:'Saturday', o:'07:00', c:'19:00'}
+  ];
+
+  const fmt = n => n.toLocaleString(lang==='pt'?'pt-PT':'en-GB',{style:'currency',currency:'EUR'});
+  let filter = 'all';
+
+  function renderMenu(){
+    const g = document.getElementById('menuGrid');
+    g.innerHTML = MENU.filter(i => filter==='all' || i.cat===filter).map(i => `
+      <article class="item">
+        <div class="emoji" aria-hidden="true">${i.e}</div>
+        <h3>${lang==='pt'?i.pt:i.en}<span>${fmt(i.price)}</span></h3>
+        ${lang==='en' && i.pt!==i.en ? `<div class="pt">${i.pt}</div>` : '<div class="pt"></div>'}
+        <p class="desc">${lang==='pt'?i.dpt:i.den}</p>
+        ${i.tag?`<span class="tag ${i.warm?'warm':''}">${i.tag[lang]}</span>`:''}
+      </article>`).join('');
+  }
+
+  function lisbonNow(){
+    const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+    const get = t => parts.find(p=>p.type===t).value;
+    const days = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+    return {day:days[get('weekday')], mins:(+get('hour')%24)*60 + +get('minute')};
+  }
+  const toMin = s => { const [h,m]=s.split(':'); return +h*60 + +m; };
+
+  function renderHours(){
+    const {day, mins} = lisbonNow();
+    const order = [2,3,4,5,6,0,1];
+    document.getElementById('hours').innerHTML = order.map(d => {
+      const h = HOURS[d];
+      const val = h.o ? `${h.o} – ${h.c}` : (lang==='pt'?'Fechado':'Closed');
+      return `<tr class="${d===day?'today':''}"><td>${h[lang]}${d===day?(lang==='pt'?' (hoje)':' (today)'):''}</td><td>${val}</td></tr>`;
+    }).join('');
+
+    const today = HOURS[day];
+    const dot = document.getElementById('statusDot'), txt = document.getElementById('statusText');
+    const isOpen = today.o && mins >= toMin(today.o) && mins < toMin(today.c);
+    dot.className = 'dot ' + (isOpen ? 'open' : 'closed');
+    if (isOpen) {
+      txt.textContent = lang==='pt' ? `Aberto agora · fecha às ${today.c}` : `Open now · closes at ${today.c}`;
+    } else {
+      let next = null;
+      if (today.o && mins < toMin(today.o)) next = {d:day, o:today.o};
+      else for (let i=1;i<=7;i++){ const d=(day+i)%7; if (HOURS[d].o){ next={d, o:HOURS[d].o, tomorrow:i===1}; break; } }
+      const when = next.d===day ? (lang==='pt'?'hoje':'today') : next.tomorrow ? (lang==='pt'?'amanhã':'tomorrow') : HOURS[next.d][lang].toLowerCase();
+      txt.textContent = lang==='pt' ? `Fechado · abre ${when} às ${next.o}` : `Closed · opens ${when} at ${next.o}`;
+    }
+  }
+
+  function setLang(l){
+    lang = l;
+    document.documentElement.lang = l==='pt' ? 'pt-PT' : 'en';
+    document.querySelectorAll('[data-pt]').forEach(el => { el.innerHTML = el.dataset[l]; });
+    document.querySelectorAll('[data-ph-pt]').forEach(el => { el.placeholder = el.dataset['ph'+l.charAt(0).toUpperCase()+l.slice(1)]; });
+    document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('active', b.dataset.lang===l));
+    renderMenu(); renderHours();
+    try{ localStorage.setItem('fdg-lang', l); }catch(e){}
+  }
+
+  // Tabs
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); filter = b.dataset.filter; renderMenu();
+  }));
+
+  // Language
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+  // Mobile nav
+  const toggle = document.querySelector('.menu-toggle'), links = document.getElementById('navlinks');
+  toggle.addEventListener('click', () => { const o = links.classList.toggle('open'); toggle.setAttribute('aria-expanded', o); });
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.classList.remove('open')));
+
+  // Order form
+  const dateInput = document.getElementById('date');
+  const min = new Date(Date.now() + 2*864e5);
+  dateInput.min = min.toISOString().slice(0,10);
+  document.getElementById('orderForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, msg = document.getElementById('formMsg');
+    const name = f.name.value.trim(), phone = f.phone.value.trim(), date = f.date.value;
+    msg.style.display = 'block';
+    if (!name || !phone || !date) {
+      msg.style.background = '#fbe6e3'; msg.style.color = '#8e2a1d';
+      msg.textContent = lang==='pt' ? 'Por favor preencha o nome, telefone e data.' : 'Please fill in your name, phone and date.';
+      return;
+    }
+    if (date < dateInput.min) {
+      msg.style.background = '#fbe6e3'; msg.style.color = '#8e2a1d';
+      msg.textContent = lang==='pt' ? 'As encomendas precisam de 48 horas de antecedência.' : 'Orders need 48 hours\' notice.';
+      return;
+    }
+    msg.style.background = '#e7f5eb'; msg.style.color = '#1f6b36';
+    msg.textContent = lang==='pt'
+      ? `Obrigado, ${name}! Recebemos o seu pedido e ligamos para ${phone} para confirmar.`
+      : `Thank you, ${name}! We've received your request and will call ${phone} to confirm.`;
+    f.reset();
+  });
+
+  // Reveal on scroll
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } }), {threshold:.12}) : null;
+  document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  let saved = 'pt';
+  try{ saved = localStorage.getItem('fdg-lang') || (navigator.language.startsWith('pt') ? 'pt' : 'pt'); }catch(e){}
+  setLang(saved);
+  setInterval(renderHours, 60000);
+})();
+</script>
+</body>
+</html>

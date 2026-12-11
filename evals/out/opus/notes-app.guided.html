@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tern, a note-taking app</title>
+<meta name="description" content="Tern is a note-taking app. Try writing a note on this page.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e9eff1'/%3E%3Cpath d='M6 18 C12 12 18 9 27 6 C20 12 16 16 13 20 Z' fill='%2315191b'/%3E%3Cpath d='M22 15 L30 16 L22 17 Z' fill='%23b3122a'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --sky: #e9eff1;        /* pale grey of a tern's mantle against sea light */
+    --sky-deep: #d5dfe3;
+    --mantle: #b9c6cc;
+    --cap: #15191b;        /* the black cap */
+    --slate: #3f4a50;
+    --muted: #4f5b61;
+    --white: #fbfcfc;
+    --bill: #b3122a;       /* the red bill: action colour, used rarely */
+    --bill-dark: #8e0d20;
+
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+    --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
+
+    --head: "Avenir Next Condensed", "Bahnschrift SemiCondensed", "Bahnschrift", "Arial Narrow", "Roboto Condensed", sans-serif;
+    --ui: "Avenir Next", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --note: Charter, "Iowan Old Style", "Sitka Text", Cambria, "Noto Serif", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--sky);
+    color: var(--cap);
+    font: 17px/1.55 var(--ui);
+  }
+  ::selection { background: var(--bill); color: var(--white); }
+  a { color: var(--cap); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--bill); }
+  :focus-visible { outline: 3px solid var(--bill); outline-offset: 3px; border-radius: 2px; }
+
+  .wrap { max-width: 1200px; margin-inline: auto; padding-inline: var(--s5); }
+  @media (min-width: 760px) { .wrap { padding-inline: var(--s7); } }
+
+  /* Header */
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--s4); padding-block: var(--s5);
+  }
+  .mark { display: inline-flex; align-items: center; gap: var(--s2); text-decoration: none;
+    font: 600 26px/1 var(--head); letter-spacing: -0.01em; min-height: 44px; }
+  .mark svg { width: 34px; height: 20px; }
+  .top nav { display: flex; gap: var(--s2); }
+  .top nav a { font-size: 15px; text-decoration: none; padding: var(--s3) var(--s3); min-height: 44px; display: inline-flex; align-items: center; }
+  .top nav a:hover { text-decoration: underline; }
+
+  /* Hero */
+  .hero { position: relative; padding-block: var(--s6) var(--s8); }
+  .hero-grid { display: grid; gap: var(--s7); align-items: start; }
+  @media (min-width: 980px) {
+    .hero-grid { grid-template-columns: 1fr 1.05fr; gap: var(--s8); }
+  }
+  .bird { display: block; width: 100%; max-width: 560px; height: auto; margin-block-end: var(--s4); margin-inline-start: -12px; }
+  h1 {
+    font: 600 clamp(44px, 7.2vw, 88px)/1.0 var(--head);
+    letter-spacing: -0.02em; margin: 0 0 var(--s5);
+    text-wrap: balance; max-width: 11ch;
+  }
+  .lede { font-size: 20px; color: var(--slate); margin: 0 0 var(--s5); max-width: 32ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+
+  .btn {
+    font: 600 17px/1 var(--ui); border: 2px solid transparent; border-radius: 4px;
+    padding: 14px var(--s5); min-height: 48px; cursor: pointer;
+    display: inline-flex; align-items: center; text-decoration: none;
+    transition: background-color .15s ease-out, transform .1s ease-out;
+  }
+  .btn-primary { background: var(--bill); color: var(--white); }
+  .btn-primary:hover { background: var(--bill-dark); color: var(--white); }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-quiet { background: transparent; color: var(--cap); border-color: var(--slate); }
+  .btn-quiet:hover { background: var(--white); color: var(--cap); }
+  .btn-quiet:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn-small { font-size: 15px; padding: 10px var(--s4); min-height: 44px; }
+
+  /* Owner notes (slots) */
+  .slot {
+    border: 2px dashed var(--slate); border-radius: 4px; color: var(--slate);
+    background: transparent; padding: var(--s3) var(--s4); font-size: 15px; line-height: 1.45;
+    max-width: 44ch;
+  }
+  .slot strong { font-weight: 600; color: var(--cap); }
+
+  /* Demo notebook */
+  .pad {
+    background: var(--white); border-radius: 6px;
+    box-shadow: 0 1px 0 var(--mantle), 0 18px 40px -20px rgba(21,25,27,.35);
+    display: grid; grid-template-rows: auto 1fr auto; min-height: 460px; overflow: hidden;
+  }
+  .pad-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+    padding: var(--s3) var(--s4); border-block-end: 1px solid var(--sky-deep); flex-wrap: wrap;
+  }
+  .pad-bar h2 { font: 600 20px/1.2 var(--head); margin: 0; }
+  .pad-body { display: grid; grid-template-columns: 1fr; min-height: 0; }
+  @media (min-width: 640px) { .pad-body { grid-template-columns: 200px 1fr; } }
+  .list { border-block-end: 1px solid var(--sky-deep); background: #f3f6f7; max-height: 180px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 640px) { .list { border-block-end: 0; border-inline-end: 1px solid var(--sky-deep); max-height: none; } }
+  .list button {
+    all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer;
+    padding: var(--s3) var(--s4); border-block-end: 1px solid var(--sky-deep); min-height: 44px;
+  }
+  .list button:hover { background: var(--sky); }
+  .list button:focus-visible { outline: 3px solid var(--bill); outline-offset: -3px; }
+  .list button[aria-current="true"] { background: var(--white); box-shadow: inset 3px 0 0 var(--bill); }
+  .list .t { display: block; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list .d { display: block; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .list-empty { padding: var(--s4); font-size: 14px; color: var(--muted); }
+  .editor { display: flex; flex-direction: column; min-height: 280px; }
+  .editor label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  textarea {
+    flex: 1; width: 100%; border: 0; resize: none; background: transparent; color: var(--cap);
+    font: 18px/1.6 var(--note); padding: var(--s5); min-height: 280px;
+  }
+  textarea::placeholder { color: #6b777d; }
+  textarea:focus { outline: none; }
+  .editor:focus-within { box-shadow: inset 0 0 0 2px var(--mantle); }
+  .pad-foot {
+    display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap;
+    padding: var(--s2) var(--s4); border-block-start: 1px solid var(--sky-deep);
+    font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .pad-foot .err { color: var(--bill); }
+  .pad-caption { font-size: 14px; color: var(--muted); margin: var(--s3) 0 0; max-width: 52ch; }
+
+  /* Screenshot slot */
+  .shot { padding-block: 0 var(--s9); }
+  .shot-frame {
+    aspect-ratio: 16 / 10; width: 100%; background: var(--sky-deep); border-radius: 6px;
+    display: grid; place-items: center; padding: var(--s5);
+  }
+
+  /* Name / itinerary */
+  .name { background: var(--cap); color: var(--sky); padding-block: var(--s9); }
+  .name a { color: var(--sky); }
+  .name-grid { display: grid; gap: var(--s7); }
+  @media (min-width: 980px) { .name-grid { grid-template-columns: 5fr 7fr; gap: var(--s8); } }
+  .name h2 { font: 600 clamp(34px, 4.6vw, 56px)/1.05 var(--head); letter-spacing: -0.015em; margin: 0 0 var(--s5); text-wrap: balance; }
+  .name p { max-width: 40ch; color: #c8d3d8; margin: 0 0 var(--s4); }
+  .big-figure { font: 600 clamp(64px, 11vw, 136px)/0.9 var(--head); color: var(--white); letter-spacing: -0.03em; margin: var(--s6) 0 var(--s2); font-variant-numeric: tabular-nums; }
+  .big-unit { font-size: 18px; color: #c8d3d8; }
+
+  table.itin { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .itin caption { text-align: start; font: 600 20px/1.3 var(--head); color: var(--white); padding-block-end: var(--s4); }
+  .itin th, .itin td { text-align: start; padding: var(--s3) var(--s3); border-block-end: 1px solid #333c41; vertical-align: top; }
+  .itin thead th { font-size: 14px; font-weight: 600; color: #a9b6bc; }
+  .itin td.when { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--white); font-weight: 600; }
+  .itin td.where { position: relative; padding-inline-start: var(--s6); }
+  .itin td.where::before { content: ""; position: absolute; inset-inline-start: 10px; top: 0; bottom: -1px; width: 2px; background: #5a676e; }
+  .itin td.where::after { content: ""; position: absolute; inset-inline-start: 5px; top: 18px; width: 12px; height: 12px; border-radius: 50%; background: var(--cap); border: 2px solid var(--sky); }
+  .itin tr.now td.where::after { background: var(--bill); border-color: var(--bill); }
+  .itin .place { display: block; color: var(--white); }
+  .itin .detail { display: block; color: #a9b6bc; font-size: 14px; }
+  .source { font-size: 13px; color: #a9b6bc; margin-block-start: var(--s4); max-width: 60ch; }
+
+  /* Get */
+  .get { padding-block: var(--s9); }
+  .get h2 { font: 600 clamp(34px, 4.6vw, 56px)/1.05 var(--head); margin: 0 0 var(--s5); letter-spacing: -0.015em; }
+  .get-grid { display: grid; gap: var(--s6); align-items: start; }
+  @media (min-width: 860px) { .get-grid { grid-template-columns: 1fr 1fr; } }
+
+  footer { border-block-start: 1px solid var(--mantle); padding-block: var(--s6); font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="mark" href="#top" aria-label="Tern, back to top">
+    <svg viewBox="0 0 34 20" aria-hidden="true"><path d="M2 14 C9 8 17 4 30 1 C21 8 16 12 12 16 Z" fill="#15191b"/><path d="M24 9 L33 10 L24 11.5 Z" fill="#b3122a"/></svg>
+    Tern
+  </a>
+  <nav aria-label="Page">
+    <a href="#try">Try a page</a>
+    <a href="#get">Get Tern</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="wrap hero" aria-labelledby="h1">
+    <div class="hero-grid">
+      <div>
+        <svg class="bird" viewBox="0 0 600 280" role="img" aria-label="Drawing of an Arctic tern in flight, with a black cap and a red bill">
+          <!-- far wing -->
+          <path d="M352 152 C322 190 274 228 204 262 C268 214 306 182 334 158 Z" fill="#9fb0b8" stroke="#2a3237" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- tail streamers -->
+          <path d="M282 146 L118 112 L270 154 L120 190 L286 160 Z" fill="#fbfcfc" stroke="#2a3237" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- body -->
+          <path d="M268 150 C320 132 390 124 440 126 C462 127 474 136 470 144 C462 156 420 162 372 164 C330 166 292 162 268 156 Z" fill="#fbfcfc" stroke="#2a3237" stroke-width="1.5"/>
+          <!-- near wing -->
+          <path d="M392 136 C350 96 276 56 176 18 C262 76 316 118 352 150 Z" fill="#c9d3d8" stroke="#2a3237" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M176 18 C206 38 232 54 254 70 C236 52 214 36 206 30 Z" fill="#4f5b61"/>
+          <!-- cap -->
+          <path d="M424 128 C438 118 458 118 468 128 C470 132 470 136 467 139 C456 132 440 132 426 136 Z" fill="#15191b"/>
+          <!-- bill -->
+          <path d="M466 131 L520 137 L466 141 Z" fill="#b3122a"/>
+          <!-- feet -->
+          <path d="M330 162 L318 172" stroke="#b3122a" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <h1 id="h1">Write it down before it flies off.</h1>
+        <p class="lede">Tern is a note-taking app. Open it, type the thought, close it.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#try" id="startBtn">Write a note</a>
+          <a class="btn btn-quiet" href="#get">Get Tern</a>
+        </div>
+        <p class="slot" style="margin-top:24px"><strong>For the owner:</strong> one or two sentences on what Tern does that other note apps do not go here, under the headline.</p>
+      </div>
+
+      <div id="try">
+        <div class="pad" aria-labelledby="padTitle">
+          <div class="pad-bar">
+            <h2 id="padTitle">Scratch notebook</h2>
+            <div class="actions">
+              <button class="btn btn-quiet btn-small" type="button" id="newBtn">New note</button>
+              <button class="btn btn-quiet btn-small" type="button" id="delBtn" disabled>Delete note</button>
+            </div>
+          </div>
+          <div class="pad-body">
+            <ul class="list" id="list" aria-label="Notes"><li class="list-empty">Your notes will be listed here.</li></ul>
+            <div class="editor">
+              <label for="text">Note text</label>
+              <textarea id="text" placeholder="Start typing. The first line becomes the title."></textarea>
+            </div>
+          </div>
+          <div class="pad-foot" aria-live="polite">
+            <span id="status">Not saved yet</span>
+            <span id="count">0 words</span>
+          </div>
+        </div>
+        <p class="pad-caption">This scratch page keeps notes in this browser only, and nothing leaves your device. It is a sketch on the website, not the Tern app itself.</p>
+        <noscript><p class="pad-caption">Saving needs JavaScript. You can still type, but the note will be gone when you leave.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap shot" aria-label="Tern on screen">
+    <div class="shot-frame">
+      <p class="slot"><strong>For the owner:</strong> a screenshot of Tern's main window goes here, 1600 × 1000, showing a real note open.</p>
+    </div>
+  </section>
+
+  <section class="name" aria-labelledby="nameTitle">
+    <div class="wrap name-grid">
+      <div>
+        <h2 id="nameTitle">Named after a bird that weighs about 100 grams</h2>
+        <p>The Arctic tern breeds in the far north and spends the southern summer off Antarctica. Each year it flies there and back.</p>
+        <p class="big-figure">70,900</p>
+        <p class="big-unit">kilometres, the average yearly round trip of birds tracked from Greenland and Iceland.</p>
+      </div>
+      <div>
+        <table class="itin">
+          <caption>A tern's year, as a timetable</caption>
+          <thead>
+            <tr><th scope="col">When</th><th scope="col">Where</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="when">June – Aug</td><td class="where"><span class="place">Greenland and Iceland</span><span class="detail">Nesting colonies</span></td></tr>
+            <tr><td class="when">Aug – Sep</td><td class="where"><span class="place">North Atlantic</span><span class="detail">Stopover of about 25 days to feed</span></td></tr>
+            <tr><td class="when">Oct – Nov</td><td class="where"><span class="place">Down the coast of West Africa or Brazil</span><span class="detail">Birds split between the two routes</span></td></tr>
+            <tr data-months="11,0,1,2,3"><td class="when">Dec – Apr</td><td class="where"><span class="place">Weddell Sea, Antarctica</span><span class="detail">Southern summer at the pack ice</span></td></tr>
+            <tr data-months="3,4"><td class="when">Apr – May</td><td class="where"><span class="place">Back north on an S-shaped route</span><span class="detail">About 40 days, riding the Atlantic winds</span></td></tr>
+          </tbody>
+        </table>
+        <p class="source">Figures from Egevang et al., “Tracking of Arctic terns <i>Sterna paradisaea</i> reveals longest animal migration”, PNAS, 2010. Dates are approximate.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap get" id="get" aria-labelledby="getTitle">
+    <div class="get-grid">
+      <div>
+        <h2 id="getTitle">Get Tern</h2>
+        <p style="max-width:40ch;color:var(--slate);margin:0">Until the downloads are listed here, the scratch notebook above is the way to try the idea.</p>
+      </div>
+      <div style="display:grid;gap:16px">
+        <p class="slot" style="margin:0"><strong>For the owner:</strong> download links for each platform Tern runs on go here, one button each, named by platform.</p>
+        <p class="slot" style="margin:0"><strong>For the owner:</strong> the price, or “free”, goes here, with what is included.</p>
+        <p class="slot" style="margin:0"><strong>For the owner:</strong> a contact address or support link goes here.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Tern</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var KEY = "tern-scratch-notes";
+  var list = document.getElementById("list");
+  var text = document.getElementById("text");
+  var status = document.getElementById("status");
+  var count = document.getElementById("count");
+  var newBtn = document.getElementById("newBtn");
+  var delBtn = document.getElementById("delBtn");
+  var startBtn = document.getElementById("startBtn");
+
+  var notes = [];
+  var current = null;
+  var storageOk = true;
+
+  try {
+    var raw = localStorage.getItem(KEY);
+    notes = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(notes)) notes = [];
+  } catch (e) {
+    storageOk = false;
+    notes = [];
+  }
+
+  function fmt(ts) {
+    var d = new Date(ts);
+    return d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) + ", " +
+           d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  }
+  function title(n) {
+    var line = (n.text || "").split("\n")[0].trim();
+    return line || "Untitled";
+  }
+  function save() {
+    if (!storageOk) {
+      status.innerHTML = '<span class="err">This browser is blocking storage, so notes will be lost when you leave. Allow site data to keep them.</span>';
+      return;
+    }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(notes));
+      status.textContent = "Saved " + fmt(Date.now());
+    } catch (e) {
+      status.innerHTML = '<span class="err">Could not save. Storage may be full. Copy your text somewhere safe.</span>';
+    }
+  }
+  function render() {
+    list.innerHTML = "";
+    var saved = notes.filter(function (n) { return n.text.trim(); });
+    if (!saved.length) {
+      var li = document.createElement("li");
+      li.className = "list-empty";
+      li.textContent = "Your notes will be listed here.";
+      list.appendChild(li);
+    }
+    saved.sort(function (a, b) { return b.updated - a.updated; }).forEach(function (n) {
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-current", current && n.id === current.id ? "true" : "false");
+      var t = document.createElement("span"); t.className = "t"; t.textContent = title(n);
+      var d = document.createElement("span"); d.className = "d"; d.textContent = fmt(n.updated);
+      b.appendChild(t); b.appendChild(d);
+      b.addEventListener("click", function () { open(n); text.focus(); });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    delBtn.disabled = !(current && current.text.trim());
+  }
+  function words(s) {
+    var m = s.trim().match(/\S+/g);
+    var n = m ? m.length : 0;
+    return n + (n === 1 ? " word" : " words");
+  }
+  function open(n) {
+    current = n;
+    text.value = n.text;
+    count.textContent = words(n.text);
+    render();
+  }
+  function blank() {
+    var n = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: "", updated: Date.now() };
+    notes.push(n);
+    return n;
+  }
+  function prune() {
+    notes = notes.filter(function (n) { return n.text.trim() || n === current; });
+  }
+
+  text.addEventListener("input", function () {
+    if (!current) current = blank();
+    current.text = text.value;
+    current.updated = Date.now();
+    count.textContent = words(text.value);
+    save();
+    render();
+  });
+  newBtn.addEventListener("click", function () {
+    prune();
+    open(blank());
+    status.textContent = "New note";
+    text.focus();
+  });
+  delBtn.addEventListener("click", function () {
+    if (!current) return;
+    if (!window.confirm("Delete “" + title(current) + "”? This cannot be undone.")) return;
+    notes = notes.filter(function (n) { return n !== current; });
+    save();
+    var rest = notes.filter(function (n) { return n.text.trim(); });
+    open(rest.length ? rest.sort(function (a, b) { return b.updated - a.updated; })[0] : blank());
+    status.textContent = "Note deleted";
+  });
+  startBtn.addEventListener("click", function () {
+    setTimeout(function () { text.focus({ preventScroll: true }); }, 0);
+  });
+
+  var existing = notes.filter(function (n) { return n.text.trim(); }).sort(function (a, b) { return b.updated - a.updated; });
+  if (existing.length) {
+    open(existing[0]);
+    status.textContent = existing.length + (existing.length === 1 ? " note" : " notes") + " in this browser";
+  } else {
+    open(blank());
+  }
+  if (!storageOk) save();
+
+  // Mark where the terns are this month
+  var m = new Date().getMonth();
+  var rows = document.querySelectorAll(".itin tbody tr");
+  var map = [3, 3, 3, 3, 4, 0, 0, 0, 1, 2, 2, 3];
+  if (rows[map[m]]) {
+    rows[map[m]].classList.add("now");
+    var det = rows[map[m]].querySelector(".detail");
+    if (det) det.textContent += ". Most Arctic terns are around here this month.";
+  }
+})();
+</script>
+</body>
+</html>

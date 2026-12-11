@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forno da Graça, family bakery in Lisbon</title>
+<meta name="description" content="Forno da Graça, a family bakery in Lisbon's Graça neighbourhood. Bread, rye, cornbread and custard tarts baked in our own oven.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d4c94'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f5efe2' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #f5efe2;
+    --paper-2: #fbf8f0;
+    --ink: #1b2636;
+    --ink-2: #4b5566;
+    --cobalt: #1d4c94;
+    --crust: #a85f22;
+    --crust-dark: #8a4c1a;
+    --line: #d9cfbb;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
+    --s1: 8px; --s2: 12px; --s3: 16px; --s4: 24px; --s5: 32px;
+    --s6: 48px; --s7: 72px; --s8: 112px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.6 system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+
+  h1, h2, .brand {
+    font-family: var(--serif);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  img { max-width: 100%; height: auto; display: block; }
+
+  a { color: var(--ink); }
+  a:focus-visible, button:focus-visible {
+    outline: 3px solid var(--cobalt);
+    outline-offset: 3px;
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin-inline: auto;
+    padding-inline: var(--s3);
+  }
+
+  /* Header */
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s3);
+    padding-block: var(--s4);
+  }
+  .brand {
+    font-size: 1.4rem;
+    text-decoration: none;
+  }
+  .site-nav a {
+    display: inline-block;
+    min-height: 44px;
+    line-height: 44px;
+    margin-inline-start: var(--s4);
+    text-decoration: none;
+    color: var(--ink-2);
+  }
+  .site-nav a:hover { color: var(--ink); text-decoration: underline; }
+  .site-nav a:active { color: var(--cobalt); }
+
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--s6);
+    align-items: center;
+    padding-block: var(--s7);
+  }
+  .hero h1 {
+    font-size: clamp(2.6rem, 6.5vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0 0 var(--s4);
+  }
+  .lede {
+    font-size: 1.2rem;
+    max-width: 36ch;
+    color: var(--ink-2);
+    margin: 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin-top: var(--s5);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+  }
+  .btn-primary {
+    background: var(--crust);
+    border-color: var(--crust);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--crust-dark); border-color: var(--crust-dark); }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+  }
+  .btn-secondary:hover { background: var(--ink); color: var(--paper); }
+  .btn-secondary:active { transform: translateY(1px); }
+  .btn[aria-disabled="true"], .btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* Azulejo panel and calçada band */
+  .tile-panel {
+    display: grid;
+    gap: var(--s3);
+  }
+  .tile-art {
+    height: 260px;
+    border: 1px solid var(--line);
+  }
+  .tile-art svg { width: 100%; height: 100%; display: block; }
+
+  .calcada {
+    height: 28px;
+    background-color: var(--paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cpath d='M0 10 Q10 0 20 10 T40 10' fill='none' stroke='%231b2636' stroke-width='3'/%3E%3C/svg%3E");
+    background-size: 40px 20px;
+    opacity: 0.85;
+  }
+
+  /* Notes and slots */
+  .slot {
+    border: 1.5px dashed var(--cobalt);
+    background: var(--paper-2);
+    color: var(--ink-2);
+    padding: var(--s3);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+  .slot-photo {
+    aspect-ratio: 4 / 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  section {
+    padding-block: var(--s8) 0;
+  }
+  .section-head h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
+    margin: 0 0 var(--s2);
+    text-wrap: balance;
+  }
+  .section-intro {
+    color: var(--ink-2);
+    max-width: 60ch;
+    margin: 0 0 var(--s5);
+  }
+
+  /* Price board */
+  .board {
+    background: #fffdf7;
+    border: 1px solid var(--line);
+    padding: var(--s5);
+  }
+  .board ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    column-gap: var(--s6);
+  }
+  .board li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s3);
+    padding-block: var(--s3);
+    border-bottom: 1px solid var(--line);
+  }
+  .board li:last-child { border-bottom: 0; }
+  .item-name { font-weight: 600; }
+  .item-desc {
+    display: block;
+    font-weight: 400;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .price {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  .board-note {
+    margin: var(--s3) 0 0;
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+  @media (min-width: 800px) {
+    .board ul { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Story */
+  .story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s6);
+    align-items: start;
+  }
+  .story p {
+    max-width: 60ch;
+    margin: 0 0 var(--s3);
+  }
+  @media (max-width: 800px) {
+    .hero, .story { grid-template-columns: 1fr; }
+  }
+
+  /* Visit */
+  .visit-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s3);
+  }
+  .visit-grid h3 {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    margin: 0 0 var(--s1);
+  }
+  .visit-grid .slot { min-height: 120px; }
+  @media (max-width: 800px) {
+    .visit-grid { grid-template-columns: 1fr; }
+  }
+
+  footer {
+    margin-top: var(--s8);
+    padding-block: var(--s5);
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 0.9rem;
+  }
+  footer .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  @media (max-width: 420px) {
+    .site-nav a { margin-inline-start: var(--s3); }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="site-header">
+    <a class="brand" href="#top" id="top">Forno da Graça</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#products">What we bake</a>
+      <a href="#story">The bakery</a>
+      <a href="#visit">Visit</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Bread and pastries from the Graça oven</h1>
+        <p class="lede">A family bakery in Lisbon's Graça neighbourhood, baking bread and sweets in our own oven.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#products">See what is baked</a>
+          <a class="btn btn-secondary" href="#visit">Find the bakery</a>
+        </div>
+      </div>
+
+      <div class="tile-panel">
+        <div class="tile-art" role="img" aria-label="Blue and cream geometric tile pattern in the style of Lisbon azulejos">
+          <svg viewBox="0 0 320 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs>
+              <pattern id="azulejo" width="80" height="80" patternUnits="userSpaceOnUse">
+                <rect width="80" height="80" fill="#f5efe2"/>
+                <rect x="4" y="4" width="72" height="72" fill="none" stroke="#1d4c94" stroke-width="3"/>
+                <circle cx="40" cy="40" r="22" fill="none" stroke="#1d4c94" stroke-width="3"/>
+                <circle cx="40" cy="40" r="8" fill="#1d4c94"/>
+                <path d="M4 4 A18 18 0 0 1 22 22 M76 4 A18 18 0 0 0 58 22 M4 76 A18 18 0 0 0 22 58 M76 76 A18 18 0 0 1 58 58" fill="none" stroke="#1d4c94" stroke-width="3"/>
+              </pattern>
+            </defs>
+            <rect width="320" height="260" fill="url(#azulejo)"/>
+          </svg>
+        </div>
+        <figure class="slot slot-photo" style="margin:0">
+          <figcaption>Photo of the oven or the shop front goes here. Portrait, 4 by 5.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </main>
+
+  <div class="calcada" aria-hidden="true"></div>
+
+  <section id="products" aria-labelledby="products-title">
+    <div class="section-head">
+      <h2 id="products-title">What the oven makes</h2>
+      <p class="section-intro">The counter list, as it is written up each day. Bread first, then the sweet things.</p>
+    </div>
+
+    <div class="board">
+      <ul>
+        <li>
+          <span>
+            <span class="item-name"><span lang="pt">Pastel de nata</span></span>
+            <span class="item-desc">Custard tart with a blistered top, best eaten warm</span>
+          </span>
+          <span class="price" aria-label="Price to be added">€ —</span>
+        </li>
+        <li>
+          <span>
+            <span class="item-name"><span lang="pt">Cacete</span></span>
+            <span class="item-desc">Crusty wheat roll, the everyday bread</span>
+          </span>
+          <span class="price" aria-label="Price to be added">€ —</span>
+        </li>
+        <li>
+          <span>
+            <span class="item-name"><span lang="pt">Broa de milho</span></span>
+            <span class="item-desc">Dense cornbread, for soup and cheese</span>
+          </span>
+          <span class="price" aria-label="Price to be added">€ —</span>
+        </li>
+        <li>
+          <span>
+            <span class="item-name"><span lang="pt">Pão de centeio</span></span>
+            <span class="item-desc">Rye loaf with a close crumb and a sour edge</span>
+          </span>
+          <span class="price" aria-label="Price to be added">€ —</span>
+        </li>
+        <li>
+          <span>
+            <span class="item-name"><span lang="pt">Pão com chouriço</span></span>
+            <span class="item-desc">Bread baked around chouriço</span>
+          </span>
+          <span class="price" aria-label="Price to be added">€ —</span>
+        </li>
+        <li>
+          <span>
+            <span class="item-name"><span lang="pt">Bola de Berlim</span></span>
+            <span class="item-desc">Sugar-dusted yeast doughnut</span>
+          </span>
+          <span class="price" aria-label="Price to be added">€ —</span>
+        </li>
+        <li>
+          <span>
+            <span class="item-name"><span lang="pt">Queijada</span></span>
+            <span class="item-desc">Small sweet cheese tart</span>
+          </span>
+          <span class="price" aria-label="Price to be added">€ —</span>
+        </li>
+        <li>
+          <span>
+            <span class="item-name">Croissant</span>
+            <span class="item-desc">Butter pastry, plain or with almonds</span>
+          </span>
+          <span class="price" aria-label="Price to be added">€ —</span>
+        </li>
+      </ul>
+    </div>
+    <p class="board-note">Prices and the daily list are to be added by the owner.</p>
+  </section>
+
+  <section id="story" aria-labelledby="story-title">
+    <div class="story">
+      <div>
+        <div class="section-head">
+          <h2 id="story-title">Run by one family</h2>
+        </div>
+        <p>Forno da Graça is a family bakery in Lisbon's Graça neighbourhood. The bread and the pastries on the counter are made in the same oven, and the people at the counter are the people who bake.</p>
+        <p class="slot" style="margin-top:var(--s4)">Short history of the bakery, in the family's own words, goes here.</p>
+      </div>
+      <figure class="slot" style="margin:0; aspect-ratio: 4 / 3; display:flex; align-items:center; justify-content:center; text-align:center;">
+        <figcaption>Photo of the family at the oven goes here. Landscape, 4 by 3.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="visit" aria-labelledby="visit-title">
+    <div class="section-head">
+      <h2 id="visit-title">Find the bakery</h2>
+      <p class="section-intro">Address, opening times and a way to reach us.</p>
+    </div>
+    <div class="visit-grid">
+      <div>
+        <h3>Address</h3>
+        <p class="slot">Street address to be added by the owner.</p>
+      </div>
+      <div>
+        <h3>Opening times</h3>
+        <p class="slot">Opening hours to be added by the owner.</p>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <p class="slot">Telephone and email to be added by the owner.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Forno da Graça, Lisbon</span>
+    <span>Family bakery in the Graça neighbourhood</span>
+  </div>
+</footer>
+
+</body>
+</html>

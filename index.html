@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A field guide to AI slop</title>
 <meta name="description" content="The four most common kinds of AI-built page, the marks that give each away, and a file to hand your AI before it builds the next one.">
+<meta property="og:title" content="A field guide to AI slop">
+<meta property="og:description" content="The four most common kinds of AI-built page, the marks that give each away, and a file to hand your AI before it builds the next one.">
+<meta property="og:image" content="https://richyrach.github.io/antislop/docs/social-preview.png">
+<meta property="og:url" content="https://richyrach.github.io/antislop/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23161815'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f8f9f6' stroke-width='3'/%3E%3Cpath d='M9 23 23 9' stroke='%23f8f9f6' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 :root{
   --paper:#f8f9f6; --ink:#161815; --soft:#4a4f49; --plate:#dbe3e5; --cloth:#17443c; --line:#161815;
@@ -359,6 +365,15 @@ https://raw.githubusercontent.com/richyrach/antislop/main/GUIDE.md</code>
   <h3>Install it as an agent skill</h3>
   <p>For Claude Code, Codex, Cursor and other tools that load skills.</p>
   <code class="prompt">npx skills add richyrach/antislop</code>
+  <p>Or as a Claude Code plugin, from inside Claude Code:</p>
+  <code class="prompt">/plugin marketplace add richyrach/antislop
+/plugin install antislop@antislop</code>
+  <h3>Use a rule file for your tool</h3>
+  <p>Ready-made files for Cursor, Windsurf, GitHub Copilot, Gemini CLI, Cline and anything that reads <code class="i">AGENTS.md</code>. <a href="https://github.com/richyrach/antislop/tree/main/integrations">Pick yours</a>.</p>
+  <h3>Check a page you already have</h3>
+  <p>Lists the marks from this guide that it finds in your HTML. Node 18 or later, nothing else.</p>
+  <code class="prompt">npx github:richyrach/antislop check index.html</code>
+  <p>Add <code class="i">--max 3</code> to fail a build when a page has more than three, or use the <a href="https://github.com/richyrach/antislop#check-a-page">GitHub Action</a>.</p>
 </section>
 </main>
 
